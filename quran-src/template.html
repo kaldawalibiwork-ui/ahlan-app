@@ -11,8 +11,46 @@
 @font-face{font-family:UI;font-weight:100 900;src:url(data:font/woff2;base64,/*F_UI*/) format("woff2")}
 :root{color-scheme:light dark;--fs:1;
 --bg:light-dark(#fff,#0d1530);--ink:light-dark(#14224f,#eef2ff);--soft:light-dark(#e6f4f4,#172449);--mute:light-dark(#4d5a80,#aeb9dc);
---cob:light-dark(#1b3a94,#1d3b91);--turq:light-dark(#0c7f86,#4cc9cc);--red:light-dark(#c93622,#ff8a73);--line:light-dark(#c9d3ec,#2d3c6d)}
+--cob:light-dark(#1b3a94,#1d3b91);--turq:light-dark(#0a7077,#4cc9cc);--red:light-dark(#c93622,#ff8a73);--line:light-dark(#c9d3ec,#2d3c6d);--on:#fff;--r1:#fff;--r2:#1b9aa1;--r3:#35b6b9;--r4:#e8553d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=day]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
+:root[data-mode=night]{color-scheme:dark;--bg:#17110b;--ink:#dcc7a3;--soft:#261b11;--mute:#a89170;--cob:#4a2f18;--turq:#cfa063;--red:#dd8f66;--line:#46331f;--on:#efdcb9;--r1:#cdb48c;--r2:#7d5229;--r3:#8d6238;--r4:#c4683f}
+#dim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:9}
+dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);padding:22px;width:min(440px,calc(100% - 32px))}dialog::backdrop{background:#0009}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.modes button{display:grid;gap:6px;justify-items:center;padding:10px}.modes i{width:100%;height:40px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;font:20px AQ,serif;font-style:normal}
+.modes [aria-pressed=true]{border:3px solid var(--turq)}
+input[type=range]{width:100%;height:44px;accent-color:var(--turq)}input[type=checkbox]{width:24px;height:24px;accent-color:var(--turq)}
+.ic{display:inline-grid;place-items:center;width:44px;padding:0;flex:none}
+.vis{border-radius:18px;overflow:hidden;background:var(--soft)}.vis svg{display:block;width:100%;height:auto}.vis .cap{padding:14px 18px 18px;display:grid;gap:8px}.vis .q{font-size:calc(23px*var(--fs));line-height:2}
+.dots{display:grid;grid-auto-flow:column;gap:4px}.dots i{height:5px;border-radius:3px;background:var(--line);overflow:hidden}.dots .d{background:var(--turq)}
+.nv{display:none}[data-mode=night] .nv{display:block}
+.sl{display:flex;gap:3px}.sl i{height:8px;border-radius:4px;background:var(--line)}.sl .on{background:var(--red)}
+.quiet{padding-top:40px}.rd{cursor:pointer}.rd:focus-visible{outline:2px solid var(--turq)}
+.sheet{position:fixed;inset-inline:0;bottom:0;z-index:3;background:var(--soft);padding:16px max(18px,4vw) calc(16px + env(safe-area-inset-bottom,0px));max-height:48vh;overflow:auto;border-radius:18px 18px 0 0}.sheet>div{max-width:724px;margin:auto}
+@media(prefers-reduced-motion:no-preference){
+@keyframes pulse{50%{transform:scale(1.18);opacity:.6}}.v-pulse{animation:pulse 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}.v-tw{animation:tw 2.6s infinite}
+@keyframes rise{from{transform:translateY(90px)}}.v-rise{animation:rise 5s ease-out both}
+@keyframes shade{from{opacity:0}to{opacity:.62}}.v-shade{animation:shade 5s both}
+@keyframes flyx{from{transform:translateX(420px)}to{transform:translateX(-420px)}}.v-fly{animation:flyx 9s linear infinite}
+@keyframes flap{50%{transform:scaleY(.45)}}.v-flap{animation:flap .5s infinite}
+@keyframes rain{from{transform:translateY(0)}to{transform:translate(-14px,120px)}}.v-rain{animation:rain 1.1s linear infinite}
+@keyframes stone{from{transform:translateY(-20px)}to{transform:translateY(130px)}}.v-stone{animation:stone 1.5s ease-in infinite}
+@keyframes walk{50%{transform:translate(5px,-2px)}}.v-walk{animation:walk 1.4s ease-in-out infinite}
+@keyframes grow{from{transform:scaleY(0)}}.v-grow{animation:grow 3s ease-out both}
+@keyframes wave{to{transform:translateX(40px)}}.v-wave{animation:wave 2.6s linear infinite}
+@keyframes flame{50%{transform:scale(.9,1.14)}}.v-flame{animation:flame .8s ease-in-out infinite}
+@keyframes shake{25%{transform:translate(4px,-2px)}75%{transform:translate(-4px,2px)}}.v-shake{animation:shake .28s infinite}
+@keyframes jit{50%{transform:translate(12px,-9px)}}.v-jit{animation:jit 1s ease-in-out infinite}
+@keyframes puff{to{transform:translate(-50px,-70px);opacity:0}}.v-puff{animation:puff 4.5s ease-in infinite}
+@keyframes up{from{transform:translateY(20px)}50%{transform:translateY(-34px)}}.v-up{animation:up 4s ease-in-out infinite}
+@keyframes vin{from{opacity:0;transform:translateY(8px)}}.v-in{animation:vin .9s ease-out backwards}
+@keyframes dash{to{stroke-dashoffset:-36}}.v-dash{animation:dash 1.6s linear infinite}
+@keyframes fall{to{transform:translate(-60px,170px);opacity:.1}}.v-fall{animation:fall 3s ease-in infinite}
+@keyframes cover{from{transform:translateX(130px)}}.v-cover{animation:cover 5s ease-in-out both}
+@keyframes fade{to{opacity:.15}}.v-fade{animation:fade 6s both}
+@keyframes thr{from{transform:translate(0,0)}to{transform:translate(-160px,30px)}}.v-throw{animation:thr 2.4s ease-in infinite}
+}.v-shade{opacity:.62}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 UI,Tahoma,sans-serif;overflow-x:clip}
@@ -20,7 +58,7 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,6vw,46px);line-height:1.25;font-weig
 button,select,textarea,input{font:inherit;color:inherit}
 button{min-height:44px;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 16px;cursor:pointer}
 button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--turq);outline-offset:2px}
-button.go{background:var(--cob);border-color:var(--cob);color:#fff;font-weight:650;padding:12px 26px}
+button.go{background:var(--cob);border-color:var(--cob);color:var(--on);font-weight:650;padding:12px 26px}
 button:disabled{opacity:.45;cursor:default}
 a{color:var(--turq)}
 textarea{width:100%;min-height:96px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:12px;font-size:16px}
@@ -31,11 +69,11 @@ select{min-height:44px;border:1.5px solid var(--line);border-radius:12px;backgro
 .wrap{max-width:760px;margin:auto;padding:24px max(18px,4vw) 110px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .stackv{display:grid;gap:18px}
-.hero{background:var(--cob);color:#fff;padding:28px max(18px,5vw) 34px}
+.hero{background:var(--cob);color:var(--on);padding:28px max(18px,5vw) 34px}
 .hero>div{max-width:1040px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
 .hero svg{width:min(100%,400px);display:block;margin:auto}
-.hero .go{background:#fff;color:#1b3a94;border-color:#fff;margin-top:20px;font-size:18px}
-.hero p{color:#dbe5ff}.hero .q{color:#fff;text-align:start;font-size:26px}
+.hero .ghost{background:none;border-color:var(--on);margin-top:20px}.hero .go{background:var(--r1);color:var(--cob);border-color:var(--r1);margin-top:20px;font-size:18px}
+.hero p{color:var(--on);opacity:.88}.hero .q{color:var(--on);text-align:start;font-size:26px}
 @media(max-width:620px){.hero>div{grid-template-columns:minmax(0,1fr);gap:12px}.hero svg{width:min(74vw,290px);order:-1}}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
 .week i{display:block;height:38px;border-radius:19px 19px 4px 4px;background:var(--soft);margin-bottom:4px}
@@ -77,10 +115,13 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 </head>
 <body>
 <div id="app"></div>
+<dialog id="dlg" aria-label="إعدادات العرض"></dialog>
+<div id="dim"></div>
 <audio id="au" preload="none"></audio>
 <script id="data" type="application/json">/*DATA*/</script>
 <script>
 {
+/*ART*/
 const D=JSON.parse(document.getElementById('data').textContent),L=D.lessons,app=document.getElementById('app'),au=document.getElementById('au');
 L.forEach(l=>l.id=l.s+'-'+l.a);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -93,7 +134,7 @@ const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,
 const plus=(ds,n)=>{const [y,m,d]=ds.split('-').map(Number);return day(new Date(y,m-1,d+n))};
 
 /* ——— الحفظ: المتصفح أولًا، ومعه مزامنة خاصة إن فُتح داخل Claude ——— */
-const KEY='ashr-v1',fresh=()=>({done:{},cards:{},notes:{},acts:{},mins:{},rec:'Husary_128kbps',fs:1,at:0});
+const KEY='ashr-v1',fresh=()=>({done:{},cards:{},notes:{},acts:{},mins:{},rec:'Husary_128kbps',fs:1,at:0,mode:'auto',eve:false,dim:0,rs:1});
 const valid=o=>o&&typeof o==='object'&&!Array.isArray(o)&&['done','cards','notes','acts','mins'].every(k=>o[k]&&typeof o[k]==='object');
 let S=fresh();
 try{const o=JSON.parse(localStorage.getItem(KEY));if(valid(o))S={...S,...o}}catch(e){}
@@ -117,18 +158,18 @@ function save(){
   const ref=db.doc('data/users/'+id+'/ashr'),snap=await ref.get();
   if(snap.exists)merge(JSON.parse(JSON.stringify(snap.data())));
   else if(snap.metadata?.fromCache)return;
-  cloud=ref;save();if(!ses)draw();
+  cloud=ref;save();applyMode();if(!ses)draw();
 }catch(e){}})();
 
 /* ——— الزهرة: عشر بتلات بعشر دقائق ——— */
 function rose(m,mid,big){
   let p='';
   for(let i=0;i<10;i++){const f=Math.max(0,Math.min(1,m-i)),r=i*36;
-    p+=`<g transform="rotate(${r})"><path class="petal" d="M0-34C-34-62-30-116 0-142C30-116 34-62 0-34Z" fill="${f>=1?'#e8553d':big?'#fff':'var(--soft)'}"/>`+
-    (f>0&&f<1?`<path d="M0-34C-34-62-30-116 0-142C30-116 34-62 0-34Z" fill="#e8553d" opacity="${f}"/>`:'')+
-    `<path d="M0-58C-12-76-11-100 0-114C11-100 12-76 0-58Z" fill="${f>=1?'#fff':'#1b9aa1'}"/>`+
-    (big?`<g transform="rotate(18)"><path d="M0-96C-13-112-12-134 0-150C12-134 13-112 0-96Z" fill="#35b6b9"/><circle cy="-164" r="6" fill="#fff"/></g>`:'')+'</g>'}
-  return `<svg viewBox="-176 -176 352 352" role="img" aria-label="${ar(Math.min(10,Math.floor(m)))} من ١٠ دقائق">${p}<circle r="40" fill="${big?'#1b3a94':'var(--bg)'}" stroke="${big?'#fff':'var(--cob)'}" stroke-width="${big?5:8}"/><text y="${big?5:17}" text-anchor="middle" font-family="UI" font-weight="700" font-size="${big?34:50}" fill="${big?'#fff':'currentColor'}">${mid}</text>${big?'<text y="25" text-anchor="middle" font-family="UI" font-size="14" fill="#fff">دقائق</text>':''}</svg>`;
+    p+=`<g transform="rotate(${r})"><path class="petal" d="M0-34C-34-62-30-116 0-142C30-116 34-62 0-34Z" fill="${f>=1?'var(--r4)':big?'var(--r1)':'var(--soft)'}"/>`+
+    (f>0&&f<1?`<path d="M0-34C-34-62-30-116 0-142C30-116 34-62 0-34Z" fill="var(--r4)" opacity="${f}"/>`:'')+
+    `<path d="M0-58C-12-76-11-100 0-114C11-100 12-76 0-58Z" fill="${f>=1?'var(--r1)':'var(--r2)'}"/>`+
+    (big?`<g transform="rotate(18)"><path d="M0-96C-13-112-12-134 0-150C12-134 13-112 0-96Z" fill="var(--r3)"/><circle cy="-164" r="6" fill="var(--r1)"/></g>`:'')+'</g>'}
+  return `<svg viewBox="-176 -176 352 352" role="img" aria-label="${ar(Math.min(10,Math.floor(m)))} من ١٠ دقائق">${p}<circle r="40" fill="${big?'var(--cob)':'var(--bg)'}" stroke="${big?'var(--r1)':'var(--cob)'}" stroke-width="${big?5:8}"/><text y="${big?5:17}" text-anchor="middle" font-family="UI" font-weight="700" font-size="${big?34:50}" fill="${big?'var(--on)':'currentColor'}">${mid}</text>${big?'<text y="25" text-anchor="middle" font-family="UI" font-size="14" fill="var(--on)">دقائق</text>':''}</svg>`;
 }
 
 /* ——— الصوت ——— */
@@ -154,34 +195,84 @@ function grade(k,ok){const c=S.cards[k]||{b:0};c.b=ok?Math.min(c.b+1,GAP.length-
 const activeDay=d=>(S.mins[d]||0)>=1||Object.values(S.done).includes(d);
 function streak(){let d=day(),n=0;if(!activeDay(d))d=plus(d,-1);while(activeDay(d)){n++;d=plus(d,-1)}return n}
 
-function draw(){
+/* ——— العرض والقراءة الليلية ——— */
+const MOON='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" fill="currentColor"/></svg>';
+const MODES={auto:['حسب الجهاز','linear-gradient(90deg,#fff 50%,#0d1530 50%)','#1f9aa1'],day:['نهاري','#fff','#14224f'],dark:['داكن','#0d1530','#eef2ff'],night:['ليلي دافئ','#17110b','#dcc7a3']};
+const evening=()=>{const h=new Date().getHours();return h>=20||h<5};
+const mode=()=>S.eve&&evening()?'night':MODES[S.mode]?S.mode:'auto';
+function applyMode(){const m=mode(),r=document.documentElement;if(m==='auto')delete r.dataset.mode;else r.dataset.mode=m;document.getElementById('dim').style.opacity=Math.max(0,Math.min(60,+S.dim||0))/100}
+setInterval(applyMode,60000);
+const dlg=document.getElementById('dlg'),FS=[[.85,'صغير'],[1,'متوسط'],[1.2,'كبير'],[1.45,'كبير جدًا']];
+function panel(){dlg.innerHTML=`<div class="stackv"><h2>العرض</h2><div class="modes">${Object.entries(MODES).map(([k,[t,b,c]])=>`<button data-mode-set="${k}" aria-pressed="${mode()===k}"><i style="background:${b};color:${c}">نُورٌ</i>${t}</button>`).join('')}</div>
+  <label class="row" style="flex-wrap:nowrap"><input type="checkbox" id="eve" ${S.eve?'checked':''}><span>انتقل إلى الليلي الدافئ تلقائيًا من ٨ مساءً إلى ٥ فجرًا</span></label>
+  <div><label for="dimr">خفض السطوع</label><input type="range" id="dimr" min="0" max="60" step="5" value="${+S.dim||0}"></div>
+  <div class="row"><label for="fs2">حجم الخط</label><select id="fs2">${FS.map(([v,t])=>`<option value="${v}" ${+S.fs===v?'selected':''}>${t}</option>`).join('')}</select></div>
+  <button class="go" data-close>تم</button></div>`;if(!dlg.open)dlg.showModal()}
+dlg.addEventListener('click',e=>{if(e.target===dlg)return dlg.close();const b=e.target.closest('button');if(!b)return;if('close' in b.dataset)return dlg.close();S.mode=b.dataset.modeSet;S.eve=false;save();applyMode();panel()});
+dlg.addEventListener('input',e=>{const t=e.target;if(t.id==='eve'){S.eve=t.checked;save();applyMode();panel()}if(t.id==='dimr'){S.dim=+t.value;save();applyMode()}if(t.id==='fs2'){S.fs=+t.value;save();draw()}});
+
+/* ——— العروض البصرية ——— */
+const visStep=l=>!l.vis?0:l.vis.f[0][3]==='t'?2:3;
+const srcName=r=>r==='t'?'التفسير الميسر':BK[r[0]][0]+' '+ar(r.slice(1));
+const visBox=()=>`<section class="stackv" aria-label="عرض بصري"><h3>عرض بصري: ${esc(ses.l.vis.t)}</h3><div class="vis" id="vis">${visIn()}</div></section>`;
+function visIn(){const f=ses.l.vis.f,[k,,,src,cap,q]=f[ses.vf],n=f.length;
+  return `<svg viewBox="0 0 400 230" role="img" aria-label="${esc(cap)}">${ART[k]()}<rect class="nv" width="400" height="230" fill="#2a1500" opacity=".45"/></svg><div class="cap"><div class="dots" aria-hidden="true">${f.map((_,i)=>`<i class="${i<=ses.vf?'d':''}"></i>`).join('')}</div>${q?`<div class="q">${q}</div>`:''}<p class="t">${esc(cap)} <span class="mute">(${srcName(src)})</span></p>
+  <div class="row"><button class="go" data-vplay>${ses.vp?'إيقاف':ses.vf===n-1?'أعد العرض':'شغّل العرض'}</button><button data-vgo="-1" ${ses.vf?'':'disabled'}>السابق</button><button data-vgo="1" ${ses.vf<n-1?'':'disabled'}>التالي</button><button data-vaud>${ses.vp==='aud'?'إيقاف التلاوة':'مع التلاوة'}</button><span class="mute">${ar(ses.vf+1)} من ${ar(n)}</span></div><p class="err" id="vmsg" role="status"></p><p class="mute">رسم يقرّب المعنى، ولا يصف كيفيات الغيب.</p></div>`}
+let vt=0;
+function paintVis(){const e=document.getElementById('vis');if(e){const a=sig();e.innerHTML=visIn();refocus(a)}}
+function visStop(){clearTimeout(vt);if(ses)ses.vp=null}
+function visRun(){clearTimeout(vt);paintVis();const f=ses.l.vis.f,go=()=>{if(!ses?.vp)return;if(ses.vf<f.length-1){ses.vf++;visRun()}else{ses.vp=null;paintVis()}};
+  const [,lo,hi]=f[ses.vf];
+  if(ses.vp==='aud'&&lo){const q=[];for(let a=lo;a<=hi;a++)q.push([ses.l.s,a]);const same=ses.vf&&f[ses.vf-1][1]===lo&&f[ses.vf-1][2]===hi;if(!same)return play(q,()=>{vt=setTimeout(go,1500)},()=>{visStop();paintVis();document.getElementById('vmsg').innerHTML=audMsg()})}
+  vt=setTimeout(go,7000)}
+
+/* ——— القراءة الحرة ——— */
+const SUR=Object.keys(D.surahs).map(Number).sort((a,b)=>a-b),full=s=>L.filter(l=>l.s===s).sort((a,b)=>a.a-b.a).flatMap(l=>l.v);
+const tafOf=(s,a)=>L.filter(l=>l.s===s).flatMap(l=>l.m).find(m=>m[0]<=a&&a<=m[1]);
+let quiet=false,pick=0,roll=0,rmsg='';
+function setRoll(v){clearInterval(roll);roll=0;if(v){let y=scrollY;roll=setInterval(()=>{if(Math.abs(scrollY-y)>4)y=scrollY;y+=.6;scrollTo(0,y);if(innerHeight+scrollY>=document.documentElement.scrollHeight-2){setRoll(0);draw()}},50)}}
+function vRead(){const s=SUR.includes(S.rs)?S.rs:1,i=SUR.indexOf(s),v=full(s),t=pick&&tafOf(s,pick);
+  const acts=`<button data-splay>${queue.length?'إيقاف':'استمع'}</button><button data-roll>${roll?'إيقاف التمرير':'تمرير تلقائي'}</button><button class="ic" data-panel aria-label="إعدادات العرض">${MOON}</button>`;
+  return `<main class="wrap stackv ${quiet?'quiet':''}" style="padding-bottom:${t?'52vh':'130px'}">${quiet?'':`<h1>القراءة</h1><p class="mute">اقرأ السورة كاملة. المس أي آية ليظهر تفسيرها.</p><div class="row"><label for="rs">السورة</label><select id="rs">${SUR.map(x=>`<option value="${x}" ${x===s?'selected':''}>${ar(x)} ${sname(x)}</option>`).join('')}</select><button class="go" data-quiet="1">قراءة هادئة</button></div><div class="row">${acts}</div>`}
+  <h2 style="text-align:center">سورة ${sname(s)}</h2>${s===1?'':`<div class="q mute" style="font-size:24px">${D.basmala}</div>`}
+  <div class="q" style="line-height:2.5">${v.map((x,k)=>`<span class="ay rd ${pick===k+1?'play':''}" role="button" tabindex="0" data-n="${k+1}" data-pick-ay="${k+1}">${x} ${end(k+1)}</span>`).join(' ')}</div>
+  <p class="err" role="status">${rmsg}</p><div class="row" style="justify-content:space-between"><button data-rs="${SUR[i-1]||''}" ${i?'':'disabled'}>${i?'سورة '+sname(SUR[i-1]):'السابقة'}</button><button data-rs="${SUR[i+1]||''}" ${i<SUR.length-1?'':'disabled'}>${i<SUR.length-1?'سورة '+sname(SUR[i+1]):'التالية'}</button></div></main>
+  ${quiet&&!t?`<div class="foot"><div>${acts}<button data-quiet="">إنهاء</button></div></div>`:''}
+  ${t?`<div class="sheet" role="region" aria-label="التفسير"><div class="stackv"><div class="row" style="justify-content:space-between"><b>${t[0]===t[1]?'الآية '+ar(t[0]):'الآيات '+ar(t[0])+'–'+ar(t[1])}، التفسير الميسر</b><button data-pick-ay="0">إغلاق</button></div><p class="t">${esc(t[2])}</p></div></div>`:''}`}
+
+/* إبقاء موضع لوحة المفاتيح بعد إعادة الرسم */
+const sig=()=>{const e=document.activeElement;return e&&app.contains(e)?(e.id?'#'+e.id:JSON.stringify(e.dataset)):null};
+function refocus(a){if(!a||a==='{}')return;const e=a[0]==='#'?document.getElementById(a.slice(1)):[...app.querySelectorAll('button,[tabindex]')].find(x=>JSON.stringify(x.dataset)===a);e?.focus({preventScroll:true})}
+function draw(){const a=sig();paint();refocus(a)}
+function paint(){
   document.documentElement.style.setProperty('--fs',S.fs);
   if(ses)return drawSes();
-  const T={today:['اليوم',vToday],map:['المنهج',vMap],rev:['المراجعة',vRev],notes:['دفتري',vNotes],src:['المصادر',vSrc]};
-  app.innerHTML=T[tab][1]()+`<nav aria-label="الأقسام">${Object.entries(T).map(([k,t])=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}>${t[0]}</button>`).join('')}</nav>`;
+  const T={today:['اليوم',vToday],map:['المنهج',vMap],read:['القراءة',vRead],rev:['المراجعة',vRev],notes:['دفتري',vNotes],src:['المصادر',vSrc]};
+  if(tab==='read'&&(quiet||pick)){app.innerHTML=vRead();return mark()}
+  app.innerHTML=T[tab][1]()+`<nav aria-label="الأقسام">${Object.entries(T).filter(x=>x[0]!=='src').map(([k,t])=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}>${t[0]}</button>`).join('')}</nav>`;mark();
 }
 function vToday(){
   const i=curIdx(),fin=i<0,dt=doneToday(),l=L[fin?L.length-1:i],m=(S.mins[day()]||0),n=Object.keys(S.done).length,dd=due().length;
   const hij=(()=>{try{return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date())}catch(e){return''}})();
   const wk=[...Array(7)].map((_,k)=>plus(day(),k-6));
-  const pend=L.filter(x=>S.done[x.id]&&S.done[x.id]<day()&&S.acts[x.id]===undefined).pop();
+  const pend=L.filter(x=>S.done[x.id]&&S.done[x.id]<day()&&S.acts[x.id]!==1&&S.acts[x.id]!==day()).pop();
   return `<header class="hero"><div><div><p>${hij}</p><h1>عشر دقائق مع القرآن</h1>
   ${fin?`<p style="margin-top:12px">أتممت الفاتحة وجزء عمّ. ثبّت ما تعلمته بالمراجعة اليومية.</p><button class="go" data-tab="rev">راجع الآن</button>`:
   dt?`<p style="margin-top:12px">أتممت درس اليوم. درس الغد: ${esc(l.t)}، سورة ${sname(l.s)} ${range(l)}.</p><button class="go" data-tab="rev">${dd?`راجع ${ar(dd)} بطاقة`:'صفحة المراجعة'}</button>`:
   `<p style="margin-top:12px">الدرس ${ar(i+1)} من ${ar(L.length)}، سورة ${sname(l.s)}، الآيات ${range(l)}</p><h2>${esc(l.t)}</h2><button class="go" data-open="${i}">${S.prog?.id===l.id&&S.prog.day===day()?'أكمل درس اليوم':'ابدأ درس اليوم'}</button>`}
-  </div>${rose(Math.min(10,m),ar(Math.min(10,Math.floor(m))),true)}</div></header>
+  <div class="row"><button class="ghost" data-night>${'<span style="display:inline-flex;align-items:center;gap:8px;white-space:nowrap">'+MOON.replace('<svg','<svg style="width:22px;flex:none;margin:0"')+'قراءة ليلية</span>'}</button><button class="ghost" data-panel>إعدادات العرض</button></div></div>${rose(Math.min(10,m),ar(Math.min(10,Math.floor(m))),true)}</div></header>
   <main class="wrap stackv">
-  ${pend?`<section class="act stackv"><h3>عمل درس "${esc(pend.t)}"</h3><p>${esc(pend.act)}</p><div class="row"><button data-act="${pend.id}" data-v="1">فعلته</button><button data-act="${pend.id}" data-v="0">لم أفعله بعد</button></div></section>`:''}
+  ${pend?`<section class="act stackv"><h3>عمل درس "${esc(pend.t)}"</h3><p>${esc(pend.act)}</p><div class="row"><button data-act="${pend.id}" data-v="1">فعلته</button><button data-act="${pend.id}" data-v="0">ذكّرني غدًا</button></div></section>`:''}
   <section class="stackv"><h2>أسبوعك</h2><div class="week">${wk.map((d,k)=>{const [y,mo,x]=d.split('-').map(Number);return `<div class="${activeDay(d)?'on':''} ${k===6?'now':''}"><i></i><span class="mute">${new Date(y,mo-1,x).toLocaleDateString('ar',{weekday:'short'}).replace('ال','')}</span></div>`}).join('')}</div>
   <div class="nums"><div><b>${ar(streak())}</b>أيام متتابعة</div><div><b>${ar(n)}</b>من ${ar(L.length)} درسًا</div><div><b>${ar(dd)}</b>بطاقات للمراجعة</div></div></section>
-  <section class="stackv"><h2>كيف تعلّم الصحابة؟</h2>${D.how.map(had).join('')}<p>لذلك يسير كل درس على هذا الترتيب: مراجعة، فتلاوة، ففهم، فقصة أو حديث، فتدريب، فتثبيت، ثم عمل واحد تطبقه في يومك.</p></section></main>`;
+  <details ${n?'':'open'}><summary style="font-size:24px">كيف تعلّم الصحابة؟</summary><div class="stackv">${D.how.map(had).join('')}<p>لذلك يسير كل درس على هذا الترتيب: مراجعة، فتلاوة، ففهم، فقصة أو حديث، فتدريب، فتثبيت، ثم عمل واحد تطبقه في يومك.</p></div></details><div><button data-tab="src">المصادر وحدود البرنامج</button></div></main>`;
 }
 const BK={b:['صحيح البخاري','bukhari'],m:['صحيح مسلم','muslim'],i:['سنن ابن ماجه','ibnmajah']};
 function had(h){const b=BK[h.r[0]],n=h.r.slice(1);
-  return `<figure class="card" style="margin:0">${h.k?`<h3>${esc(h.k)}</h3>`:''}<p class="mute">عن ${esc(h.n)} رضي الله عنه${/^عائشة/.test(h.n)?'ا':/^(ابن عباس|عبد الله بن عمر)$/.test(h.n)?'ما':''}</p><div class="t ${h.t.length>1500?'clip':''}" ${h.t.length>1500?'tabindex="0"':''}>${esc(h.t)}</div><figcaption class="mute">${b[0]}، رقم <a href="https://sunnah.com/${b[1]}:${n}" target="_blank" rel="noopener">${ar(n)}</a>${h.c?'، موضع الشاهد من الحديث':''}${h.r[0]==='i'?'، خارج الصحيحين، فراجع حكمه':''}. <a href="https://dorar.net/hadith/search?q=${encodeURIComponent(h.t.replace(/[\u064b-\u0670"﴿﴾]/g,'').split(' ').slice(0,7).join(' '))}" target="_blank" rel="noopener">تحقق في الدرر السنية</a></figcaption></figure>`}
+  return `<figure class="card" style="margin:0">${h.k?`<h3>${esc(h.k)}</h3>`:''}<p class="mute">عن ${esc(h.n)} رضي الله عنه${/^عائشة/.test(h.n)?'ا':/^(ابن عباس|عبد الله بن عمر|البراء بن عازب|النعمان بن بشير|حذيفة بن اليمان)$/.test(h.n)?'ما':''}</p>${h.t.length>1500?`<details><summary>اقرأ القصة كاملة بنصها، نحو ${ar(Math.ceil(h.t.split(' ').length/140))} دقائق، ويمكنك تأجيلها</summary>`:''}<div class="t">${esc(h.t)}</div>${h.t.length>1500?'</details>':''}<figcaption class="mute">${b[0]}، رقم <a href="https://sunnah.com/${b[1]}:${n}" target="_blank" rel="noopener">${ar(n)}</a>${h.c?'، موضع الشاهد من الحديث':''}${h.r[0]==='i'?'، خارج الصحيحين، فراجع حكمه':''}. <a href="https://dorar.net/hadith/search?q=${encodeURIComponent(h.t.replace(/[\u064b-\u0670"﴿﴾]/g,'').split(' ').slice(0,7).join(' '))}" target="_blank" rel="noopener">تحقق في الدرر السنية</a></figcaption></figure>`}
 function vMap(){let h='',s=0;const c=curIdx();
   L.forEach((l,i)=>{if(l.s!==s){s=l.s;h+=`${i?'</div>':''}<h2 style="margin-top:26px">سورة ${sname(s)}</h2><p class="mute">${D.surahs[s][1]}، ${ar(D.surahs[s][2])} آيات</p><div>`}
-    h+=`<button class="les ${S.done[l.id]?'done':i===c?'cur':''}" data-open="${i}"><s>${S.done[l.id]?'✓':''}</s><span>${esc(l.t)}<br><span class="mute">الآيات ${range(l)}</span></span></button>`});
+    h+=`<button class="les ${S.done[l.id]?'done':i===c?'cur':''}" data-open="${i}"><s>${S.done[l.id]?'✓':''}</s><span>${esc(l.t)}<br><span class="mute">الآيات ${range(l)}${l.vis?'، مع عرض بصري':''}</span></span></button>`});
   return `<main class="wrap"><h1>المنهج</h1><p class="mute">الفاتحة ثم جزء عمّ من قصار السور إلى طوالها. درس واحد جديد في اليوم، ويمكنك فتح أي درس للاطلاع أو الإعادة.</p>${h}</div></main>`}
 let rv=null;
 function cardHTML(k,show){const c=findCard(k),w=words(c.v);
@@ -195,19 +286,20 @@ function vRev(){
 function vNotes(){const n=L.filter(l=>S.notes[l.id]?.trim());
   return `<main class="wrap stackv"><h1>دفتري</h1>${n.length?`<div class="list">${n.map(l=>`<article><h3>${esc(l.t)}</h3><p class="mute">سورة ${sname(l.s)} ${range(l)}: ${esc(l.q)}</p><p style="white-space:pre-wrap">${esc(S.notes[l.id])}</p></article>`).join('')}</div>`:'<p>تأملاتك التي تكتبها في ختام كل درس تُجمع هنا.</p>'}
   <h2>الإعدادات</h2><label for="rec">القارئ</label><select id="rec">${Object.entries(RECS).map(([k,v])=>`<option value="${k}" ${S.rec===k?'selected':''}>${v}</option>`).join('')}</select>
-  <label for="fs">حجم خط القرآن والنصوص</label><select id="fs">${[[.85,'صغير'],[1,'متوسط'],[1.2,'كبير'],[1.45,'كبير جدًا']].map(([v,t])=>`<option value="${v}" ${+S.fs===v?'selected':''}>${t}</option>`).join('')}</select>
+  <label for="fs">حجم خط القرآن والنصوص</label><select id="fs">${FS.map(([v,t])=>`<option value="${v}" ${+S.fs===v?'selected':''}>${t}</option>`).join('')}</select><div class="row"><button data-panel>إعدادات العرض والقراءة الليلية</button><button data-tab="src">المصادر</button></div>
   <h2>نقل التقدم إلى جهاز آخر</h2><p>انسخ النص من هذا الجهاز، والصقه في الجهاز الآخر ثم اضغط "استعادة".</p><div class="row"><button data-copy>نسخ تقدمي</button><button data-restore>استعادة</button></div><textarea id="bk" aria-label="نص النسخة الاحتياطية" dir="ltr"></textarea><p id="bkm" role="status"></p></main>`}
 function vSrc(){return `<main class="wrap stackv"><h1>المصادر</h1><div class="list">
 <div><h3>نص القرآن الكريم</h3><p>الرسم العثماني برواية حفص عن عاصم من <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل</a>. قورنت حروفه بنسختين أخريين عند بناء البرنامج، فلم يظهر اختلاف.</p></div>
 <div><h3>التفسير الميسر</h3><p>إعداد نخبة من العلماء، إصدار مجمع الملك فهد لطباعة المصحف الشريف. منقول بنصه دون اختصار. ومعاني الكلمات مقتطعة منه حرفيًا.</p></div>
 <div><h3>الأحاديث</h3><p>أحاديث الدروس كلها من صحيح البخاري وصحيح مسلم، بأرقامها. حُذف الإسناد اختصارًا، وأُشير إلى ما اقتُصر فيه على موضع الشاهد. والأثر الوحيد خارجهما أثر جندب بن عبد الله في سنن ابن ماجه، في الصفحة الأولى.</p></div>
 <div><h3>للتوسع</h3><p>في خطوة المعنى روابط إلى تفسير السعدي وتفسير ابن كثير في موقع المصحف الإلكتروني بجامعة الملك سعود.</p></div>
+<div><h3>العروض البصرية</h3><p>رسوم توضيحية من البرنامج تقرّب المعنى، ولا تصف كيفيات الغيب. لا تُصوَّر فيها الأنبياء ولا الصحابة ولا الملائكة. والتعليق المكتوب تحت كل رسم مقتبس حرفيًا من التفسير الميسر أو من الحديث.</p></div>
 <div><h3>ما ليس من المصادر</h3><p>عناوين الدروس، وتقسيم المقاطع، وسؤال التدبر، والعمل اليومي، واختيار الحديث المناسب للمقطع: صياغة تعليمية من البرنامج، وليست نصوصًا شرعية. وعبارة "حديث في معنى الآيات" تعني مناسبة الموضوع، لا أنه سبب نزول.</p></div>
 <div><h3>حدود البرنامج</h3><p>لا يغني عن التلقي من شيخ متقن لتصحيح التلاوة، ولا عن سؤال أهل العلم في الأحكام.</p></div></div></main>`}
 
 /* ——— جلسة الدرس ——— */
 const STEPS=[['مراجعة',1],['تلاوة واستماع',2],['المعنى',2],['القصة والحديث',1.5],['تدريب',2],['تثبيت',1],['عمل وتدبر',.5]];
-function open(i){stop();const l=L[i];ses={i,l,step:0,sec:0,rev:due().slice(0,8),show:false,tip:null,rep:1,ex:null,xi:0,ok:0,ans:null,build:[],lvl:0,msg:'',over:false};
+function open(i){stop();setRoll(0);quiet=false;pick=0;const l=L[i];ses={i,l,step:0,sec:0,rev:due().slice(0,8),show:false,tip:null,rep:1,ex:null,xi:0,ok:0,ans:null,build:[],lvl:0,msg:'',vf:0,vp:null,miss:[]};
   if(!ses.rev.length)ses.step=1;const g=S.prog;if(g&&g.id===l.id&&g.day===day()&&g.step>0&&g.step<7){ses.step=g.step;ses.sec=+g.sec||0}scrollTo(0,0);draw()}
 setInterval(()=>{if(!ses||document.hidden||ses.step>6)return;ses.sec++;
   if(ses.sec%6===0){const d=day();S.mins[d]=Math.round(((S.mins[d]||0)+.1)*10)/10;if(ses.sec%30===0)save()}
@@ -221,8 +313,8 @@ function buildEx(l){
   const W=(i,j)=>words(l.v[i])[j];
   const gs=shuf(l.g);
   const opts=(right,pool)=>{const s=[right];for(const p of shuf(pool))if(!s.includes(p)&&s.length<3)s.push(p);return shuf(s)};
-  gs.slice(0,2).forEach(([i,j,m])=>out.push({q:'ما معنى هذه الكلمة؟',big:W(i,j),r:m,o:opts(m,[...l.g.filter(g=>P(W(g[0],g[1]))!==P(W(i,j))).map(g=>g[2]),...shuf(all).slice(0,5)])}));
-  if(gs[2]){const [i,j,m]=gs[2];out.push({q:'أي كلمة جاء تفسيرها هكذا؟',txt:m,r:W(i,j),qo:1,o:opts(W(i,j),l.g.filter(g=>g[2]!==m).map(g=>W(g[0],g[1])))})}
+  gs.slice(0,2).forEach(([i,j,m])=>out.push({w:[i,j],q:'ما معنى هذه الكلمة؟',big:W(i,j),r:m,o:opts(m,[...l.g.filter(g=>P(W(g[0],g[1]))!==P(W(i,j))).map(g=>g[2]),...shuf(all).slice(0,5)])}));
+  if(gs[2]){const [i,j,m]=gs[2];out.push({w:[i,j],q:'أي كلمة جاء تفسيرها هكذا؟',txt:m,r:W(i,j),qo:1,o:opts(W(i,j),l.g.filter(g=>g[2]!==m).map(g=>W(g[0],g[1])))})}
   const f=shuf(uniq.filter(i=>words(l.v[i]).filter(letters).length>2))[0];
   if(f!==undefined){const ws=words(l.v[f]),js=shuf(ws.map((w,j)=>j).filter(j=>P(ws[j]).length>3&&ws.filter(x=>P(x)===P(ws[j])).length===1));
     if(js.length){const j=js[0],pool=l.v.flatMap(words).filter(w=>P(w).length>3&&P(w)!==P(ws[j]));
@@ -241,42 +333,54 @@ function body(){
   switch(ses.step){
   case 0:return ses.rev.length?`<h2>راجع ما سبق</h2>${cardHTML(ses.rev[0],ses.show)}<p class="mute">بقيت ${ar(ses.rev.length)}</p>`:'<h2>أحسنت، انتهت مراجعة اليوم</h2><p>انتقل إلى التلاوة.</p>';
   case 1:{const g=(i,j)=>l.g.find(g=>g[0]===i&&g[1]===j);
-    return `<h2>اقرأ واستمع</h2>${bas(l)}<div class="q">${ayat(l,(v,i)=>words(v).map((w,j)=>g(i,j)?`<button class="w g" data-w="${i},${j}" aria-pressed="${ses.tip===i+','+j}">${w}</button>`:w).join(' '))}</div>
+    return `<h2>اقرأ واستمع</h2>${D.surahs[l.s][2]>l.v.length?`<div><div class="sl" aria-hidden="true">${L.filter(x=>x.s===l.s).map(x=>`<i class="${x===l?'on':''}" style="flex:${x.v.length}"></i>`).join('')}</div><p class="mute">موضع المقطع من سورة ${sname(l.s)}: الآيات ${range(l)} من ${ar(D.surahs[l.s][2])}</p></div>`:''}${bas(l)}<div class="q">${ayat(l,(v,i)=>words(v).map((w,j)=>g(i,j)?`<button class="w g" data-w="${i},${j}" aria-pressed="${ses.tip===i+','+j}">${w}</button>`:w).join(' '))}</div>
     <div class="tip t" role="status">${ses.tip?esc(g(...ses.tip.split(',').map(Number))[2]):'<span class="mute">المس كلمة تحتها نقاط ليظهر معناها.</span>'}</div>
     <div class="row"><button class="go" data-play>${queue.length?'إيقاف':'استمع'}</button><label for="rep">التكرار</label><select id="rep">${[1,3,5].map(n=>`<option ${ses.rep===n?'selected':''} value="${n}">${ar(n)}</option>`).join('')}</select></div>
     <p class="err" role="status">${ses.msg}</p><p class="mute">استمع مرة، ثم اقرأ مع القارئ، ثم اقرأ وحدك.</p>`}
-  case 2:return `<h2>افهم المعنى</h2><div class="gl">${l.g.map(([i,j,m])=>`<span class="q">${words(l.v[i])[j]}</span><span class="t">${esc(m)}</span>`).join('')}</div>
-    <h3>التفسير الميسر</h3><div class="list">${l.m.map(([a,b,t])=>`<div><p class="mute">${a===b?'الآية '+ar(a):'الآيات '+ar(a)+'–'+ar(b)}</p><p class="t">${esc(t)}</p></div>`).join('')}</div>
+  case 2:return `<h2>افهم المعنى</h2>${visStep(l)===2?visBox():''}<h3>معاني الكلمات</h3><div class="gl">${l.g.map(([i,j,m])=>`<span class="q">${words(l.v[i])[j]}</span><span class="t">${esc(m)}</span>`).join('')}</div>
+    <h3>التفسير الميسر</h3><div class="list">${l.m.map(([a,b,t])=>`<div><p class="mute">${a===b?'الآية '+ar(a):'الآيات '+ar(a)+'–'+ar(b)}</p><div class="q" style="font-size:calc(21px*var(--fs));line-height:2;text-align:start;color:var(--turq)">${l.v.map((v,i)=>[v,l.a+i]).filter(x=>x[1]>=a&&x[1]<=b).map(x=>x[0]+' '+end(x[1])).join(' ')}</div><p class="t">${esc(t)}</p></div>`).join('')}</div>
     <p>للتوسع خارج الدقائق العشر: <a target="_blank" rel="noopener" href="https://quran.ksu.edu.sa/tafseer/saadi/sura${l.s}-aya${l.a}.html">تفسير السعدي</a>، <a target="_blank" rel="noopener" href="https://quran.ksu.edu.sa/tafseer/katheer/sura${l.s}-aya${l.a}.html">تفسير ابن كثير</a></p>`;
-  case 3:return `<h2>القصة والحديث</h2>${l.h.map(had).join('')}<p>احكِ ما قرأته الآن بصوتك في نصف دقيقة، كأنك تعلّمه لغيرك.</p>`;
+  case 3:return `<h2>القصة والحديث</h2>${visStep(l)===3?visBox():''}${l.h.map(had).join('')}<p>احكِ ما قرأته الآن بصوتك في نصف دقيقة، كأنك تعلّمه لغيرك.</p>`;
   case 4:return vEx();
   case 5:{const lv=ses.lvl,h=(i,j)=>lv===3||lv===2&&(i+j)%2===0||lv===1&&(i+j)%4===1;
     return `<h2>ثبّت الآيات</h2><p>اقرأ من ذاكرتك، وزد الإخفاء كلما أتقنت. المس الكلمة المخفية لكشفها.</p><div class="row" role="group" aria-label="درجة الإخفاء">${['كاملة','ربع مخفي','نصف مخفي','غيبًا'].map((t,k)=>`<button data-lvl="${k}" class="${k===lv?'go':''}" aria-pressed="${k===lv}">${t}</button>`).join('')}</div>${bas(l)}<div class="q">${ayat(l,(v,i)=>words(v).map((w,j)=>letters(w)&&h(i,j)?`<button class="w hid" aria-label="كلمة مخفية" data-un>${w}</button>`:w).join(' '))}</div>`}
   case 6:return `<h2>عمل اليوم</h2><div class="act"><p style="font-size:18px">${esc(l.act)}</p></div><label for="note"><h3>تدبّر: ${esc(l.q)}</h3></label><textarea id="note" placeholder="اكتب سطرًا واحدًا لنفسك">${esc(S.notes[l.id]||'')}</textarea><p class="mute">يُحفظ ما تكتبه في دفترك الخاص.</p>`;
-  default:return `<div class="stackv" style="text-align:center;padding-top:30px"><div style="width:min(100%,260px);margin:auto">${rose(10,'✓')}</div><h1>أتممت درس اليوم</h1><p>${esc(l.t)}، سورة ${sname(l.s)} ${range(l)}</p><p>${ses.ex?.length?`أجبت صوابًا عن ${ar(ses.ok)} من ${ar(ses.ex.length)}. `:''}ستعود ثلاث من كلمات الدرس إلى مراجعتك غدًا.</p><div class="act"><p>${esc(l.act)}</p></div></div>`}
+  default:return `<div class="stackv" style="text-align:center;padding-top:30px"><div style="width:min(100%,260px);margin:auto">${rose(10,'✓')}</div><h1>أتممت درس اليوم</h1><p>${esc(l.t)}، سورة ${sname(l.s)} ${range(l)}</p><p>${ses.ex?.length?`أصبت من أول مرة في ${ar(ses.ok)} من ${ar(ses.n)}. `:''}ستعود ثلاث من كلمات الدرس إلى مراجعتك غدًا، تتقدمها ما أخطأت فيه.</p><div class="act"><p>${esc(l.act)}</p></div></div>`}
 }
 function vEx(){
-  ses.ex??=buildEx(ses.l);const e=ses.ex[ses.xi];
-  if(!e)return `<h2>انتهى التدريب</h2><p>أجبت صوابًا عن ${ar(ses.ok)} من ${ar(ses.ex.length)}.</p><div><button data-again>أعد بأسئلة جديدة</button></div>`;
-  const a=ses.ans,head=`<p class="mute">السؤال ${ar(ses.xi+1)} من ${ar(ses.ex.length)}</p><h2>${e.q}</h2>`;
+  if(!ses.ex){ses.ex=buildEx(ses.l);ses.n=ses.ex.length}const e=ses.ex[ses.xi];
+  if(!e)return `<h2>انتهى التدريب</h2><p>أصبت من أول مرة في ${ar(ses.ok)} من ${ar(ses.n)}.</p><div><button data-again>أعد بأسئلة جديدة</button></div>`;
+  const a=ses.ans,head=`<p class="mute">${e.again?'إعادة سؤال أخطأت فيه':`السؤال ${ar(ses.xi+1)} من ${ar(ses.n)}`}</p><h2>${e.q}</h2>`;
   const foot=a===null?'':`<p role="status" class="${a.ok?'':'err'}"><b>${a.ok?'إجابة صحيحة.':'الصواب:'}</b></p>${e.full?`<div class="q">${e.full}</div>`:a.ok?'':`<div class="${e.qo?'q':'t'}">${e.qo?e.r:esc(e.r)}</div>`}<div><button class="go" data-nx>التالي</button></div>`;
   if(e.ord)return head+`<div class="bank card" aria-label="ترتيبك">${ses.build.map((k,p)=>`<button data-un1="${p}" ${a?'disabled':''}>${e.bank[k]}</button>`).join('')||'<span class="mute">المس الكلمات بترتيبها</span>'}</div><div class="bank">${e.bank.map((w,k)=>ses.build.includes(k)?'':`<button data-pick="${k}">${w}</button>`).join('')}</div>`+foot;
   return head+(e.aud?`<div><button class="go" data-aud>استمع</button></div><p class="err" role="status">${ses.msg}</p>`:'')+(e.big?`<div class="q card">${e.big}</div>`:'')+(e.txt?`<div class="t card">${esc(e.txt)}</div>`:'')+
   `<div class="opt">${e.o.map((o,k)=>`<button data-o="${k}" ${a?'disabled style="opacity:1"':''} class="${e.qo?'q':'t'} ${a?(o===e.r?'ok':a.k===k?'no':''):''}">${e.qo?o:esc(o)}</button>`).join('')}</div>`+foot}
 function drawSes(){
   const f=ses.step>6,st=ses.step;
-  app.innerHTML=`${f?'':`<div class="top"><div><span id="clk" style="display:flex">${rose(ses.sec/60,ar(Math.floor(ses.sec/60)))}</span><span><b>${STEPS[st][0]}</b><br><span class="mute" id="left">${left()}</span></span><button class="x" data-exit>خروج</button></div><div class="steps" aria-hidden="true">${STEPS.map((s,i)=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div></div>`}
+  app.innerHTML=`${f?'':`<div class="top"><div><span id="clk" style="display:flex">${rose(ses.sec/60,ar(Math.floor(ses.sec/60)))}</span><span><b>${STEPS[st][0]}</b><br><span class="mute" id="left">${left()}</span></span><button class="x ic" data-panel aria-label="إعدادات العرض">${MOON}</button><button data-exit>خروج</button></div><div class="steps" aria-hidden="true">${STEPS.map((s,i)=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div></div>`}
   <main class="wrap stackv">${body()}</main><div class="foot"><div>${f?'<span></span><button class="go" data-exit>العودة إلى الرئيسية</button>':`<button data-back ${st===0?'disabled':''}>السابق</button><button class="go" data-next>${st===6?'أتممت الدرس':'التالي: '+STEPS[st+1][0]}</button>`}</div></div>`;
   mark()}
 function finish(){const l=ses.l;if(!S.done[l.id])S.done[l.id]=day();
-  [0,l.g.length>>1,l.g.length-1].map(i=>l.g[i]).forEach(g=>{const k=`${l.s}:${l.a+g[0]}:${g[1]}`;S.cards[k]??={b:0,due:plus(day(),1)}});ses.step=7;save()}
-const noAudio=()=>{if(ses){ses.msg='تعذّر تشغيل الصوت هنا. تحتاج التلاوة إلى الإنترنت وإلى فتح ملف البرنامج نفسه في المتصفح. ويمكنك الاستماع في <a href="https://quran.com/'+ses.l.s+'/'+ses.l.a+'" target="_blank" rel="noopener">quran.com</a>.';draw()}};
+  [...new Set([...ses.miss,0,l.g.length>>1,l.g.length-1])].slice(0,3).map(i=>l.g[i]).forEach(g=>{const k=`${l.s}:${l.a+g[0]}:${g[1]}`;S.cards[k]??={b:0,due:plus(day(),1)}});ses.step=7;save()}
+const audMsg=()=>`تعذّر تشغيل الصوت هنا. تحتاج التلاوة إلى الإنترنت وإلى فتح ملف البرنامج نفسه في المتصفح. ويمكنك الاستماع في <a href="https://quran.com/${ses?ses.l.s+'/'+ses.l.a:S.rs}" target="_blank" rel="noopener">quran.com</a>.`;
+const noAudio=()=>{if(ses)ses.msg=audMsg();else rmsg=audMsg();draw()};
+const missed=e=>{if(e.again)return;ses.ex.push({...e,again:1,...(e.bank?{bank:shuf(e.bank)}:{o:shuf(e.o)})});if(e.w){const k=ses.l.g.findIndex(g=>g[0]===e.w[0]&&g[1]===e.w[1]);if(!ses.miss.includes(k))ses.miss.push(k)}};
+app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.rd')){e.preventDefault();e.target.click()}});
 
 app.addEventListener('click',ev=>{
-  const b=ev.target.closest('button');if(!b)return;const d=b.dataset,has=k=>k in d;
-  if(has('tab')){tab=d.tab;rv=null;scrollTo(0,0);return draw()}
+  const b=ev.target.closest('button,.rd');if(!b)return;const d=b.dataset,has=k=>k in d;
+  if(has('panel'))return panel();
+  if(has('night')){S.mode='night';S.eve=false;save();applyMode();tab='read';quiet=true;pick=0;scrollTo(0,0);return draw()}
+  if(has('quiet')){quiet=!!d.quiet;setRoll(0);scrollTo(0,0);return draw()}
+  if(has('pickAy')){const n=+d.pickAy;pick=pick===n?0:n;setRoll(0);return draw()}
+  if(has('rs')){S.rs=+d.rs;pick=0;rmsg='';stop();setRoll(0);save();scrollTo(0,0);return draw()}
+  if(has('roll')){setRoll(!roll);return draw()}
+  if(has('splay')){rmsg='';if(queue.length){stop();return draw()}play(full(S.rs).map((_,i)=>[S.rs,i+1]),draw,noAudio);return draw()}
+  if(has('vgo')){stop();visStop();ses.vf+=+d.vgo;return paintVis()}
+  if(has('vplay')||has('vaud')){const on=ses.vp;stop();visStop();if(on&&(has('vplay')||on==='aud'))return paintVis();if(ses.vf===ses.l.vis.f.length-1)ses.vf=0;ses.vp=has('vaud')?'aud':'run';return visRun()}
+  if(has('tab')){tab=d.tab;rv=null;stop();setRoll(0);quiet=false;pick=0;rmsg='';scrollTo(0,0);return draw()}
   if(has('open'))return open(+d.open);
-  if(has('act')){S.acts[d.act]=+d.v;save();return draw()}
+  if(has('act')){S.acts[d.act]=d.v==='1'?1:day();save();return draw()}
   if(has('rev')){rv={free:d.rev==='free',show:false,list:d.rev==='free'?shuf(Object.keys(S.cards).filter(findCard)).slice(0,10):due()};return draw()}
   if(has('show')){(ses||rv).show=true;return draw()}
   if(has('gr')){const o=ses||rv,k=(ses?ses.rev:rv.list).shift();if(!o.free)grade(k,d.gr==='1');o.show=false;return draw()}
@@ -284,8 +388,8 @@ app.addEventListener('click',ev=>{
     return void (navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>m.textContent='نُسخ تقدمك.',()=>m.textContent='انسخ النص الظاهر في المربع يدويًا.')}
   if(has('restore')){const m=document.getElementById('bkm');try{const o=JSON.parse(document.getElementById('bk').value);if(!valid(o))throw 0;merge(o);save();draw();document.getElementById('bkm').textContent='استُعيد تقدمك ودُمج مع الموجود هنا.'}catch(e){m.textContent='النص غير صالح. الصق النسخة كاملة كما نُسخت.'}return}
   if(!ses)return;
-  if(has('exit')){stop();if(ses.step<7)S.prog={id:ses.l.id,day:day(),step:ses.step,sec:ses.sec};save();ses=null;tab='today';scrollTo(0,0);return draw()}
-  if(has('next')||has('back')){stop();ses.msg='';ses.tip=null;if(has('next')){if(ses.step===6)finish();else ses.step++}else ses.step--;S.prog=ses.step<7?{id:ses.l.id,day:day(),step:ses.step,sec:ses.sec}:null;save();scrollTo(0,0);return draw()}
+  if(has('exit')){stop();visStop();if(ses.step<7)S.prog={id:ses.l.id,day:day(),step:ses.step,sec:ses.sec};save();ses=null;tab='today';scrollTo(0,0);return draw()}
+  if(has('next')||has('back')){stop();visStop();ses.vf=0;ses.msg='';ses.tip=null;if(has('next')){if(ses.step===6)finish();else ses.step++}else ses.step--;S.prog=ses.step<7?{id:ses.l.id,day:day(),step:ses.step,sec:ses.sec}:null;save();scrollTo(0,0);return draw()}
   if(has('w')){ses.tip=ses.tip===d.w?null:d.w;return draw()}
   if(has('play')){if(queue.length){stop();return draw()}ses.msg='';const l=ses.l,q=[];for(let r=0;r<ses.rep;r++)l.v.forEach((_,i)=>q.push([l.s,l.a+i]));play(q,()=>ses&&draw(),noAudio);return draw()}
   if(has('lvl')){ses.lvl=+d.lvl;return draw()}
@@ -295,13 +399,13 @@ app.addEventListener('click',ev=>{
   if(has('again')){ses.ex=null;ses.xi=0;ses.ok=0;ses.ans=null;return draw()}
   if(has('nx')){stop();ses.xi++;ses.ans=null;ses.build=[];ses.msg='';return draw()}
   if(ses.ans)return;
-  if(has('o')){const ok=e.o[+d.o]===e.r;ses.ans={ok,k:+d.o};if(ok)ses.ok++;return draw()}
+  if(has('o')){const ok=e.o[+d.o]===e.r;ses.ans={ok,k:+d.o};if(!ok)missed(e);else if(!e.again)ses.ok++;return draw()}
   if(has('un1')){ses.build.splice(+d.un1,1);return draw()}
-  if(has('pick')){ses.build.push(+d.pick);if(ses.build.length===e.ord.length){const ok=ses.build.every((k,p)=>e.bank[k]===e.ord[p]);ses.ans={ok};if(ok)ses.ok++}return draw()}
+  if(has('pick')){ses.build.push(+d.pick);if(ses.build.length===e.ord.length){const ok=ses.build.every((k,p)=>e.bank[k]===e.ord[p]);ses.ans={ok};if(!ok)missed(e);else if(!e.again)ses.ok++}return draw()}
 });
-app.addEventListener('change',e=>{const t=e.target;if(t.id==='rec'){S.rec=t.value;save()}if(t.id==='fs'){S.fs=+t.value;save();draw()}if(t.id==='rep'&&ses)ses.rep=+t.value});
+app.addEventListener('change',e=>{const t=e.target;if(t.id==='rs'){S.rs=+t.value;pick=0;rmsg='';stop();save();draw()}if(t.id==='rec'){S.rec=t.value;save()}if(t.id==='fs'){S.fs=+t.value;save();draw()}if(t.id==='rep'&&ses)ses.rep=+t.value});
 app.addEventListener('input',e=>{if(e.target.id==='note'&&ses){S.notes[ses.l.id]=e.target.value;save()}});
-draw();
+applyMode();draw();
 }
 </script>
 </body>

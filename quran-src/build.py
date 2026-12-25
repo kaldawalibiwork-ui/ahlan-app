@@ -223,6 +223,31 @@ def main():
         elif kind == 'Q':
             cur['q'] = rest
 
+    # العروض البصرية: كل تعليق نص حرفي من الميسر أو من الحديث
+    art, vis = set(re.findall(r'(?m)(?:^|,)(\w+):\(\)=>', open(os.path.join(HERE, 'art.js'), encoding='utf-8').read())), None
+    for line in open(os.path.join(HERE, 'scenes.txt'), encoding='utf-8'):
+        if not line.strip():
+            continue
+        p = [x.strip() for x in line[2:].split('|')]
+        if line[0] == 'V':
+            s, a = map(int, p[0].split())
+            cur = next(l for l in lessons if (l['s'], l['a']) == (s, a))
+            vis = cur['vis'] = dict(t=p[1], f=[])
+            continue
+        key, ref, src, text = p
+        lo, hi = (0, 0) if ref == '-' else (int(ref.split('-')[0]), int(ref.split('-')[-1]))
+        if key not in art:
+            errors.append(f"{vis['t']}: لا رسم باسم {key}")
+        if lo and (cur['s'], hi) not in T:
+            errors.append(f"{vis['t']}: الآية {ref} ليست في السورة")
+        hays = [m[2] for m in cur['m'] if m[0] <= lo and hi <= m[1] or m[0] in range(lo, hi + 1)] if src == 't' else \
+               [h['t'] for h in cur['h'] if h['r'] == src]
+        cap = next((h[f[0]:f[1]] for h in hays for f in [find_plain(h, text)] if f), None)
+        if cap is None:
+            errors.append(f"{vis['t']}: التعليق ليس نصًا من مصدره ({src}): {text}")
+        vis['f'].append([key, lo, hi, src, (cap or '').strip(' ،.؛'),
+                         ' '.join(f'{T[cur["s"], n]} \u06dd{str(n).translate(str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩"))}' for n in range(lo, hi + 1) if n)])
+
     want = [(s, a) for (s, a) in T if s == 1 or s >= 78]
     if sorted(want) != sorted(seen):
         errors.append(f'تغطية ناقصة أو مكررة: {set(want) ^ set(seen)}')
@@ -247,6 +272,7 @@ def main():
     font = lambda key, rel: base64.b64encode(open(path(key, rel), 'rb').read()).decode()
     for tag, val in {
         '/*DATA*/': json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c'),
+        '/*ART*/': open(os.path.join(HERE, 'art.js'), encoding='utf-8').read(),
         '/*F_QURAN*/': font('f_quran', 'files/amiri-quran-arabic-400-normal.woff2'),
         '/*F_TEXT*/': font('f_text', 'files/amiri-arabic-400-normal.woff2'),
         '/*F_UI*/': font('f_ui', 'files/alexandria-arabic-wght-normal.woff2'),
@@ -256,7 +282,7 @@ def main():
     out = os.path.join(HERE, '..', 'quran.html')
     open(out, 'w', encoding='utf-8').write(html)
     print(f'{len(lessons)} درسًا، {len(seen)} آية، {sum(len(l["g"]) for l in lessons)} كلمة، '
-          f'{sum(len(l["h"]) for l in lessons)} حديثًا، {len(html) // 1024} ك.ب')
+          f'{sum(len(l["h"]) for l in lessons)} حديثًا، {sum("vis" in l for l in lessons)} عرضًا ({sum(len(l["vis"]["f"]) for l in lessons if "vis" in l)} مشهدًا)، {len(html) // 1024} ك.ب')
 
 
 if __name__ == '__main__':
