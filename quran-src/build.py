@@ -225,11 +225,10 @@ def main():
             cur['q'] = rest
 
     # العروض البصرية: كل تعليق نص حرفي من الميسر أو من الحديث
-    photos, credits, vis = {}, [], None
-    for line in open(os.path.join(HERE, 'photos.txt'), encoding='utf-8'):
-        key, alt, author, title, url, _ = [x.strip() for x in line.split('|')]
+    photos, vis = {}, None
+    for line in open(os.path.join(HERE, 'pics.txt'), encoding='utf-8'):
+        key, alt = [x.strip() for x in line.split('|')]
         photos[key] = alt
-        credits.append([key, author, title, url])
     used = set()
     for line in open(os.path.join(HERE, 'scenes.txt'), encoding='utf-8'):
         if not line.strip():
@@ -293,10 +292,9 @@ def main():
                 print('  ', h['r'], h['c'], h['t'][:4000 if len(h['t']) < 600 else 300])
     html = open(os.path.join(HERE, 'template.html'), encoding='utf-8').read()
     used |= {k for k in photos if f"'{k}'" in html}
-    data['cred'] = [[photos[k], a, t, u] for k, a, t, u in credits if k in used]
     data['alt'] = {k: photos[k] for k in sorted(used)}
     print('صور غير مستعملة:', set(photos) - used or 'لا شيء')
-    webp = lambda k: base64.b64encode(open(os.path.join(HERE, 'photos', k + '.webp'), 'rb').read()).decode()
+    webp = lambda k: base64.b64encode(open(os.path.join(HERE, 'pics', k + '.webp'), 'rb').read()).decode()
     css = '\n'.join(f'.p-{k}{{background-image:url(data:image/webp;base64,{webp(k)})}}' for k in sorted(used))
     font = lambda key, rel: base64.b64encode(open(path(key, rel), 'rb').read()).decode()
     for tag, val in {

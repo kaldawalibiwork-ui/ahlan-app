@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>عشر دقائق مع القرآن</title>
-<meta name="claude:search" content="تطبيق عربي لتعلّم القرآن في عشر دقائق يوميًا: تلاوة واستماع، تفسير ميسر، قصة وحديث من الصحيحين، تمارين، حفظ متدرج، ومراجعة متباعدة. يغطي الفاتحة وجزء عمّ في ٦٤ درسًا. صور حقيقية، وخواطر تدبر باللهجة النجدية، وهدف يومي يتغير متى شئت، وقراءة ليلية. Quran daily lesson app, Juz Amma, tafsir, hadith.">
+<meta name="claude:search" content="تطبيق عربي لتعلّم القرآن في عشر دقائق يوميًا: تلاوة واستماع، تفسير ميسر، قصة وحديث من الصحيحين، تمارين، حفظ متدرج، ومراجعة متباعدة. يغطي الفاتحة وجزء عمّ في ٦٤ درسًا. رسوم هادئة، وخواطر تدبر باللهجة النجدية، وهدف يومي يتغير متى شئت، وقراءة ليلية. Quran daily lesson app, Juz Amma, tafsir, hadith.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:AQ;src:url(data:font/woff2;base64,/*F_QURAN*/) format("woff2")}
@@ -33,10 +33,10 @@ a{color:var(--acc)}textarea,select{border:2px solid var(--line);border-radius:14
 /* الصور */
 .ph{display:block;background:center/cover no-repeat var(--soft)}[data-mode=night] .ph{filter:sepia(.45) brightness(.72)}
 .hero{position:relative;isolation:isolate;overflow:hidden;color:#fff;display:grid;min-height:min(78vh,660px);min-height:min(78dvh,660px)}.hero>.ph{position:absolute;inset:0;z-index:-2}
-.hero::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0a1512a6,#0a151226 24%,#0a151233 42%,#0a1512e6 88%)}.hero .in{padding:18px max(18px,5vw) 30px;display:grid;grid-template-rows:auto 1fr;width:100%}.hero .in>div{width:100%}.hero .low{align-self:end;display:grid;gap:10px;justify-items:start}.hero p{font-weight:500}.hero h1{max-width:12em}
+.hero::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0f3b3d8c,#0f3b3d00 20%,#0f3b3d00 38%,#0f3b3dd9 74%,#0f3b3df2)}.hero .in{padding:18px max(18px,5vw) 30px;display:grid;grid-template-rows:auto 1fr;width:100%}.hero .in>div{width:100%}.hero .low{align-self:end;display:grid;gap:10px;justify-items:start}.hero p{font-weight:500}.hero h1{max-width:12em}
 .glass{background:#0a151280;color:#fff;border:1px solid #ffffff40}.hero .go{background:#fff;color:#0b3b2e;box-shadow:0 5px 0 #0b3b2e80}[data-mode=night] .hero .go{background:#f3e2c2;color:#3f2812}
 .meter{height:6px;border-radius:9px;background:#ffffff4d;overflow:hidden;width:min(340px,100%)}.meter i{display:block;height:100%;background:var(--sun)}
-.ath{position:relative;isolation:isolate;border-radius:28px;overflow:hidden;color:#fff;padding:clamp(150px,24vw,230px) 22px 24px}.ath>.ph{position:absolute;inset:0;z-index:-2}.ath::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0a151200,#0a1512d9 48%,#0a1512f2)}.ath .t{font-size:calc(22px*var(--fs))}.ath a{color:#ffd9a0}.ath small{font-size:14px;opacity:.95}
+.ath{position:relative;isolation:isolate;border-radius:28px;overflow:hidden;color:#fff;padding:clamp(150px,24vw,230px) 22px 24px}.ath{background:#174446;padding-top:clamp(215px,34vw,300px)}.ath>.ph{position:absolute;inset:0 0 auto;height:clamp(230px,36vw,320px);z-index:-2;background-position:50% 80%}.ath::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#17444600 clamp(120px,20vw,190px),#174446 clamp(222px,35vw,312px))}.ath .t{font-size:calc(22px*var(--fs))}.ath a{color:#ffd9a0}.ath small{font-size:14px;opacity:.95}
 .mins{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.mins button{border:2px solid var(--line);background:var(--bg);border-radius:16px;font-weight:650;font-size:18px;padding:8px 2px;transition:transform .1s}.mins button:active{transform:scale(.96)}.mins [aria-pressed=true]{background:var(--pri);color:var(--on);border-color:var(--pri)}
 .seals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;text-align:center;font-size:14px}.seals i{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 6px;border-radius:50%;border:2px dashed var(--mute);color:var(--mute);font-style:normal;font-family:KU,UI;font-weight:700;font-size:20px}.seals .on i{border:0;background:var(--pri);color:var(--on)}
 .tad{border-radius:28px;overflow:hidden;background:var(--soft)}.tad .ph{aspect-ratio:3/1.75}.tad .bd{padding:20px 20px 24px;display:grid;gap:14px}.say{font-size:calc(18px*var(--fs));line-height:2.05;font-weight:400}.aya{border-inline-start:4px solid var(--sun);padding-inline-start:14px}.aya .q{text-align:start;font-size:calc(25px*var(--fs));line-height:2}
@@ -53,7 +53,7 @@ nav button{flex:1;max-width:130px;border:0;background:none;border-radius:16px;pa
 @media(min-width:900px){nav{inset:0 0 0 auto;width:104px;flex-direction:column;box-shadow:-1px 0 0 var(--line)}nav button{flex:none;padding:12px 2px}.shell{padding-inline-start:104px}main,main.pad{padding-bottom:40px}}
 /* المسار */
 .stage{isolation:isolate;position:relative;overflow:hidden;color:#fff;padding:34px max(12px,4vw) 26px}.stage .in{position:relative}.stage .in>.row{padding-top:70px;text-shadow:0 1px 8px #0a1512b3}
-.stage>.ph{position:absolute;inset:0;z-index:-2}[data-mode=night] .stage>.ph{filter:sepia(.5) brightness(.6)}.stage::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0a151240,#0a1512b8 150px)}
+.stage>.ph{position:absolute;inset:0;z-index:-2}[data-mode=night] .stage>.ph{filter:sepia(.5) brightness(.6)}.stage::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0f3b3d59,#0f3b3db3 150px)}
 .trail{position:relative;max-width:620px!important;margin-top:14px}.trail>svg{position:absolute;inset:0;width:100%;height:100%}.nd{position:relative;height:116px}
 .nd button{position:absolute;inset:0;width:100%;background:none;border:0;color:inherit;padding:0;border-radius:24px}
 .nd .o{position:absolute;top:18px;left:calc(var(--x)*1% - 40px);width:80px;height:80px;border-radius:50%;overflow:hidden;border:5px solid #ffffff59;background:#0003;display:block}.nd .o .ph{width:100%;height:100%}
@@ -83,9 +83,9 @@ nav button{flex:1;max-width:130px;border:0;background:none;border-radius:16px;pa
 .bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:18px 10px;text-align:center;font-size:14px;line-height:1.5}.bdg svg{width:84px;display:block;margin:0 auto 6px}.bdg .off svg{opacity:.45;filter:grayscale(1)}
 .fc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;text-align:center;font-size:13px}.fc i{display:block;background:var(--pri);border-radius:9px 9px 3px 3px;min-height:4px}
 .lad{display:grid;gap:12px}.lad div{display:grid;grid-template-columns:78px minmax(0,1fr) 34px;gap:12px;align-items:center}
-.cred{padding-inline-start:18px;font-size:14px;overflow-wrap:anywhere}.list>*{padding:16px 0;border-bottom:1px solid var(--line)}
+.list>*{padding:16px 0;border-bottom:1px solid var(--line)}
 .sheet{position:fixed;inset-inline:0;bottom:0;z-index:5;background:var(--soft);padding:18px max(18px,4vw) calc(18px + env(safe-area-inset-bottom,0px));max-height:50vh;overflow:auto;border-radius:26px 26px 0 0;box-shadow:0 -8px 30px #0003}.sheet>div{max-width:724px;margin:auto}
-.hero.sm{min-height:290px}
+.hero.sm{min-height:340px}.hero.sm::after{background:linear-gradient(#0f3b3d66,#0f3b3d00 22%,#0f3b3dcc 52%,#0f3b3df2)}
 dialog{border:0;border-radius:28px;background:var(--bg);color:var(--ink);padding:22px;width:min(480px,calc(100% - 24px));max-height:90vh;overflow:auto}dialog::backdrop{background:#000a}
 .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.modes button{border:3px solid transparent;background:var(--soft);border-radius:16px;padding:6px;font-size:13px;display:grid;gap:4px;justify-items:center}.modes i{width:100%;height:44px;border-radius:10px;display:grid;place-items:center;font:20px AQ,serif}.modes [aria-pressed=true]{border-color:var(--acc)}
 .pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pick button{border:2px solid var(--line);border-bottom-width:5px;background:var(--bg);border-radius:18px;padding:12px}.pick [aria-pressed=true]{border-color:var(--acc);background:var(--good);font-weight:700}
@@ -93,22 +93,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}input[type=chec
 #dim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:9}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(prefers-reduced-motion:no-preference){@keyframes card{from{opacity:0;transform:translateX(-26px)}}.anim{animation:card .32s ease-out}@keyframes pop{50%{transform:scale(1.07)}}.nd.cur .o{animation:pop 2s infinite!important}@keyframes ken{from{transform:scale(1.02)}to{transform:scale(1.13) translate(1.5%,-1.5%)}}.ken{animation:ken 16s ease-out both}@keyframes up{from{opacity:0;transform:translateY(14px)}}.hero .low>*{animation:up .5s ease-out backwards}.hero .low>:nth-child(2){animation-delay:.07s}.hero .low>:nth-child(n+3){animation-delay:.14s}}
 /*PHOTOS*/
-.p-hour{background-position:86% 50%}
-.p-twine{background-position:17% 50%}
-.p-figs{background-position:80% 50%}
-.p-full{background-position:82% 50%}
-.p-lamp{background-position:18% 50%}
-.p-tariq{background-position:96% 50%}
-.p-drop{background-position:76% 50%}
-.p-clock{background-position:30% 50%}
-.p-mountains{background-position:90% 50%}
-.p-pen{background-position:4% 50%}
-.p-ridge{background-position:76% 50%}
-.p-court{background-position:76% 50%}
-.p-door{background-position:70% 50%}
-.p-petra3{background-position:20% 50%}
-.p-rain{background-position:40% 50%}
-.p-birds{background-position:60% 50%}
+.p-night{background-position:64% 50%}.p-camel,.p-caravan,.p-petra3{background-position:55% 50%}.p-elephant{background-position:52% 50%}
 </style>
 </head>
 <body>
@@ -196,7 +181,7 @@ const photo=(k,c='',al)=>`<span class="ph p-${k} ${c}" ${al?`role="img" aria-lab
 /* ——— المراحل ——— */
 const STG=[['البداية','الفاتحة والإخلاص والمعوذتان','madinah',5],['قصار السور','من المسد إلى الهمزة','caravan',8],['صدى الآخرة','من العصر إلى القدر','quake',8],['بشائر الوحي','من العلق إلى الليل','hira',8],['تزكية النفس','من الشمس إلى الأعلى','ridge',11],['الثبات والعدل','من الطارق إلى الانفطار','boulder',12],['النبأ العظيم','من التكوير إلى النبأ','split2',12]];
 {let k=0;STG.forEach(s=>{s.from=k;k+=s[3];s.to=k})}
-const COV={'1-1':'court','1-5':'trail','114-1':'darknight','113-1':'dawn','112-1':'stars','111-1':'twine','110-1':'kaaba','109-1':'bend','108-1':'spring','107-1':'bread','106-1':'caravan','105-1':'elephant','104-1':'door','103-1':'hour','102-1':'coins','101-1':'moth','100-1':'horses','99-1':'quake','98-1':'pages','98-6':'garden','97-1':'night','96-1':'cave','96-6':'rugs','95-1':'figs','94-1':'gold','93-1':'day','93-6':'lamp','92-1':'tariq','92-12':'drop','91-1':'full','91-11':'camel','90-1':'hands','90-11':'ridge','89-1':'petra3','89-15':'grove','89-21':'lake','88-1':'leaf','88-17':'camel2','87-1':'pasture','87-14':'feather','86-1':'trails','86-11':'rain','85-1':'fire','85-10':'skyhigh','84-1':'books','84-16':'phases','83-1':'olives','83-7':'rust','83-18':'grapes','83-29':'birds','82-1':'split2','82-9':'pen','81-1':'sunfold','81-15':'dusk','80-1':'candle','80-17':'grain','80-33':'canyon','79-1':'crack','79-15':'sinai','79-27':'mountains','79-34':'clock','78-1':'earth','78-17':'gone','78-31':'arcade'};
+const COV={'1-1':'court','1-5':'trail','114-1':'darknight','113-1':'dawn','112-1':'stars','111-1':'twine','110-1':'kaaba','109-1':'bend','108-1':'spring','107-1':'bread','106-1':'caravan','105-1':'elephant','104-1':'door','103-1':'hour','102-1':'coins','101-1':'moth','100-1':'horses','99-1':'quake','98-1':'pages','98-6':'garden','97-1':'night','96-1':'cave','96-6':'rugs','95-1':'figs','94-1':'gold','93-1':'day','93-6':'lamp','92-1':'tariq','92-12':'drop','91-1':'full','91-11':'camel','90-1':'hands','90-11':'ridge','89-1':'petra3','89-15':'grove','89-21':'lake','88-1':'leaf','88-17':'camel2','87-1':'pasture','87-14':'feather','86-1':'trails','86-11':'rain','85-1':'fire','85-10':'skyhigh','84-1':'books','84-16':'phases','83-1':'olives','83-7':'rust','83-18':'grapes','83-29':'birds','82-1':'split2','82-9':'pen','81-1':'sunfold','81-15':'dusk','80-1':'candle','80-17':'grain','80-33':'canyon','79-1':'fog','79-15':'sinai','79-27':'mountains','79-34':'clock','78-1':'earth','78-17':'gone','78-31':'arcade'};
 const cover=(l,c)=>photo(COV[l.id],c);
 
 /* ——— المحطات ——— */
@@ -248,7 +233,7 @@ const srcName=r=>r==='t'?'التفسير الميسر':BK[r[0]][0]+' '+ar(r.slic
 const visBox=()=>`<h2>${esc(ses.l.vis.t)}</h2><div class="vis" id="vis">${visIn()}</div>`;
 function visIn(){const f=ses.l.vis.f,[k,,,src,cap,q]=f[ses.vf],n=f.length;
   return `<div class="fr">${photo(k,'ken',1)}</div><div class="cap"><div class="dots" aria-hidden="true">${f.map((_,i)=>`<i class="${i<=ses.vf?'d':''}"></i>`).join('')}</div>${q?`<div class="q">${q}</div>`:''}<p class="t">${esc(cap)} <span class="mute">(${srcName(src)})</span></p>
-  <div class="row sb"><div class="row"><button class="ic" data-vgo="-1" ${ses.vf?'':'disabled'} aria-label="المشهد السابق" style="background:var(--bg)">${IC.prev}</button><button class="ic" style="background:var(--pri);color:var(--on)" data-vplay aria-label="${ses.vp?'إيقاف العرض':'تشغيل العرض'}">${ses.vp?IC.pause:IC.play}</button><button class="ic" data-vgo="1" ${ses.vf<n-1?'':'disabled'} aria-label="المشهد التالي" style="background:var(--bg)">${IC.next}</button></div><button class="b" style="background:var(--bg)" data-vaud>${ses.vp==='aud'?'إيقاف التلاوة':'مع التلاوة'}</button></div><p class="err" id="vmsg" role="status"></p><p class="mute">صورة من الواقع تقرّب المعنى، وليست صورة الحدث نفسه، ولا تصف كيفيات الغيب.</p></div>`}
+  <div class="row sb"><div class="row"><button class="ic" data-vgo="-1" ${ses.vf?'':'disabled'} aria-label="المشهد السابق" style="background:var(--bg)">${IC.prev}</button><button class="ic" style="background:var(--pri);color:var(--on)" data-vplay aria-label="${ses.vp?'إيقاف العرض':'تشغيل العرض'}">${ses.vp?IC.pause:IC.play}</button><button class="ic" data-vgo="1" ${ses.vf<n-1?'':'disabled'} aria-label="المشهد التالي" style="background:var(--bg)">${IC.next}</button></div><button class="b" style="background:var(--bg)" data-vaud>${ses.vp==='aud'?'إيقاف التلاوة':'مع التلاوة'}</button></div><p class="err" id="vmsg" role="status"></p><p class="mute">رسم يقرّب المعنى، ولا يصف الحدث نفسه ولا كيفيات الغيب.</p></div>`}
 let vt=0;
 function paintVis(){const e=document.getElementById('vis');if(e){const a=sig();e.innerHTML=visIn();refocus(a)}}
 function visStop(){clearTimeout(vt);if(ses)ses.vp=null}
@@ -346,7 +331,7 @@ function vMe(){const n=nDone(),nt=L.filter(l=>S.notes[l.id]?.trim()),tot=Math.ro
   <main class="pad"><div class="in"><div class="two"><div class="st"><div class="nums"><div><b>${ar(streak())}</b>أيام متتابعة الآن</div><div><b>${ar(best())}</b>أطول تتابع</div><div><b>${ar(tot)}</b>دقيقة تعلّم</div></div>
   <h2>آخر ١٢ أسبوعًا</h2><div class="heat" role="img" aria-label="أيام التعلم: ${ar(nAct())}">${[...Array(84)].map((_,i)=>{const d=plus(st,i);return `<i class="${d>day()?'z':Object.values(S.done).includes(d)?'f':(S.mins[d]||0)>=1?'a':''}" title="${d}"></i>`}).join('')}</div><p class="mute">الأخضر الداكن: يوم أتممت فيه درسًا.</p></div>
   <div class="st"><h2>المحطات</h2><div class="bdg">${BD.map((b,i)=>`<div class="${g[i]?'':'off'}">${star(Math.min(1,b[2]()/b[3]),g[i])}<b>${b[0]}</b><br><span class="mute">${b[1]}</span></div>`).join('')}</div><p class="mute">الصور والمحطات والأختام علامة على دروسك فقط، وليست تقديرًا للأجر.</p></div></div>
-  <div class="st" style="margin-top:34px"><h2>صور رحلتك</h2><p>لكل درس صورة، تعود إليها ألوانها حين تتمه.</p><div class="mos">${L.map((l,i)=>`<button data-open="${i}" class="${S.done[l.id]?'':'no'}" aria-label="${esc(l.t)}${S.done[l.id]?'، مكتمل':''}">${cover(l)}</button>`).join('')}</div></div><div class="st" style="margin-top:34px"><h2>دفتر التدبر</h2>${nt.length?`<div class="list">${nt.map(l=>`<article><h3>${esc(l.t)}</h3><p class="mute">سورة ${sname(l.s)} ${range(l)}: ${esc(l.q)}</p><p style="white-space:pre-wrap">${esc(S.notes[l.id])}</p></article>`).join('')}</div>`:'<p>ما تكتبه في ختام كل درس يُجمع هنا.</p>'}<div><button class="b" data-tab="src">المصادر وحدود البرنامج</button></div></div></div></main>`}
+  <div class="st" style="margin-top:34px"><h2>لوحات رحلتك</h2><p>لكل درس لوحة، تعود إليها ألوانها حين تتمه.</p><div class="mos">${L.map((l,i)=>`<button data-open="${i}" class="${S.done[l.id]?'':'no'}" aria-label="${esc(l.t)}${S.done[l.id]?'، مكتمل':''}">${cover(l)}</button>`).join('')}</div></div><div class="st" style="margin-top:34px"><h2>دفتر التدبر</h2>${nt.length?`<div class="list">${nt.map(l=>`<article><h3>${esc(l.t)}</h3><p class="mute">سورة ${sname(l.s)} ${range(l)}: ${esc(l.q)}</p><p style="white-space:pre-wrap">${esc(S.notes[l.id])}</p></article>`).join('')}</div>`:'<p>ما تكتبه في ختام كل درس يُجمع هنا.</p>'}<div><button class="b" data-tab="src">المصادر وحدود البرنامج</button></div></div></div></main>`}
 function vSrc(){return `<main class="pad"><div class="st" style="max-width:760px;margin:auto"><h1>المصادر</h1><div class="list">
 <div><h3>نص القرآن الكريم</h3><p>الرسم العثماني برواية حفص عن عاصم من <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل</a>. قورنت حروفه بنسختين أخريين عند بناء البرنامج، فلم يظهر اختلاف.</p></div>
 <div><h3>التفسير الميسر</h3><p>إعداد نخبة من العلماء، إصدار مجمع الملك فهد لطباعة المصحف الشريف. منقول بنصه دون اختصار. ومعاني الكلمات مقتطعة منه حرفيًا.</p></div>
@@ -354,7 +339,7 @@ function vSrc(){return `<main class="pad"><div class="st" style="max-width:760px
 <div><h3>للتوسع</h3><p>في خطوة المعنى روابط إلى تفسير السعدي وتفسير ابن كثير في موقع المصحف الإلكتروني بجامعة الملك سعود.</p></div>
 <div><h3>أثر العشر آيات</h3>${ATH.map(a=>`<p class="t">${a[0]}</p><p class="mute">${a[1]}.</p>`).join('')}<p>هذان أثران يصفان عمل الصحابة رضي الله عنهم، وليسا من قول النبي ﷺ. نُقل اللفظ والحكم من مواقع تخريج وكتب منشورة، ولم تُراجع الطبعة المحققة مباشرة، فارجع إليها عند الاستشهاد. <a href="https://dorar.net/hadith/sharh/210301" target="_blank" rel="noopener">الدرر السنية</a></p></div>
 <div><h3>خواطر التدبر باللهجة</h3><p>كُتبت للبرنامج على لسان أشخاص متخيَّلين، والمواقف فيها أمثلة وليست وقائع موثقة. رُبطت كل خاطرة بمعنى الآية في التفسير الميسر، لكنها ليست تفسيرًا ولا حكمًا شرعيًا، ولم يراجعها عالم.</p></div>
-<div><h3>الصور</h3><p>صور فوتوغرافية حقيقية بعدسات أصحابها، من مجموعة Open Images. تقرّب المعنى ولا تصف كيفيات الغيب، وليست صور الأحداث نفسها: فصورة الجبل ليست طور سيناء، وصورة الكهف ليست غار حراء. ولا تُصوَّر فيها الأنبياء ولا الصحابة ولا الملائكة. والتعليق تحت كل مشهد مقتبس حرفيًا من التفسير الميسر أو من الحديث.</p><details><summary>أصحاب الصور (${ar(D.cred.length)})</summary><p>كلها برخصة <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>، وقد قُصّت وصُغّرت وضُغطت، ودُمجت ثلاث منها في صورة أطوار القمر.</p><ul class="cred">${D.cred.map(c=>`<li>${esc(c[0])}: <a href="${esc(c[3])}" target="_blank" rel="noopener"><bdi>${esc(c[2]||'بلا عنوان')}</bdi></a>، <bdi>${esc(c[1])}</bdi></li>`).join('')}</ul></details></div>
+<div><h3>الرسوم</h3><p>رُسمت كلها للبرنامج بالحاسب بأسلوب ألوان الماء. تقرّب المعنى ولا تصف كيفيات الغيب ولا الأحداث نفسها، ورسم المكان رمزي لا يطابق معالمه بدقة. ولا يُصوَّر فيها الأنبياء ولا الصحابة ولا الملائكة. والتعليق تحت كل مشهد مقتبس حرفيًا من التفسير الميسر أو من الحديث.</p></div>
 <div><h3>ما ليس من المصادر</h3><p>أسماء المراحل والمحطات والأختام، وعناوين الدروس، وتقسيم المقاطع، وسؤال التدبر، والعمل اليومي، واختيار الصورة والحديث المناسب للمقطع: صياغة تعليمية من البرنامج، وليست نصوصًا شرعية. وعبارة "حديث في معنى الآيات" تعني مناسبة الموضوع، لا أنه سبب نزول.</p></div>
 <div><h3>حدود البرنامج</h3><p>لا يغني عن التلقي من شيخ متقن لتصحيح التلاوة، ولا عن سؤال أهل العلم في الأحكام.</p></div></div></div></main>`}
 
@@ -369,7 +354,7 @@ setInterval(()=>{if(!ses||document.hidden||ses.step>7)return;ses.sec++;
 const left=()=>{const r=Math.round(goalM()*60-ses.base-ses.sec);return r>0?`${ar(Math.floor(r/60))}:${ar(String(r%60).padStart(2,'0'))}`:'بلغت هدفك'};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&ses)save()});
 /* مشاهد متقاربة لا تجتمع في سؤال واحد */
-const LOOK={day:1,dawn:1,skyhigh:1,night:2,darknight:2,stars:2,trails:2,tariq:3,full:3,phases:3,earth:4,garden:4,pasture:4,shoots:4,spring:4,grain:4,olive:4,figs:4,quake:5,canyon:5,split2:5,rain:5,sinai:6,mountains:6,gone:6,wave:7,seafire:7,camel:8,kaaba:9,moth:10,wool:11,birds:12,gravel:13,straw:14,elephant:15,sunfold:16,dusk:17};
+const LOOK={day:1,dawn:1,skyhigh:1,dusk:1,night:2,darknight:2,stars:2,trails:2,tariq:2,full:2,phases:2,earth:4,garden:4,pasture:4,shoots:4,spring:4,grain:4,olive:4,figs:4,rain:4,straw:4,quake:5,canyon:5,split2:5,sinai:6,mountains:6,gone:6,wave:7,seafire:7,camel:8,kaaba:9,moth:10,wool:11,birds:12,gravel:13,elephant:15,sunfold:16};
 function buildEx(l){
   const out=[],P=x=>x.replace(/[^\u0621-\u064a\u0671]/g,''),all=L.flatMap(x=>x.g.map(g=>g[2]));
   const uniq=l.v.map((v,i)=>i).filter(i=>l.v.filter(x=>x===l.v[i]).length===1);
@@ -388,7 +373,7 @@ function buildEx(l){
   if(nx!==undefined&&l.v.length>3)out.push({q:'ما الآية التالية؟',big:l.v[nx],r:l.v[nx+1],qo:1,o:optz(l.v[nx+1],l.v.filter((v,i)=>i!==nx))});
   if(heard&&l.v.length>2){const h=shuf(uniq)[0];if(h!==undefined)out.push({q:'استمع، ثم اختر الآية التي سمعتها',aud:[l.s,l.a+h],r:l.v[h],qo:1,o:optz(l.v[h],l.v)})}
   const fr=l.vis?shuf(l.vis.f.filter(f=>f[1]&&LOOK[f[0]])):[],pk=[];for(const f of fr)if(pk.length<3&&!pk.some(p=>p[1]===f[1]||LOOK[p[0]]===LOOK[f[0]]))pk.push(f);
-  if(pk.length===3)out.splice(1,0,{q:'أي صورة أقرب إلى معنى هذه الآية؟',big:pk[0][5],r:pk[0][0],pic:1,o:shuf(pk.map(f=>f[0]))});
+  if(pk.length===3)out.splice(1,0,{q:'أي رسم أقرب إلى معنى هذه الآية؟',big:pk[0][5],r:pk[0][0],pic:1,o:shuf(pk.map(f=>f[0]))});
   const mg=[];for(const g of shuf(l.g))if(mg.length<4&&!mg.some(x=>x[2]===g[2]||P(W(x[0],x[1]))===P(W(g[0],g[1]))))mg.push(g);
   if(mg.length>2)out.splice(2,0,{q:'صِل الكلمة بمعناها',mt:mg.map(g=>[W(g[0],g[1]),g[2]]),rt:shuf(mg.map((_,i)=>i))});
   const sv=l.v.length>3?(Math.random()*(l.v.length-2))|0:-1,tr=sv>=0?l.v.slice(sv,sv+3):[];
