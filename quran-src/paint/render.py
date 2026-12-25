@@ -5,7 +5,7 @@ from PIL import Image, ImageFilter
 D = os.path.dirname(os.path.abspath(__file__))
 JS = r'''
 const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch(),d=process.argv[2],want=process.argv.slice(3);
-const src=fs.readFileSync(d+'/brush.js','utf8')+fs.readFileSync(d+'/scenes.js','utf8')+';window.go=k=>{const c=document.createElement("canvas");c.width=W;c.height=H;X=c.getContext("2d");sd=[...k].reduce((a,x)=>a*31+x.charCodeAt(0)|0,7)&0xffffff|1;S[k]();return c.toDataURL("image/png")};window.keys=Object.keys(S)';
+const src=fs.readFileSync(d+'/brush.js','utf8')+fs.readFileSync(d+'/scenes.js','utf8')+fs.readFileSync(d+'/stories.js','utf8')+';window.go=k=>{const c=document.createElement("canvas");c.width=W;c.height=H;X=c.getContext("2d");sd=[...k].reduce((a,x)=>a*31+x.charCodeAt(0)|0,7)&0xffffff|1;S[k]();return c.toDataURL("image/png")};window.keys=Object.keys(S)';
 const n=4,pg=await Promise.all([...Array(n)].map(async()=>{const p=await b.newPage();p.on('pageerror',e=>console.error(e.message));await p.setContent('<script>'+src+'</script>');return p}));
 const ks=want.length?want:(await pg[0].evaluate(()=>keys)).filter(k=>k!=='scale');
 await Promise.all(pg.map(async(p,i)=>{for(let j=i;j<ks.length;j+=n){try{fs.writeFileSync(process.env.OUT+'/'+ks[j]+'.png',Buffer.from((await p.evaluate(k=>go(k),ks[j])).split(',')[1],'base64'))}catch(e){console.error(ks[j],e.message.split('\n')[0])}}}));await b.close()})()'''

@@ -255,18 +255,21 @@ def main():
                          ' '.join(f'{T[cur["s"], n]} \u06dd{str(n).translate(str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩"))}' for n in range(lo, hi + 1) if n)])
 
     # خواطر التدبر: صياغة من البرنامج، لا نص شرعي. يُتحقق من آيتها وصورتها، وتُطبع مواضع التنصيص لمراجعتها
+    quotes = {k: [q, src] for k, q, src in ([x.strip() for x in l.split('|')] for l in open(os.path.join(HERE, 'quotes.txt'), encoding='utf-8'))}
     for block in re.split(r'(?m)^T ', open(os.path.join(HERE, 'tadabbur.txt'), encoding='utf-8').read())[1:]:
         head, *paras = block.strip().split('\n')
-        ref, n, title, key = [x.strip() for x in head.split('|')]
+        ref, n, title, *keys = [x.strip() for x in head.split('|')]
         s, a = map(int, ref.split())
         cur = next(l for l in lessons if (l['s'], l['a']) == (s, a))
-        if not cur['a'] <= int(n) <= cur['b'] or key not in photos or 'tad' in cur:
-            errors.append(f'خاطرة {ref}: آية أو صورة غير صحيحة، أو مكررة')
-        used.add(key)
-        cur['tad'] = [int(n), title, key, paras]
+        cut = paras.index('--') if '--' in paras else 0
+        if not cur['a'] <= int(n) <= cur['b'] or len(keys) != 2 or not set(keys) <= set(photos) or 'tad' in cur or not cut or paras[-1][:2] != '~ ':
+            errors.append(f'خاطرة {ref}: آية أو صورة أو بنية غير صحيحة، أو مكررة')
+            continue
+        used.update(keys)
+        cur['tad'] = [int(n), title, keys, paras[:cut], paras[cut + 1:-1], paras[-1][2:], quotes.get(ref)]
         if '-v' in sys.argv:
             here = plain(' '.join(T[s, x] for x in range(cur['a'], cur['b'] + 1)).replace('\u0670', 'ا'))
-            for x in re.findall('"([^"]+)"', ' '.join(paras)):
+            for x in (y for z in re.findall('"([^"]+)"', ' '.join(paras)) for y in z.split('. ')):
                 print('آية ' if skel(x) and skel(x) in skel(here) else 'كلام', ref, x)
     errors.extend(f"{l['t']}: بلا خاطرة تدبر" for l in lessons if 'tad' not in l)
 
