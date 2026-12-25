@@ -262,11 +262,11 @@ def main():
         s, a = map(int, ref.split())
         cur = next(l for l in lessons if (l['s'], l['a']) == (s, a))
         cut = paras.index('--') if '--' in paras else 0
-        if not cur['a'] <= int(n) <= cur['b'] or len(keys) != 2 or not set(keys) <= set(photos) or 'tad' in cur or not cut or paras[-1][:2] != '~ ':
+        if not cur['a'] <= int(n) <= cur['b'] or len(keys) != 2 or not set(keys) <= set(photos) or 'tad' in cur or not cut or paras[cut + 1][:2] != '^ ' or paras[-1][:2] != '~ ':
             errors.append(f'خاطرة {ref}: آية أو صورة أو بنية غير صحيحة، أو مكررة')
             continue
         used.update(keys)
-        cur['tad'] = [int(n), title, keys, paras[:cut], paras[cut + 1:-1], paras[-1][2:], quotes.get(ref)]
+        cur['tad'] = [int(n), title, keys, paras[:cut], paras[cut + 2:-1], paras[-1][2:], quotes.get(ref), paras[cut + 1][2:]]
         if '-v' in sys.argv:
             here = plain(' '.join(T[s, x] for x in range(cur['a'], cur['b'] + 1)).replace('\u0670', 'ا'))
             for x in (y for z in re.findall('"([^"]+)"', ' '.join(paras)) for y in z.split('. ')):
