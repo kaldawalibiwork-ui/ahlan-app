@@ -19,6 +19,7 @@ PKGS = {
     'f_quran': '@fontsource/amiri-quran@5.3.1',
     'f_text': '@fontsource/amiri@5.2.8',
     'f_ui': '@fontsource-variable/alexandria@5.2.8',
+    'f_disp': '@fontsource-variable/el-messiri@5.3.1',
 }
 errors = []
 
@@ -275,6 +276,7 @@ def main():
         '/*ART*/': open(os.path.join(HERE, 'art.js'), encoding='utf-8').read(),
         '/*F_QURAN*/': font('f_quran', 'files/amiri-quran-arabic-400-normal.woff2'),
         '/*F_TEXT*/': font('f_text', 'files/amiri-arabic-400-normal.woff2'),
+        '/*F_DISP*/': font('f_disp', 'files/el-messiri-arabic-wght-normal.woff2'),
         '/*F_UI*/': font('f_ui', 'files/alexandria-arabic-wght-normal.woff2'),
     }.items():
         assert html.count(tag) == 1, tag
