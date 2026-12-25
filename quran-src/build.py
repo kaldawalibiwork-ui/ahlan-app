@@ -225,7 +225,12 @@ def main():
             cur['q'] = rest
 
     # العروض البصرية: كل تعليق نص حرفي من الميسر أو من الحديث
-    art, vis = set(re.findall(r'(?m)(?:^|,)(\w+):\(\)=>', open(os.path.join(HERE, 'art.js'), encoding='utf-8').read())), None
+    photos, credits, vis = {}, [], None
+    for line in open(os.path.join(HERE, 'photos.txt'), encoding='utf-8'):
+        key, alt, author, title, url, _ = [x.strip() for x in line.split('|')]
+        photos[key] = alt
+        credits.append([key, author, title, url])
+    used = set()
     for line in open(os.path.join(HERE, 'scenes.txt'), encoding='utf-8'):
         if not line.strip():
             continue
@@ -237,8 +242,9 @@ def main():
             continue
         key, ref, src, text = p
         lo, hi = (0, 0) if ref == '-' else (int(ref.split('-')[0]), int(ref.split('-')[-1]))
-        if key not in art:
-            errors.append(f"{vis['t']}: لا رسم باسم {key}")
+        used.add(key)
+        if key not in photos:
+            errors.append(f"{vis['t']}: لا صورة باسم {key}")
         if lo and (cur['s'], hi) not in T:
             errors.append(f"{vis['t']}: الآية {ref} ليست في السورة")
         hays = [m[2] for m in cur['m'] if m[0] <= lo and hi <= m[1] or m[0] in range(lo, hi + 1)] if src == 't' else \
@@ -248,6 +254,22 @@ def main():
             errors.append(f"{vis['t']}: التعليق ليس نصًا من مصدره ({src}): {text}")
         vis['f'].append([key, lo, hi, src, (cap or '').strip(' ،.؛'),
                          ' '.join(f'{T[cur["s"], n]} \u06dd{str(n).translate(str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩"))}' for n in range(lo, hi + 1) if n)])
+
+    # خواطر التدبر: صياغة من البرنامج، لا نص شرعي. يُتحقق من آيتها وصورتها، وتُطبع مواضع التنصيص لمراجعتها
+    for block in re.split(r'(?m)^T ', open(os.path.join(HERE, 'tadabbur.txt'), encoding='utf-8').read())[1:]:
+        head, *paras = block.strip().split('\n')
+        ref, n, title, key = [x.strip() for x in head.split('|')]
+        s, a = map(int, ref.split())
+        cur = next(l for l in lessons if (l['s'], l['a']) == (s, a))
+        if not cur['a'] <= int(n) <= cur['b'] or key not in photos or 'tad' in cur:
+            errors.append(f'خاطرة {ref}: آية أو صورة غير صحيحة، أو مكررة')
+        used.add(key)
+        cur['tad'] = [int(n), title, key, paras]
+        if '-v' in sys.argv:
+            here = plain(' '.join(T[s, x] for x in range(cur['a'], cur['b'] + 1)).replace('\u0670', 'ا'))
+            for x in re.findall('"([^"]+)"', ' '.join(paras)):
+                print('آية ' if skel(x) and skel(x) in skel(here) else 'كلام', ref, x)
+    errors.extend(f"{l['t']}: بلا خاطرة تدبر" for l in lessons if 'tad' not in l)
 
     want = [(s, a) for (s, a) in T if s == 1 or s >= 78]
     if sorted(want) != sorted(seen):
@@ -270,10 +292,16 @@ def main():
             for h in l['h']:
                 print('  ', h['r'], h['c'], h['t'][:4000 if len(h['t']) < 600 else 300])
     html = open(os.path.join(HERE, 'template.html'), encoding='utf-8').read()
+    used |= {k for k in photos if f"'{k}'" in html}
+    data['cred'] = [[photos[k], a, t, u] for k, a, t, u in credits if k in used]
+    data['alt'] = {k: photos[k] for k in sorted(used)}
+    print('صور غير مستعملة:', set(photos) - used or 'لا شيء')
+    webp = lambda k: base64.b64encode(open(os.path.join(HERE, 'photos', k + '.webp'), 'rb').read()).decode()
+    css = '\n'.join(f'.p-{k}{{background-image:url(data:image/webp;base64,{webp(k)})}}' for k in sorted(used))
     font = lambda key, rel: base64.b64encode(open(path(key, rel), 'rb').read()).decode()
     for tag, val in {
         '/*DATA*/': json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c'),
-        '/*ART*/': open(os.path.join(HERE, 'art.js'), encoding='utf-8').read(),
+        '/*PHOTOS*/': css,
         '/*F_QURAN*/': font('f_quran', 'files/amiri-quran-arabic-400-normal.woff2'),
         '/*F_TEXT*/': font('f_text', 'files/amiri-arabic-400-normal.woff2'),
         '/*F_DISP*/': font('f_disp', 'files/el-messiri-arabic-wght-normal.woff2'),
@@ -284,7 +312,7 @@ def main():
     out = os.path.join(HERE, '..', 'quran.html')
     open(out, 'w', encoding='utf-8').write(html)
     print(f'{len(lessons)} درسًا، {len(seen)} آية، {sum(len(l["g"]) for l in lessons)} كلمة، '
-          f'{sum(len(l["h"]) for l in lessons)} حديثًا، {sum("vis" in l for l in lessons)} عرضًا ({sum(len(l["vis"]["f"]) for l in lessons if "vis" in l)} مشهدًا)، {len(html) // 1024} ك.ب')
+          f'{sum(len(l["h"]) for l in lessons)} حديثًا، {sum("vis" in l for l in lessons)} عرضًا ({sum(len(l["vis"]["f"]) for l in lessons if "vis" in l)} مشهدًا)، {len(used)} صورة، {len(html) // 1024} ك.ب')
 
 
 if __name__ == '__main__':
