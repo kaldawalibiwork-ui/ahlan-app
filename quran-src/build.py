@@ -265,12 +265,23 @@ def main():
         if not cur['a'] <= int(n) <= cur['b'] or len(keys) != 2 or not set(keys) <= set(photos) or 'tad' in cur or not cut or paras[cut + 1][:2] != '^ ' or paras[-1][:2] != '~ ':
             errors.append(f'خاطرة {ref}: آية أو صورة أو بنية غير صحيحة، أو مكررة')
             continue
-        used.update(keys)
-        cur['tad'] = [int(n), title, keys, paras[:cut], paras[cut + 2:-1], paras[-1][2:], quotes.get(ref), paras[cut + 1][2:]]
+        inline = [x[2:] for x in paras if x[:2] == '@ ']
+        bless = [x[2:] for x in paras if x[:2] == '> ']
+        if len(set(keys + inline)) != len(keys + inline) or not set(inline) <= set(photos) or len(bless) != 1:
+            errors.append(f'خاطرة {ref}: صورة مكررة أو مجهولة، أو بلا كلمة ختام')
+            continue
+        used.update(keys + inline)
+        tok = lambda x: ' '.join(w for w in map(skel, x.replace('،', ' ').replace('الليل', 'اليل').split()) if w)
+        here = tok(plain(' '.join(T[s, x] for x in range(cur['a'], cur['b'] + 1)).replace('\u0670', 'ا')))
+        # ما بين علامتي التنصيص في الموعظة: إن كان من آيات الدرس عُرض بلون الآية
+        ayah = lambda m: f'{{{m[1]}}}' if all(tok(x) and f' {tok(x)} ' in f' {here} ' for x in m[1].split('. ')) else m[0]
+        waz = [re.sub('"([^"]+)"', ayah, x) for x in paras[cut + 2:-1] if x[:2] != '> ']
+        cur['tad'] = [int(n), title, keys, paras[:cut], waz, paras[-1][2:], quotes.get(ref), paras[cut + 1][2:], bless[0]]
         if '-v' in sys.argv:
-            here = plain(' '.join(T[s, x] for x in range(cur['a'], cur['b'] + 1)).replace('\u0670', 'ا'))
-            for x in (y for z in re.findall('"([^"]+)"', ' '.join(paras)) for y in z.split('. ')):
-                print('آية ' if skel(x) and skel(x) in skel(here) else 'كلام', ref, x)
+            for x in re.findall('"([^"]+)"', ' '.join(waz)):
+                print('كلام', ref, x)
+            for x in re.findall('{([^}]+)}', ' '.join(waz)):
+                print('آية ', ref, x)
     errors.extend(f"{l['t']}: بلا خاطرة تدبر" for l in lessons if 'tad' not in l)
 
     want = [(s, a) for (s, a) in T if s == 1 or s >= 78]
