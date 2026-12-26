@@ -18,14 +18,19 @@ function pkMerge(b, d) {
   });
   return b;
 }
-function pack(p) { const q = JSON.parse(JSON.stringify(p)), b = blank('', p.type); [q, b].forEach(x => { delete x.id; delete x.media; }); return '2.' + LZString.compressToEncodedURIComponent(JSON.stringify([p.type, pkDiff(q, b) || {}])); }
+function pack(p, l) {
+  const q = JSON.parse(JSON.stringify(p)), b = blank('', p.type); [q, b].forEach(x => { ['id', 'media', 'cloud', 'track', 'nm'].forEach(k => delete x[k]); }); if (q.brand) q.brand = { n: q.brand.n, tel: q.brand.tel };
+  /* الرابط الطويل يحمل لغة العامل والعربية والإنجليزية فقط */
+  if (l) { const few = o => { if (o) Object.keys(o).forEach(k => { if (!['_src', 'ar', 'en', l].includes(k)) delete o[k]; }); }; Object.values(q).forEach(x => { if (x && x.notesI18n) few(x.notesI18n); }); Object.values((q.tasks || {}).customI18n || {}).forEach(r => Object.values(r || {}).forEach(few)); }
+  return '2.' + LZString.compressToEncodedURIComponent(JSON.stringify([p.type, pkDiff(q, b) || {}]));
+}
 function unpack(code) {
   code = String(code || '').trim().split('|')[0]; let o;
   if (code.slice(0, 2) === '2.') { const a = JSON.parse(LZString.decompressFromEncodedURIComponent(code.slice(2))), b = blank('', String(a[0])); delete b.id; o = pkMerge(b, a[1]); }
   else o = JSON.parse(LZString.decompressFromEncodedURIComponent(code));
   return clean(o);
 }
-const hashOf = () => { const h = location.hash, g = r => (h.match(r) || [])[1]; return { w: g(/[#&]w=([^&]+)/), l: g(/[#&]l=([a-z]{2})/), r: g(/[#&]r=([a-z_]+)/), c: /[#&]c=1/.test(h) }; };
+const hashOf = () => { const h = location.hash, g = r => (h.match(r) || [])[1]; return { w: g(/[#&]w=([^&]+)/), t: g(/[#&]t=([^&]+)/), l: g(/[#&]l=([a-z]{2})/), r: g(/[#&]r=([a-z_]+)/), c: /[#&]c=1/.test(h) }; };
 /* يفتح ملف العامل من الرابط */
 function openShared() {
   const h = hashOf(); if (!h.w) return false;

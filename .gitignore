@@ -4,3 +4,5 @@ package.json
 *.tgz
 .DS_Store
 dist/
+.wrangler/
+.dev.vars

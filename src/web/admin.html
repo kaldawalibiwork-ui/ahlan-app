@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>إدارة أهلا</title>
+<link rel="icon" type="image/png" href="/icon-192.png"><link rel="stylesheet" href="{{ufont}}"><link rel="stylesheet" href="{{ucss}}">
+<style>.adm{max-width:70rem}.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.8rem;margin-block:1.2rem}.nums div{background:var(--soft);border-radius:var(--r2);padding:1rem 1.2rem}.nums b{display:block;font-size:2rem;line-height:1.3}.nums small{color:var(--mut)}.ch{display:flex;align-items:flex-end;gap:3px;height:9rem;border-bottom:1.5px solid var(--line);margin-block:1rem .4rem}.ch i{flex:1;background:var(--ink);border-radius:4px 4px 0 0;min-height:2px}.ch i:last-child{background:var(--act)}.ax{display:flex;justify-content:space-between;color:var(--mut);font-size:.85rem}.mk{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.7rem;align-items:end}.mk label span{display:block;font-weight:650;margin-bottom:.3rem}#out{min-height:9rem;font-family:ui-monospace,monospace;margin-block:1rem .7rem}</style>
+</head>
+<body><div id="app"><header class="top"><div class="wrap"><a class="logo" href="/"><img class="ic" alt="" src="{{house}}"><b>إدارة أهلا</b></a></div></header>
+<main class="wrap page adm">
+<form id="in" class="box"><h2>ادخل مفتاح الإدارة</h2><p class="mut">نفس ADMIN_KEY الذي وضعته عند النشر</p><p><input class="in" id="key" type="password" dir="ltr" autocomplete="current-password" aria-label="المفتاح"></p><p class="err" id="er" role="alert" hidden></p><p><button class="btn">دخول</button></p></form>
+<div id="adm" hidden>
+<h1>أرقام الموقع</h1><div class="nums" id="nums"></div>
+<section class="box"><h2>ملفات جديدة في آخر 30 يوما</h2><div class="ch" id="ch"></div><div class="ax"><span id="d0"></span><span>اليوم</span></div></section>
+<h2 class="sub">أكواد التفعيل</h2><section class="box"><p>أنشئ الأكواد وضعها في متجرك. كل كود يعمل مرة واحدة على حساب واحد</p><form id="mk" class="mk"><label><span>الباقة</span><select class="in" id="kind"><option value="P">بريميوم سنة</option><option value="B">مكاتب سنة</option><option value="M">بريميوم شهر تجربة</option></select></label><label><span>العدد</span><input class="in" id="n" type="number" min="1" max="500" value="10"></label><button class="btn">أنشئ الأكواد</button></form><textarea class="in" id="out" dir="ltr" readonly aria-label="الأكواد"></textarea><div class="lnks"><button type="button" class="lnk" id="cp">انسخ الأكواد</button><button type="button" class="lnk" id="dl">نزلها ملف CSV</button></div></section>
+<h2 class="sub">من وافق على استقبال جديدك</h2><section class="box"><p id="cn" class="mut"></p><button type="button" class="btn soft" id="ct">نزل القائمة CSV</button></section>
+</div></main></div><script src="{{uadmin}}"></script></body></html>

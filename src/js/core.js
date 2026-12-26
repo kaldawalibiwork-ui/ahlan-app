@@ -2,15 +2,21 @@
 /* =====================================================================
    الأساس: لغات، صور، تخزين، شكل الملف، المهام، الرابط القصير
    ===================================================================== */
-const LANGS = ['ar', 'en', 'hi', 'am', 'tl', 'id'];
-const LN = { ar: 'العربية', en: 'English', hi: 'हिंदी', am: 'አማርኛ', tl: 'Filipino', id: 'Indonesia' };
-const LNA = { ar: 'عربي', en: 'إنجليزي', hi: 'هندي', am: 'أمهري', tl: 'فلبيني', id: 'إندونيسي' };
+const LANGS = ['ar', 'en', 'hi', 'am', 'tl', 'id', 'bn', 'ur', 'sw'];
+const WLANGS = ['hi', 'tl', 'id', 'am', 'bn', 'ur', 'sw', 'en', 'ar'];
+const LN = { ar: 'العربية', en: 'English', hi: 'हिंदी', am: 'አማርኛ', tl: 'Filipino', id: 'Indonesia', bn: 'বাংলা', ur: 'اردو', sw: 'Kiswahili' };
+const LNA = { ar: 'عربي', en: 'إنجليزي', hi: 'هندي', am: 'أمهري', tl: 'فلبيني', id: 'إندونيسي', bn: 'بنغالي', ur: 'أردو', sw: 'سواحيلي' };
+/* إعدادات النشر: فارغة في الملف الواحد، ومعبأة في نسخة الويب */
+const CFG = (() => { try { return JSON.parse(document.getElementById('s-cfg').textContent) || {}; } catch (e) { return {}; } })();
+const SITE = CFG.site || (CFG.api ? location.origin : ''), API = CFG.api ? SITE + '/api' : '';
 const S = { lang: 'ar', user: null, profiles: [], cur: null, wl: 'hi' };
 
-const tr = (a, l) => a[a.length - 6 + LANGS.indexOf(l)] || a[a.length - 5];
+/* الصف يحمل ست لغات، والباقي في جدول مفتاحه العبارة الإنجليزية */
+const MOREX = {}; MORE.forEach(r => { MOREX[r[0]] = r; });
+const tr = (a, l) => { const i = LANGS.indexOf(l), en = a[a.length - 5]; return (i < 6 ? a[a.length - 6 + i] : (MOREX[en] || [])[i - 5]) || en; };
 const w = (k, l) => tr(W[k] || ['', '', '', '', '', ''], l);
 const L = (ar, en) => (S.lang === 'ar' ? ar : en);
-const dirOf = l => (l === 'ar' ? 'rtl' : 'ltr');
+const dirOf = l => (l === 'ar' || l === 'ur' ? 'rtl' : 'ltr');
 const $ = (s, r) => (r || document).querySelector(s);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -24,11 +30,13 @@ const store = {
 const IMG = JSON.parse(document.getElementById('s-img').textContent);
 const imgURL = {};
 let srcLog = null;
-const raw = n => 'data:image/webp;base64,' + (IMG[n] || IMG['i-list']);
+const isURL = v => v && v[0] === '/';
+const raw = n => { const v = IMG[n] || IMG['i-list']; return isURL(v) ? location.origin + v : 'data:image/webp;base64,' + v; };
 function src(n) {
   if (srcLog) srcLog.add(n);
   if (imgURL[n]) return imgURL[n];
   if (!IMG[n]) n = 'i-list';
+  if (isURL(IMG[n])) return IMG[n];
   const b = atob(IMG[n]), u = new Uint8Array(b.length);
   for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
   return (imgURL[n] = URL.createObjectURL(new Blob([u], { type: 'image/webp' })));
@@ -165,9 +173,10 @@ function clean(p) {
     if (x && typeof x === 'object') { const o = {}; Object.keys(x).forEach(k => { if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype') o[k] = walk(x[k], d + 1); }); return o; }
     return typeof x === 'number' || typeof x === 'boolean' ? x : null;
   };
-  const m = p.media; delete p.media;
+  const m = p.media, br = p.brand; delete p.media; delete p.brand; delete p.cloud;
   const q = walk(p, 0); q.media = {};
-  Object.keys(m || {}).forEach(k => { const a = (Array.isArray(m[k]) ? m[k] : []).filter(z => z && (z.vid || /^data:(image\/(png|jpe?g|webp|gif)|video\/[\w.+-]+)[;,]/i.test(z.data || ''))).map(z => ({ type: z.type === 'video' ? 'video' : 'image', vid: z.vid ? String(z.vid) : undefined, data: z.data })); if (a.length) q.media[k] = a; });
+  if (br && typeof br === 'object' && br.n) q.brand = { n: String(br.n).slice(0, 60), tel: String(br.tel || '').slice(0, 20), logo: /^data:image\/(png|jpeg|webp);base64,[\w+/=]{1,80000}$/.test(br.logo || '') ? br.logo : '' };
+  Object.keys(m || {}).forEach(k => { const a = (Array.isArray(m[k]) ? m[k] : []).filter(z => z && (z.vid || /^data:(image\/(png|jpe?g|webp|gif)|video\/[\w.+-]+)[;,]/i.test(z.data || ''))).map(z => ({ type: z.type === 'video' ? 'video' : 'image', vid: z.vid ? String(z.vid) : undefined, data: z.data, ...(/^[\w-]{8,32}$/.test(z.mid || '') ? { mid: z.mid, n: Math.min(60, Math.max(1, z.n | 0)), mime: /^(image|video)\/[\w.+-]+$/.test(z.mime || '') ? z.mime : 'image/jpeg' } : {}) })); if (a.length) q.media[k] = a; });
   q.type = q.type === 'driver' || q.type === 'office' || PLACES[q.type] ? q.type : 'villa';
   q.name = String(q.name || '').slice(0, 80);
   if (q.type !== 'driver' && (!q.home || typeof q.home !== 'object')) return null;
@@ -176,15 +185,17 @@ function clean(p) {
 
 /* ---------- الحفظ ---------- */
 const boxKey = () => (S.user && S.user.id ? 'ahlan_' + S.user.id : 'ahlan_guest');
-function save() {
+function keepLocal() {
   const r = store.set(boxKey(), JSON.stringify({ profiles: S.profiles, lastProfileId: S.cur, savedAt: Date.now(), v: 2 }));
   store.set('ahlan_prefs', JSON.stringify({ userLang: S.lang, workerLang: S.wl }));
-  if (r !== true && r && r.name === 'QuotaExceededError') toast(L('المساحة امتلأت احذف بعض الصور', 'Storage is full, remove some photos'));
+  if (r !== true && r && r.name === 'QuotaExceededError') toast(L('مساحة المتصفح امتلأت احذف ملفا لا تحتاجه', 'Browser storage is full. Delete a file you do not need'));
 }
+/* كل حفظ محلي يخبر السحابة إن وجدت */
+function save() { keepLocal(); if (V.saved) V.saved(); }
 function load() {
   try { S.user = JSON.parse(store.get('ahlan_user')); } catch (e) { S.user = null; }
   try { const d = JSON.parse(store.get(boxKey())); if (d) { S.profiles = (Array.isArray(d.profiles) ? d.profiles : []).filter(p => p && typeof p === 'object').map(shape); S.cur = d.lastProfileId || null; } } catch (e) { /* ملف تالف: نبدأ فارغين */ }
-  try { const q = JSON.parse(store.get('ahlan_prefs')); if (q) { if (q.userLang === 'en') S.lang = 'en'; if (LANGS.includes(q.workerLang) && q.workerLang !== 'ar') S.wl = q.workerLang; } } catch (e) { /* افتراضي */ }
+  try { const q = JSON.parse(store.get('ahlan_prefs')); if (CFG.lang === 'en') S.lang = 'en'; if (q) { if (q.userLang === 'en') S.lang = 'en'; if (LANGS.includes(q.workerLang) && q.workerLang !== 'ar') S.wl = q.workerLang; } } catch (e) { /* افتراضي */ }
 }
 const cur = () => S.profiles.find(p => p.id === S.cur) || null;
 
@@ -197,10 +208,19 @@ const IDB = {
 };
 const vidURL = {};
 const media = (m, c) => { const a = ' class="' + (c || '') + '" ' + (m.vid ? 'data-vid="' + esc(m.vid) + '"' : 'src="' + esc(m.data) + '"'); return m.type === 'video' ? '<video controls playsinline preload="metadata"' + a + '></video>' : '<img alt=""' + a + '>'; };
+const blobURL = t => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(t); });
+function dataBlob(d) { const i = d.indexOf(','), b = atob(d.slice(i + 1)), u = new Uint8Array(b.length); for (let j = 0; j < b.length; j++) u[j] = b.charCodeAt(j); return new Blob([u], { type: d.slice(5, i).split(';')[0] }); }
+const getBlob = async m => (m.data ? dataBlob(m.data) : await IDB.get(m.vid).catch(() => null) || (V.fetch && await V.fetch(m.vid)) || null);
+/* الصور القديمة كانت داخل الذاكرة الصغيرة: ننقلها إلى قاعدة الجهاز، ولا نحذف الأصل إلا بعد نجاح النقل */
+async function moveMedia(list) {
+  let n = 0;
+  for (const p of list) for (const a of Object.values(p.media || {})) for (const m of a) if (m.data && !m.vid) { try { const id = 'img_' + uid(); await IDB.put(id, dataBlob(m.data)); m.vid = id; delete m.data; n++; } catch (e) { return n; } }
+  return n;
+}
 async function hydrate(root) {
   for (const el of (root || document).querySelectorAll('[data-vid]:not([src])')) {
     const k = el.dataset.vid;
-    try { if (!vidURL[k]) { const b = await IDB.get(k); if (!b) continue; vidURL[k] = URL.createObjectURL(b); } el.src = vidURL[k]; } catch (e) { /* غير متاح على هذا الجهاز */ }
+    try { if (!vidURL[k]) { const b = await getBlob({ vid: k }); if (!b) continue; vidURL[k] = URL.createObjectURL(b); } el.src = vidURL[k]; } catch (e) { /* غير متاح على هذا الجهاز */ }
   }
 }
 
@@ -250,4 +270,4 @@ function dayEvents(p, l) {
 /* ---------- ما أنجزه العامل اليوم ---------- */
 const doneKey = p => { const d = new Date(); return 'ahlan_fx_' + (p.id || p.name || '') + '_' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 const doneOf = p => { try { return JSON.parse(store.get(doneKey(p))) || {}; } catch (e) { return {}; } };
-const doneSet = (p, o) => store.set(doneKey(p), JSON.stringify(o));
+const doneSet = (p, o) => { store.set(doneKey(p), JSON.stringify(o)); if (V.sync && V.p === p) V.sync(); };

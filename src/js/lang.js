@@ -17,12 +17,12 @@ function smartAr(x){
     return w;});
 }
 function trNorm(x){return String(x||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[.؟?!।።،,]/g,' ').replace(/\s+/g,' ').trim();}
-const srcLang = t => (/[\u0600-\u06FF]/.test(t) ? 'ar' : /[\u0900-\u097F]/.test(t) ? 'hi' : /[\u1200-\u137F]/.test(t) ? 'am' : 'en');
+const srcLang = t => (/[ٹڈڑںے]/.test(t) ? 'ur' : /[\u0600-\u06FF]/.test(t) ? 'ar' : /[\u0980-\u09FF]/.test(t) ? 'bn' : /[\u0900-\u097F]/.test(t) ? 'hi' : /[\u1200-\u137F]/.test(t) ? 'am' : 'en');
 let phraseMap = null;
 function trPhrase(x, to, from) {
   if (!phraseMap) {
     phraseMap = {};
-    const put = a => { const s = a.slice(-6); LANGS.forEach((l, i) => { const k = trNorm(s[i]); if (k && !phraseMap[l + '|' + k]) phraseMap[l + '|' + k] = s; }); };
+    const put = a => { const s = a.slice(-6); LANGS.forEach(l => { const k = trNorm(tr(s, l)); if (k && !phraseMap[l + '|' + k]) phraseMap[l + '|' + k] = s; }); };
     PHRASES.f.concat(PHRASES.w).forEach(put); Object.values(TASKS).forEach(r => r.forEach(put));
     ['people', 'items', 'spots'].forEach(g => Object.values(KNOW[g]).forEach(put));
   }
@@ -32,6 +32,7 @@ const TRC = {};
 async function getJSON(u) { const c = new AbortController(), t = setTimeout(() => c.abort(), 8000); try { const q = await fetch(u, { signal: c.signal }); return q.ok ? await q.json() : null; } catch (e) { return null; } finally { clearTimeout(t); } }
 async function trWeb(text, to, from) {
   const k = from + '>' + to + '|' + text; if (TRC[k]) return TRC[k];
+  if (API && TRC.srv) { try { const q = await fetch(API + '/t', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q: text, from, to }) }); if (q.ok) { const o = (await q.json()).t; if (o) return (TRC[k] = o); } } catch (e) { /* نكمل بالبديل */ } }
   const g = await getJSON('https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + from + '&tl=' + to + '&dt=t&q=' + encodeURIComponent(text));
   let o = g && g[0] ? g[0].map(x => (x && x[0]) || '').join('').trim() : '';
   if (!o) {
@@ -48,25 +49,25 @@ async function translate(text, to, from) {
   const out = await Promise.all(parts.map(s => trWeb(s, to, from)));
   return out.every(Boolean) ? out.join(' ').trim() : null;
 }
-/* يعيد كل اللغات أو لا شيء، حتى لا نحفظ ترجمة ناقصة */
-async function translateAll(text) {
-  const from = srcLang(text), o = {}; o[from] = text;
-  await Promise.all(LANGS.filter(l => l !== from).map(async l => { const x = await translate(text, l, from).catch(() => null); if (x) o[l] = x; }));
-  return LANGS.every(l => o[l]) ? o : null;
+/* يترجم اللغات الناقصة فقط. وما لم يترجم يترجمه جهاز العامل عند العرض */
+async function translateAll(text, have) {
+  const from = srcLang(text), o = Object.assign({}, have); o[from] = text;
+  await Promise.all(LANGS.filter(l => l !== from && !o[l]).map(async l => { const x = await translate(text, l, from).catch(() => null); if (x) o[l] = x; }));
+  return Object.keys(o).length > 1 ? o : null;
 }
 /* يترجم كل ما كتبه المالك بيده قبل الإرسال */
 async function translateProfile(p) {
-  const jobs = [];
-  ['home', 'schedule', 'appliances', 'products', 'rules', 'offdays', 'driver', 'driverRules', 'hospitality'].forEach(k => { const x = p[k], n = x && String(x.notes || '').trim(); if (n && !(x.notesI18n && x.notesI18n._src === n)) jobs.push(translateAll(n).then(o => { if (o) { o._src = n; x.notesI18n = o; } })); });
-  if (p.tasks) Object.keys(p.tasks.custom).forEach(r => (p.tasks.custom[r] || []).forEach(t => { const m = p.tasks.customI18n[r] = p.tasks.customI18n[r] || {}; if (!m[t]) jobs.push(translateAll(t).then(o => { if (o) m[t] = o; })); }));
-  if (jobs.length) { await Promise.all(jobs); if (S.profiles.includes(p)) save(); }
+  const jobs = [], less = m => LANGS.some(l => !m[l]); let n0 = 0;
+  ['home', 'schedule', 'appliances', 'products', 'rules', 'offdays', 'driver', 'driverRules', 'hospitality'].forEach(k => { const x = p[k], n = x && String(x.notes || '').trim(); if (!n) return; const h = x.notesI18n && x.notesI18n._src === n ? x.notesI18n : null; if (!h || less(h)) jobs.push(translateAll(n, h).then(o => { if (o && (!h || Object.keys(o).length > Object.keys(h).length)) { o._src = n; x.notesI18n = o; n0++; } })); });
+  if (p.tasks) Object.keys(p.tasks.custom).forEach(r => (p.tasks.custom[r] || []).forEach(t => { const m = p.tasks.customI18n[r] = p.tasks.customI18n[r] || {}; if (!m[t] || less(m[t])) jobs.push(translateAll(t, m[t]).then(o => { if (o && Object.keys(o).length > Object.keys(m[t] || {}).length) { m[t] = o; n0++; } })); }));
+  if (jobs.length) { await Promise.all(jobs); if (n0 && S.profiles.includes(p)) save(); }
   return p;
 }
 
 /* =====================================================================
    الصوت: أفضل صوت مثبت، والضغطة الثانية أبطأ
    ===================================================================== */
-const VOICE = { ar: 'ar-SA', en: 'en-US', hi: 'hi-IN', am: 'am-ET', tl: 'fil-PH', id: 'id-ID' };
+const VOICE = { ar: 'ar-SA', en: 'en-US', hi: 'hi-IN', am: 'am-ET', tl: 'fil-PH', id: 'id-ID', bn: 'bn-BD', ur: 'ur-PK', sw: 'sw-KE' };
 function pickVoice(l) {
   const v = VOICE[l] || 'en-US', c = v.split('-')[0], all = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
   const ok = all.filter(x => { const a = x.lang.replace('_', '-').toLowerCase().split('-')[0]; return a === c || (c === 'fil' && a === 'tl') || (c === 'id' && a === 'in'); });
@@ -92,8 +93,8 @@ const hearBtn = (t, l, c) => '<button type="button" class="hear ' + (c || '') + 
    المحادثة عن بعد: رسائل مشفرة، والمفتاح داخل ملف البيت فقط
    ===================================================================== */
 const RELAY = 'https://ntfy.sh', LV = {};
-function lvCan(){return !!(window.crypto&&crypto.subtle&&window.EventSource);}
-function lvB(a){return btoa(String.fromCharCode.apply(null,a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function lvCan(){return !!(window.crypto&&crypto.subtle&&window.EventSource&&window.WebSocket);}
+function lvB(a){let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray?a.subarray(i,i+8192):a.slice(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 function lvU(s){return Uint8Array.from(atob(String(s).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));}
 function lvNew(){return lvB(crypto.getRandomValues(new Uint8Array(16)));}
 async function lvOpen(code){
@@ -108,16 +109,27 @@ function lvSave(c){try{localStorage.setItem('ahlan_ch_'+c.topic,JSON.stringify({
 async function lvPost(c,m){
   const enc=async to=>{const iv=crypto.getRandomValues(new Uint8Array(12)),d=new TextEncoder().encode(JSON.stringify({id:m.id,s:m.s,q:m.q,from:m.from,fl:m.fl,to:to,tl:m.tl,t:m.t})),e=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},c.key,d)),all=new Uint8Array(12+e.length);
   all.set(iv);all.set(e,12);return lvB(all);};
-  let b=await enc(m.to);if(b.length>3900)b=await enc('');const r=await fetch(RELAY+'/'+c.topic,{method:'POST',body:b});if(!r.ok)throw new Error('relay '+r.status);
+  let b=await enc(m.to);if(API)return lvSend(c,b);if(b.length>3900)b=await enc('');const r=await fetch(RELAY+'/'+c.topic,{method:'POST',body:b});if(!r.ok)throw new Error('relay '+r.status);
 }
 async function lvWatch(code,side){
-  if(!lvCan()||!code)return null;let c;try{c=await lvOpen(code);}catch(e){delete LV[code];return null;}c.side=side;if(c.es)return c;
+  if(!lvCan()||!code)return null;let c;try{c=await lvOpen(code);}catch(e){delete LV[code];return null;}c.side=side;if(c.es)return c;if(API){lvSock(c);return c;}
   const es=c.es=new EventSource(RELAY+'/'+c.topic+'/sse?since='+(c.last||'12h')),st=v=>{if(c.up!==v){c.up=v;if(c.on)c.on();}};
   es.onopen=()=>st(true);es.onerror=()=>st(false);
-  es.onmessage=async ev=>{try{const n=JSON.parse(ev.data);if(n.event!=='message')return;const a=lvU(n.message),m=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},c.key,a.slice(12))));
-    c.last=n.id;if(typeof m.id!=='string'||c.seen[m.id]||(m.s!=='f'&&m.s!=='w')||!LANGS.includes(m.fl)||!LANGS.includes(m.tl)){lvSave(c);return;}
+  es.onmessage=ev=>{try{const n=JSON.parse(ev.data);if(n.event==='message')lvGot(c,n.message,n.id);}catch(e){}};
+  return c;
+}
+/* خادمنا: قناة مفتوحة واحدة، وتعود وحدها إذا انقطعت */
+function lvSock(c){
+  const s=c.es=new WebSocket(API.replace(/^http/,'ws')+'/c/'+c.topic.slice(3)+'?s='+(+c.last||0)),st=v=>{if(c.up!==v){c.up=v;if(c.on)c.on();}};let k=0;
+  s.onopen=()=>{c.tries=0;st(true);k=setInterval(()=>{try{s.send('p');}catch(e){}},45000);};
+  s.onmessage=ev=>{if(ev.data==='p')return;try{const n=JSON.parse(ev.data);if(c.wait&&c.wait[n.m]){c.wait[n.m]();delete c.wait[n.m];}lvGot(c,n.m,n.i);}catch(e){}};
+  s.onclose=()=>{clearInterval(k);st(false);c.es=null;c.tries=(c.tries||0)+1;setTimeout(()=>{if(!c.es)lvSock(c);},Math.min(30000,800*2**c.tries));};
+}
+function lvSend(c,b){return new Promise((ok,no)=>{const s=c.es;if(!s||s.readyState!==1)return no(new Error('off'));c.wait=c.wait||{};c.wait[b]=ok;s.send(b);setTimeout(()=>{if(c.wait[b]){delete c.wait[b];no(new Error('late'));}},8000);});}
+async function lvGot(c,msg,mid){
+  const side=c.side;try{const a=lvU(msg),m=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},c.key,a.slice(12))));
+    c.last=mid;if(typeof m.id!=='string'||c.seen[m.id]||(m.s!=='f'&&m.s!=='w')||!LANGS.includes(m.fl)||!LANGS.includes(m.tl)){lvSave(c);return;}
     c.seen[m.id]=1;c.log.push({id:m.id,s:m.s,q:Number.isInteger(m.q)?m.q:null,from:String(m.from||'').slice(0,400),fl:m.fl,to:String(m.to||'').slice(0,600),tl:m.tl,t:+m.t||Date.now(),ok:1});c.log.sort((x,y)=>x.t-y.t);lvSave(c);
     if(m.s!==c.side){if(c.on)c.on(m);else{c.unread++;document.body.classList.add('chnew');toast(tr(['وصلتك رسالة في المحادثة','New message in the chat','नया संदेश आया है','አዲስ መልእክት ደርሷል','May bagong mensahe','Ada pesan baru'],side==='w'?S.wl:S.lang));}}else if(c.on)c.on();
-  }catch(e){}};
-  return c;
+  }catch(e){}
 }
