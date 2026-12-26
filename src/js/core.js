@@ -1,0 +1,253 @@
+'use strict';
+/* =====================================================================
+   الأساس: لغات، صور، تخزين، شكل الملف، المهام، الرابط القصير
+   ===================================================================== */
+const LANGS = ['ar', 'en', 'hi', 'am', 'tl', 'id'];
+const LN = { ar: 'العربية', en: 'English', hi: 'हिंदी', am: 'አማርኛ', tl: 'Filipino', id: 'Indonesia' };
+const LNA = { ar: 'عربي', en: 'إنجليزي', hi: 'هندي', am: 'أمهري', tl: 'فلبيني', id: 'إندونيسي' };
+const S = { lang: 'ar', user: null, profiles: [], cur: null, wl: 'hi' };
+
+const tr = (a, l) => a[a.length - 6 + LANGS.indexOf(l)] || a[a.length - 5];
+const w = (k, l) => tr(W[k] || ['', '', '', '', '', ''], l);
+const L = (ar, en) => (S.lang === 'ar' ? ar : en);
+const dirOf = l => (l === 'ar' ? 'rtl' : 'ltr');
+const $ = (s, r) => (r || document).querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return e; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { /* التخزين محجوب */ } }
+};
+
+/* ---------- الصور: نص مضغوط واحد يتحول إلى روابط داخلية عند الحاجة ---------- */
+const IMG = JSON.parse(document.getElementById('s-img').textContent);
+const imgURL = {};
+let srcLog = null;
+const raw = n => 'data:image/webp;base64,' + (IMG[n] || IMG['i-list']);
+function src(n) {
+  if (srcLog) srcLog.add(n);
+  if (imgURL[n]) return imgURL[n];
+  if (!IMG[n]) n = 'i-list';
+  const b = atob(IMG[n]), u = new Uint8Array(b.length);
+  for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+  return (imgURL[n] = URL.createObjectURL(new Blob([u], { type: 'image/webp' })));
+}
+const pic = (n, c) => '<img class="ic' + (c ? ' ' + c : '') + '" alt="" src="' + src('i-' + n) + '">';
+const art = (n, c) => '<img class="' + (c || '') + '" alt="" src="' + src('r-' + n) + '">';
+
+const svg = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+const UIC = {
+  hear: svg('<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/>'),
+  play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.500v15q0 1.500 1.300.7l11.500-7.300q1.200-.9 0-1.800L8.300 3.800Q7 3 7 4.500z"/></svg>',
+  x: svg('<path d="M6 6l12 12M18 6L6 18"/>'), ok: svg('<path d="M5 12.500l4.500 4.500L19 7.500" stroke-width="3"/>'),
+  back: svg('<path d="M9 5l7 7-7 7"/>'), plus: svg('<path d="M12 5v14M5 12h14"/>'), minus: svg('<path d="M5 12h14"/>'),
+  cam: svg('<path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/>'),
+  mic: svg('<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/>'),
+  send: svg('<path d="M4 12l16-8-5 16-3.500-6.500z"/>'), eye: svg('<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>'),
+  trash: svg('<path d="M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13"/>'), dots: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  cal: svg('<rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/>'),
+  wa: '<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.700 14.900L2 22l5.200-1.400A10 10 0 1 0 12 2zm5.500 12.400c-.3-.2-1.700-.9-2-1-.2-.1-.4-.1-.6.2l-.9 1.100c-.2.2-.3.2-.6.1a8 8 0 0 1-4-3.500c-.3-.5.3-.5.8-1.600.1-.2 0-.4 0-.5l-.9-2.200c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.9.900-1.200 2.200-.7 3.500a11 11 0 0 0 5.900 5.700c2 .8 2.800.7 3.700.5.600-.1 1.700-.7 2-1.400.2-.6.2-1.200.1-1.300z"/></svg>',
+  help: svg('<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.800v.1"/>')
+};
+
+/* ---------- التنبيه والنوافذ ---------- */
+let toastT = 0;
+function toast(m) {
+  let t = $('#toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200);
+}
+function sheet(html, cls, onclose) {
+  const el = document.createElement('div'), prev = document.activeElement;
+  el.className = 'sheet ' + (cls || ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+  el.innerHTML = '<div class="sheet-in">' + html + '</div>';
+  const key = e => { if (e.key === 'Escape') el.close(); };
+  el.close = () => {
+    if (!el.isConnected) return;
+    el.remove(); document.removeEventListener('keydown', key);
+    if (!$('.sheet')) document.body.classList.remove('lock');
+    if (onclose) onclose(); if (prev && prev.focus) prev.focus({ preventScroll: true });
+  };
+  el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-close]')) el.close(); });
+  document.addEventListener('keydown', key); document.body.classList.add('lock'); document.body.appendChild(el);
+  const o = $('#toast'); if (o) o.classList.remove('on');
+  const f = el.querySelector('[autofocus],button,input'); if (f) f.focus({ preventScroll: true });
+  return el;
+}
+function ask(q, yes, fn) {
+  const el = sheet('<h2>' + esc(q) + '</h2><div class="row2"><button class="btn" data-y>' + esc(yes) + '</button><button class="btn soft" data-close>' + L('تراجع', 'Cancel') + '</button></div>', 'small');
+  $('[data-y]', el).onclick = () => { el.close(); fn(); };
+}
+
+/* ---------- توزيع الأحداث: لا توجد أوامر داخل الوسوم ---------- */
+const ACT = {}, SET = {};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && ACT[b.dataset.a] && !b.disabled) ACT[b.dataset.a](b.dataset.v, b, e); });
+document.addEventListener('change', e => { const b = e.target.closest('[data-c]'); if (b && ACT[b.dataset.c]) ACT[b.dataset.c](b, e); });
+document.addEventListener('submit', e => { const f = e.target.closest('[data-s]'); if (f) { e.preventDefault(); ACT[f.dataset.s](f, e); } });
+
+/* =====================================================================
+   شكل الملف. تنبيه: القيم الافتراضية جزء من صيغة الرابط رقم 2
+   أي تغيير فيها يفسد الروابط القديمة
+   ===================================================================== */
+const HOME_ROOMS = ['majlis', 'living', 'kitchen', 'bathroom', 'bedroom', 'laundry', 'outdoor', 'pool', 'garage'];
+const OFFICE_ROOMS = ['reception', 'meeting_room', 'private_office', 'pantry', 'archive'];
+const TINT = { living: '#FFE8DC', kitchen: '#FFF2CC', bathroom: '#DBF1FB', bedroom: '#EAE5FD', outdoor: '#E0F3D6', garage: '#E6EBF6', majlis: '#FBEAD3', laundry: '#DAF4E6', pool: '#D9F0FA', reception: '#E0EBFC', meeting_room: '#DDF3EB', private_office: '#EBE7FC', pantry: '#FFE9DA', archive: '#E9EDF4', driver: '#DDEBFA' };
+const DAY_ORDER = Object.keys(DAYS);
+const isDriver = p => p.type === 'driver', isOffice = p => p.type === 'office';
+
+function blank(name, type) {
+  if (type === 'driver') return blankDriver(name);
+  return {
+    id: uid(), name, type,
+    home: { floors: 1, bedrooms: 2, bathrooms: 2, residents: 4, facilities: [], notes: '' },
+    schedule: { workStart: '06:00', workEnd: '22:00', breakfast: '07:30', lunch: '13:30', dinner: '20:00', fajr: '05:00', dhuhr: '12:15', asr: '15:30', maghrib: '18:00', isha: '19:30', middayRest: '14:00', bedtime: '22:30', wakeup: '05:30', prayerBreaks: true, notes: '' },
+    tasks: { rooms: { living: ['l1', 'l2', 'l3', 'l4'], kitchen: ['k1', 'k2', 'k3', 'k4', 'k5'], bathroom: ['b1', 'b2', 'b3', 'b6'], bedroom: ['r1', 'r3', 'r4'], outdoor: ['o2'] }, custom: { living: [], kitchen: [], bathroom: [], bedroom: [], outdoor: [] }, aiCustom: { living: [], kitchen: [], bathroom: [], bedroom: [], outdoor: [] }, order: 'priority' },
+    appliances: { allowed: [], washPrograms: [], notes: '' },
+    products: { storage: null, allowed: [], forbidden: [], notes: '' },
+    rules: { forbiddenAreas: [], phoneAllowed: false, visitorsAllowed: false, outsideAllowed: false, tvAllowed: false, foodAllowed: true, notes: '' },
+    offdays: { weekly: 'friday', restStart: '14:00', restEnd: '16:00', annual: ['eid_fitr', 'eid_adha', 'national'], notes: '' },
+    emergency: { headPhone: '', spousePhone: '', neighborPhone: '', address: '' },
+    media: {}
+  };
+}
+function blankDriver(name) {
+  return {
+    id: uid(), name, type: 'driver',
+    driver: { driverName: '', vehicle: '', plate: '', fuel: '95', notes: '' }, trips: [], errands: [],
+    driverRules: { phone: true, smoking: true, extra: true, seatbelt: true, speed: true, clean: true, fuel: true, notes: '' },
+    emergency: { headPhone: '', spousePhone: '', neighborPhone: '', roadside: '', address: '' }, media: {}
+  };
+}
+const OFFICE_DEF = { reception: ['or1', 'or2', 'or3', 'or4'], meeting_room: ['om1', 'om2', 'om3'], private_office: ['op1', 'op2', 'op4'], pantry: ['ok1', 'ok3', 'ok5'], archive: ['oa1', 'oa2'] };
+/* قوالب البداية: المكان يحدد غرفه */
+const PLACES = {
+  villa: { ar: 'بيت', en: 'Home', my: ['بيتي', 'My home'], art: 'villa', ic: 'house' },
+  rest_house: { ar: 'استراحة', en: 'Rest house', my: ['الاستراحة', 'Rest house'], art: 'majlis', ic: 'umbrella', rooms: { majlis: ['m1', 'm2', 'm3', 'm4', 'm5'], living: null, bedroom: null, outdoor: ['o1', 'o2', 'o3', 'o4'] } },
+  chalet: { ar: 'شاليه', en: 'Chalet', my: ['الشاليه', 'Chalet'], art: 'pool', ic: 'swim', rooms: { pool: ['p1', 'p2', 'p3', 'p4'], outdoor: ['o1', 'o2'] } },
+  office: { ar: 'مكتب', en: 'Office', my: ['المكتب', 'Office'], art: 'private_office', ic: 'office' },
+  driver: { ar: 'سائق', en: 'Driver', my: ['السائق', 'Driver'], art: 'driver', ic: 'car' }
+};
+const placeOf = p => PLACES[p.type] || PLACES.villa;
+function make(type) {
+  const c = PLACES[type], p = shape(blank(L(c.my[0], c.my[1]), type));
+  if (c.rooms) Object.assign(p.tasks.rooms, JSON.parse(JSON.stringify(c.rooms)));
+  if (isOffice(p)) p.tasks.officeRooms = JSON.parse(JSON.stringify(OFFICE_DEF));
+  return p;
+}
+
+/* يقبل أي ملف قديم أو قادم من رابط، ويعيده بشكل آمن ومكتمل */
+function shape(p) {
+  const list = (x, k, ok) => { if (x[k] == null) return; x[k] = Array.isArray(x[k]) ? x[k].filter(ok) : []; };
+  const str = z => typeof z === 'string', obj = z => z && typeof z === 'object' && !Array.isArray(z), day = z => str(z) && Object.prototype.hasOwnProperty.call(DAYS, z);
+  const text = (x, ks) => ks.forEach(k => { if (x[k] != null && !str(x[k])) x[k] = String(x[k]); });
+  const o = (x, k, d) => { if (!x[k] || typeof x[k] !== 'object') x[k] = d; return x[k]; };
+  o(p, 'emergency', {}); o(p, 'media', {});
+  if (isDriver(p)) { o(p, 'driver', {}); o(p, 'driverRules', {}); if (!Array.isArray(p.trips)) p.trips = []; if (!Array.isArray(p.errands)) p.errands = [];
+    p.trips = p.trips.filter(obj); p.errands = p.errands.filter(obj);
+    p.trips.forEach(x => { text(x, ['id', 'time', 'ret', 'from', 'to', 'passengers', 'notes']); list(x, 'days', day); });
+    p.errands.forEach(x => { text(x, ['id', 'time', 'place', 'notes']); list(x, 'items', str); if (x.day && !day(x.day)) x.day = ''; });
+    return p; }
+  ['home', 'schedule', 'appliances', 'products', 'rules', 'offdays', 'tasks'].forEach(k => o(p, k, {}));
+  ['rooms', 'custom', 'aiCustom', 'customI18n'].forEach(k => o(p.tasks, k, {}));
+  ['rooms', 'officeRooms', 'custom', 'aiCustom'].forEach(k => { const g = p.tasks[k]; if (obj(g)) Object.keys(g).forEach(r => list(g, r, k === 'aiCustom' ? obj : str)); });
+  list(p.rules, 'forbiddenAreas', str); list(p.products, 'forbidden', str); list(p.home, 'people', str);
+  if (isOffice(p) && !p.tasks.officeRooms) p.tasks.officeRooms = JSON.parse(JSON.stringify(OFFICE_DEF));
+  return p;
+}
+function clean(p) {
+  if (!p || typeof p !== 'object' || Array.isArray(p)) return null;
+  let n = 0;
+  const walk = (x, d) => {
+    if (++n > 20000 || d > 9) throw new Error('too big');
+    if (typeof x === 'string') return x.slice(0, 2000);
+    if (Array.isArray(x)) return x.slice(0, 300).map(v => walk(v, d + 1));
+    if (x && typeof x === 'object') { const o = {}; Object.keys(x).forEach(k => { if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype') o[k] = walk(x[k], d + 1); }); return o; }
+    return typeof x === 'number' || typeof x === 'boolean' ? x : null;
+  };
+  const m = p.media; delete p.media;
+  const q = walk(p, 0); q.media = {};
+  Object.keys(m || {}).forEach(k => { const a = (Array.isArray(m[k]) ? m[k] : []).filter(z => z && (z.vid || /^data:(image\/(png|jpe?g|webp|gif)|video\/[\w.+-]+)[;,]/i.test(z.data || ''))).map(z => ({ type: z.type === 'video' ? 'video' : 'image', vid: z.vid ? String(z.vid) : undefined, data: z.data })); if (a.length) q.media[k] = a; });
+  q.type = q.type === 'driver' || q.type === 'office' || PLACES[q.type] ? q.type : 'villa';
+  q.name = String(q.name || '').slice(0, 80);
+  if (q.type !== 'driver' && (!q.home || typeof q.home !== 'object')) return null;
+  return shape(q);
+}
+
+/* ---------- الحفظ ---------- */
+const boxKey = () => (S.user && S.user.id ? 'ahlan_' + S.user.id : 'ahlan_guest');
+function save() {
+  const r = store.set(boxKey(), JSON.stringify({ profiles: S.profiles, lastProfileId: S.cur, savedAt: Date.now(), v: 2 }));
+  store.set('ahlan_prefs', JSON.stringify({ userLang: S.lang, workerLang: S.wl }));
+  if (r !== true && r && r.name === 'QuotaExceededError') toast(L('المساحة امتلأت احذف بعض الصور', 'Storage is full, remove some photos'));
+}
+function load() {
+  try { S.user = JSON.parse(store.get('ahlan_user')); } catch (e) { S.user = null; }
+  try { const d = JSON.parse(store.get(boxKey())); if (d) { S.profiles = (Array.isArray(d.profiles) ? d.profiles : []).filter(p => p && typeof p === 'object').map(shape); S.cur = d.lastProfileId || null; } } catch (e) { /* ملف تالف: نبدأ فارغين */ }
+  try { const q = JSON.parse(store.get('ahlan_prefs')); if (q) { if (q.userLang === 'en') S.lang = 'en'; if (LANGS.includes(q.workerLang) && q.workerLang !== 'ar') S.wl = q.workerLang; } } catch (e) { /* افتراضي */ }
+}
+const cur = () => S.profiles.find(p => p.id === S.cur) || null;
+
+/* ---------- الصور والمقاطع: تحفظ في قاعدة الجهاز لا في الذاكرة الصغيرة ---------- */
+const IDB = {
+  db: null,
+  open() { return new Promise((ok, no) => { if (IDB.db) return ok(IDB.db); if (!window.indexedDB) return no(new Error('idb')); const r = indexedDB.open('ahlan_media', 1); r.onupgradeneeded = () => r.result.createObjectStore('blobs'); r.onsuccess = () => ok(IDB.db = r.result); r.onerror = () => no(r.error); }); },
+  async run(mode, fn) { const db = await IDB.open(); return new Promise((ok, no) => { const t = db.transaction('blobs', mode), q = fn(t.objectStore('blobs')); t.oncomplete = () => ok(q.result); t.onerror = () => no(t.error); }); },
+  put: (k, b) => IDB.run('readwrite', s => s.put(b, k)), get: k => IDB.run('readonly', s => s.get(k)), del: k => IDB.run('readwrite', s => s.delete(k)).catch(() => 0)
+};
+const vidURL = {};
+const media = (m, c) => { const a = ' class="' + (c || '') + '" ' + (m.vid ? 'data-vid="' + esc(m.vid) + '"' : 'src="' + esc(m.data) + '"'); return m.type === 'video' ? '<video controls playsinline preload="metadata"' + a + '></video>' : '<img alt=""' + a + '>'; };
+async function hydrate(root) {
+  for (const el of (root || document).querySelectorAll('[data-vid]:not([src])')) {
+    const k = el.dataset.vid;
+    try { if (!vidURL[k]) { const b = await IDB.get(k); if (!b) continue; vidURL[k] = URL.createObjectURL(b); } el.src = vidURL[k]; } catch (e) { /* غير متاح على هذا الجهاز */ }
+  }
+}
+
+/* ---------- الغرف والمهام ---------- */
+const tasksOf = p => (isOffice(p) ? p.tasks.officeRooms : p.tasks.rooms) || {};
+const roomKeys = p => (isDriver(p) ? [] : (isOffice(p) ? OFFICE_ROOMS : HOME_ROOMS).filter(r => tasksOf(p)[r]));
+const roomName = (r, l) => tr(ROOM[r], l);
+const roomCount = (p, r) => (tasksOf(p)[r] || []).length + (p.tasks.custom[r] || []).length + (p.tasks.aiCustom[r] || []).length;
+const taskOf = (r, id) => (TASKS[r] || []).find(t => t[0] === id);
+const shot = (p, r, id) => ((p.media || {})['taskmedia_' + r + '_' + id] || [])[0];
+const FQN = { 1: ['sat'], 2: ['sun', 'wed'], 3: ['sun', 'tue', 'thu'], 4: ['sun', 'mon', 'wed', 'thu'], 5: ['sun', 'mon', 'tue', 'wed', 'thu'], 6: ['sat', 'sun', 'mon', 'tue', 'wed', 'thu'] };
+const fqKey = (r, c, x) => r + c + ':' + x;
+const dayName = (d, l) => tr(DAYS[d], l);
+const dayShort = (d, l) => dayName(d, l).replace(/^ال/, '');
+function fqDays(p, k) { const a = (p.tasks.freq || {})[k]; if (!Array.isArray(a)) return null; const d = DAY_ORDER.filter(x => a.includes(x)); return d.length && d.length < 7 ? d : null; }
+const fqShort = (d, l) => (l === 'ar' ? (d.length === 1 ? 'مرة' : d.length === 2 ? 'مرتين' : d.length + ' مرات') + ' ' + w('aweek', l) : d.length + '× ' + w('aweek', l));
+const fqText = (d, l) => (d.length === 7 ? w('d_everyday', l) : d.map(x => dayName(x, l)).join(l === 'ar' ? ' و' : ', '));
+const custText = (p, r, t, l) => { const m = (p.tasks.customI18n[r] || {})[t]; return (m && m[l]) || trPhrase(t, l, srcLang(t)) || t; };
+const noteText = (p, s, l) => { const x = p[s] || {}, n = String(x.notes || '').trim(); return n && ((x.notesI18n && x.notesI18n._src === n && x.notesI18n[l]) || n); };
+const mapURL = v => { v = String(v || '').trim(); return !v ? '' : /^https?:\/\//i.test(v) ? v : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v); };
+function clock(t, l) { if (!/^\d\d?:\d\d/.test(t || '')) return ''; const [h, m] = t.split(':'), n = +h; return (n % 12 || 12) + ':' + m.slice(0, 2) + ' ' + (l === 'ar' ? (n < 12 ? 'ص' : 'م') : n < 12 ? 'AM' : 'PM'); }
+
+/* مهمة كتبها المالك بيده: نختار لها صورة من معناها حتى يفهمها من لا يقرأ */
+const HINT = [['no', /(^|\s)(لا|ممنوع|don'?t|do not|never)\s/], ['fridge', /ثلاج|فريزر|fridge|freezer/], ['oven', /فرن|غاز|oven|stove|gas/], ['pot', /طبخ|كبس|رز|شورب|غدا|عشا|cook|rice|soup|lunch|dinner/], ['egg', /فطور|بيض|breakfast|egg/], ['dallah', /قهو|دله|coffee/], ['tea', /شاي|\btea\b/], ['mabkhara', /بخ[ور]|incense/], ['bear', /لعب|العاب|toy/], ['book', /كتاب|كتب|واجب|book|homework/], ['iron', /كو[يى]|اكو|iron/], ['shirt', /ملابس|ثياب|شماغ|عباي|clothes|shirt/], ['car', /سيار|موتر|\bcar\b/], ['wcan', /زرع|سق[يا]|نبات|plant|water the/], ['window', /نواف|شباك|زجاج|window|glass/], ['door', /باب|door/], ['bin', /زبال|قمام|trash|garbage/], ['cat', /قط|cat\b/], ['baby', /رضيع|بيبي|baby/], ['child', /طفل|اطفال|عيال|kids|child/], ['cart', /سوق|مقاض|اشتر|buy|shop/], ['pill', /دوا|علاج|medicine|pill/], ['ac', /مكيف|\bac\b|air ?con/], ['fire', /حريق|fire/], ['shelf', /رف|مكتب[هة]|shel/], ['wardrobe', /دولاب|خزان|closet|wardrobe/], ['towels', /مناشف|فوط|towel/], ['bed', /سرير|فراش|bed/], ['sofa', /كنب|sofa/], ['vacuum', /كنس|مكنس|سجاد|vacuum|carpet/], ['mop', /مسح|ارضي|mop|floor/], ['bulb', /نور|لمب|اضاء|light|lamp/], ['wrench', /صلح|اصلاح|fix|repair/]];
+const hintPic = t => { const s = String(t).toLowerCase().replace(/[أإآ]/g, 'ا'), h = HINT.find(x => x[1].test(s)); return h ? h[0] : 'list'; };
+
+/* قائمة موحدة لكل ما على العامل فعله، لكل أنواع الملفات */
+function steps(p, l) {
+  if (isDriver(p)) return p.trips.slice().sort((a, b) => (a.time || '99').localeCompare(b.time || '99')).map(x => { const k = TRIPS[x.kind] || TRIPS.custom; return { k: 't' + x.id, room: 'driver', ic: k[0], txt: tr(k, l), sub: x.to || '', days: x.days && x.days.length && x.days.length < 7 ? x.days : null, time: clock(x.time, l), map: mapURL(x.toMap || x.to), trip: x }; });
+  const out = [];
+  roomKeys(p).forEach(r => {
+    const on = tasksOf(p)[r] || [], sub = roomName(r, l);
+    (TASKS[r] || []).forEach(t => { if (on.includes(t[0])) { const m = shot(p, r, t[0]); out.push({ room: r, k: r + t[0], ic: t[1], img: m && m.type === 'image' ? m : null, vid: m && m.type === 'video' ? m : null, txt: tr(t, l), sub, days: fqDays(p, r + t[0]) }); } });
+    (p.tasks.custom[r] || []).forEach((c, i) => out.push({ room: r, k: r + 'c' + i, ic: hintPic(c), txt: custText(p, r, c, l), src: c, sub, days: fqDays(p, fqKey(r, 'c', c)) }));
+    (p.tasks.aiCustom[r] || []).forEach((x, i) => out.push({ room: r, k: r + 'a' + i, ic: hintPic(x.ar || x.en), txt: (l === 'id' ? x.id2 || x.en : x[l]) || x.en || x.ar || '', sub, days: fqDays(p, fqKey(r, 'a', x.ar || x.en)) }));
+  });
+  return out;
+}
+const today = (p, l) => { const d = DAY_ORDER[new Date().getDay()]; return steps(p, l).filter(s => !s.days || s.days.includes(d)); };
+function dayEvents(p, l) {
+  const s = p.schedule || {}, q = [['wakeup', 'wakeup', 'clock'], ['workStart', 'work_start', 'sunrise'], ['breakfast', 'breakfast', 'egg'], ['lunch', 'lunch', 'plate'], ['middayRest', 'midday_rest', 'bed'], ['dinner', 'dinner', 'salad'], ['workEnd', 'work_end', 'sunset'], ['bedtime', 'bedtime', 'moon']];
+  if (s.prayerBreaks) ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(k => q.push([k, k, 'mosque']));
+  const v = m => (m < '04' ? '3' + m : m);
+  return q.filter(e => s[e[0]]).map(e => ({ key: e[0], m: v(s[e[0]]), at: s[e[0]], time: clock(s[e[0]], l), lb: w(e[1], l), ic: e[2] })).sort((a, b) => a.m.localeCompare(b.m));
+}
+
+/* ---------- ما أنجزه العامل اليوم ---------- */
+const doneKey = p => { const d = new Date(); return 'ahlan_fx_' + (p.id || p.name || '') + '_' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const doneOf = p => { try { return JSON.parse(store.get(doneKey(p))) || {}; } catch (e) { return {}; } };
+const doneSet = (p, o) => store.set(doneKey(p), JSON.stringify(o));
