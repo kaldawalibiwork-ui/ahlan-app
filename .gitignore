@@ -4,3 +4,14 @@ package.json
 *.tgz
 .DS_Store
 dist/
+__pycache__/
+.env
+.env.*
+*.pem
+*.key
+*.sql
+*.sqlite
+*.log
+*.bak
+ahlan-backup-*.json
+نسخة-ليكسوس-*.json

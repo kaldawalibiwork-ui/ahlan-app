@@ -362,8 +362,14 @@ def main():
     }.items():
         assert html.count(tag) == 1, tag
         html = html.replace(tag, val)
+    sys.path.insert(0, os.path.join(HERE, '..', 'security'))
+    from check import set_hash, CSP
+    html = set_hash(html)
     out = os.path.join(HERE, '..', 'quran.html')
     open(out, 'w', encoding='utf-8').write(html)
+    # صفحة claude.ai لها سياستها، وتحقن سكربت المزامنة الذي تمنعه بصمتنا
+    os.makedirs(os.path.join(HERE, '..', 'dist'), exist_ok=True)
+    open(os.path.join(HERE, '..', 'dist', 'quran-artifact.html'), 'w', encoding='utf-8').write(CSP.sub('', html, count=1))
     print(f'{len(lessons)} درسًا، {len(seen)} آية، {sum(len(l["g"]) for l in lessons)} كلمة، '
           f'{sum(len(l["h"]) for l in lessons)} حديثًا، {sum("vis" in l for l in lessons)} عرضًا ({sum(len(l["vis"]["f"]) for l in lessons if "vis" in l)} مشهدًا)، {len(used)} صورة، {len(html) // 1024} ك.ب')
 

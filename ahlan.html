@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light only">
 <meta name="description" content="اهلا — منصة تواصل بصري بين الأسر والعمالة المنزلية بست لغات">
 <meta name="theme-color" content="#FFFFFF">
-<meta http-equiv="Content-Security-Policy" content="default-src * data: blob: 'unsafe-inline' 'unsafe-eval'; script-src * data: blob: 'unsafe-inline' 'unsafe-eval'; script-src-attr 'unsafe-inline'; style-src * 'unsafe-inline'; font-src * data:; img-src * data: blob:; connect-src *; frame-src * blob: data:; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src data: https://fonts.gstatic.com; img-src data: blob:; media-src data: blob:; connect-src data: blob: https://translate.googleapis.com https://api.mymemory.translated.net https://ntfy.sh; frame-src blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="no-referrer">
 <title>اهلا — Ahlan</title>
@@ -1565,7 +1565,7 @@ function loadAll() {
     const saved = localStorage.getItem(key);
     if (saved) {
       const d = JSON.parse(saved);
-      state.profiles = (Array.isArray(d.profiles) ? d.profiles : []).map(ensureProfileShape);
+      state.profiles = (Array.isArray(d.profiles) ? d.profiles : []).filter(p => p && typeof p === 'object').map(p => ensureProfileShape(cleanUntrusted(p)));
       if (d.lastProfileId) state.currentProfileId = d.lastProfileId;
     }
     // Restore preferences
@@ -2034,7 +2034,7 @@ function makeCounter(label, path, val) {
     <div class="counter"><button class="counter-btn" onclick="counterChange('${path}',-1)">−</button><span class="counter-value" id="c_${path}">${ar(val||1)}</span><button class="counter-btn" onclick="counterChange('${path}',1)">+</button></div></div>`;
 }
 function makeTime(icon, label, path, val, cls) {
-  return `<div class="time-card"><div class="time-card-header"><div class="time-card-icon${cls?' '+cls:''}">${icon}</div><div class="time-card-label">${label}</div></div><input type="time" class="time-input" value="${val||''}" onchange="setField('${path}',this.value)"></div>`;
+  return `<div class="time-card"><div class="time-card-header"><div class="time-card-icon${cls?' '+cls:''}">${icon}</div><div class="time-card-label">${label}</div></div><input type="time" class="time-input" value="${esc(val)}" onchange="setField('${path}',this.value)"></div>`;
 }
 function mediaUploadSection(key, p) {
   const l = userLang==='ar';
@@ -2535,24 +2535,36 @@ function openImportModal() {
   openModal('modalImport'); 
 }
 
+// كل نص يأتي من رابط أو كود أو ملف مستورد أو خدمة ترجمة يمر من هنا.
+// المحارف القادرة على كسر HTML أو سمة أو نص جافاسكربت تُستبدل بنظائر طباعية لا أثر لها.
+function cleanText(s) {
+  if (/^<i class="bi bi-[a-z0-9-]+"><\/i>$/.test(s)) return s;
+  if (/^data:/i.test(s.trim())) return /^data:(image\/(png|jpe?g|gif|webp|avif|bmp|heic)|video\/[a-z0-9.+-]+|audio\/[a-z0-9.+-]+)(;[a-z0-9=.,+-]+)*;base64,[a-z0-9+\/=\s]*$/i.test(s) ? s : '';
+  if (/^\s*(javascript|vbscript)\s*:/i.test(s)) return '';
+  return s.replace(/</g,'‹').replace(/>/g,'›').replace(/"/g,'”').replace(/['`]/g,'’').replace(/\\/g,'/').replace(/&(?=[#a-z])/gi,'＆');
+}
+function cleanUntrusted(o, depth) {
+  depth = depth || 0;
+  if (depth > 12) throw new Error('Profile too deep');
+  Object.keys(o).forEach(k => {
+    let v = o[k];
+    if (typeof v === 'string') v = cleanText(v);
+    else if (v && typeof v === 'object') cleanUntrusted(v, depth + 1);
+    const nk = Array.isArray(o) ? k : cleanText(k);
+    if (nk !== k) delete o[k];
+    if (nk === '__proto__' || nk === 'constructor' || nk === 'prototype') { delete o[k]; return; }
+    o[nk] = v;
+  });
+  return o;
+}
+
 function validateProfileSchema(obj) {
   // Security: strict validation of imported data
   if (!obj || typeof obj !== 'object') return false;
   if (!obj.home || typeof obj.home !== 'object') return false;
   if (obj.name !== undefined && (typeof obj.name !== 'string' || obj.name.length > 100)) return false;
   if (obj.type && typeof obj.type !== 'string') return false;
-  // Sanitize all string fields against XSS (strip tags except our BI icons)
-  const sanitize = (o) => {
-    Object.keys(o).forEach(k => {
-      if (typeof o[k] === 'string') {
-        // Allow only our known BI icon pattern, strip other tags
-        if (!/^<i class="bi bi-[a-z0-9-]+"><\/i>$/.test(o[k])) {
-          o[k] = o[k].replace(/<script[\s\S]*?<\/script>/gi,'').replace(/on\w+\s*=\s*["'][^"']*["']/gi,'').replace(/javascript:/gi,'');
-        }
-      } else if (o[k] && typeof o[k] === 'object') sanitize(o[k]);
-    });
-  };
-  sanitize(obj);
+  cleanUntrusted(obj);
   return true;
 }
 
@@ -2636,12 +2648,8 @@ function renderQR() {
       correctLevel: QRCode.CorrectLevel.L
     });
   } catch(e) {
-    // Fallback: qrserver.com API
-    const img = document.createElement('img');
-    img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' + encodeURIComponent(link) + '&margin=10';
-    img.style.cssText = 'width:250px;height:250px;display:block;border-radius:8px';
-    img.onerror = () => { box.innerHTML = '<p style="padding:20px;color:var(--burgundy)">'+(userLang==='ar'?'تحقق من الاتصال بالإنترنت':'Check your connection')+'</p>'; };
-    box.appendChild(img);
+    // لا نرسل الرابط إلى خدمة خارجية: فيه بيانات المنزل
+    box.innerHTML = '<p style="padding:20px;color:var(--burgundy)">'+(userLang==='ar'?'الملف أكبر من سعة الرمز. استخدم الرابط أو الكود':'The file is too big for a QR code. Use the link or code')+'</p>';
   }
 }
 
@@ -2854,9 +2862,9 @@ function renderWorkerView(profile, lang) {
   const e = p.emergency||{};
   h += `<div class="worker-section"><div class="worker-section-header"><div class="worker-section-icon burgundy"><i class="bi bi-telephone"></i></div><div><div class="worker-section-title">${t.emergency}</div></div></div>
     <div class="emergency-grid">`;
-  if (e.headPhone) h += `<div class="emergency-card urgent"><div class="emergency-card-label"><i class="bi bi-person-fill"></i> ${t.head}</div><div class="emergency-card-number">${e.headPhone}</div><a href="tel:${e.headPhone}" class="emergency-call-btn"><i class="bi bi-telephone-fill"></i> ${t.call}</a></div>`;
-  if (e.spousePhone) h += `<div class="emergency-card urgent"><div class="emergency-card-label"><i class="bi bi-x-lady"></i> ${t.spouse}</div><div class="emergency-card-number">${e.spousePhone}</div><a href="tel:${e.spousePhone}" class="emergency-call-btn"><i class="bi bi-telephone-fill"></i> ${t.call}</a></div>`;
-  if (e.neighborPhone) h += `<div class="emergency-card"><div class="emergency-card-label"><i class="bi bi-house-heart"></i> ${t.neighbor}</div><div class="emergency-card-number">${e.neighborPhone}</div><a href="tel:${e.neighborPhone}" class="emergency-call-btn"><i class="bi bi-telephone-fill"></i> ${t.call}</a></div>`;
+  if (e.headPhone) h += `<div class="emergency-card urgent"><div class="emergency-card-label"><i class="bi bi-person-fill"></i> ${t.head}</div><div class="emergency-card-number">${e.headPhone}</div><a href="tel:${esc(e.headPhone)}" class="emergency-call-btn"><i class="bi bi-telephone-fill"></i> ${t.call}</a></div>`;
+  if (e.spousePhone) h += `<div class="emergency-card urgent"><div class="emergency-card-label"><i class="bi bi-x-lady"></i> ${t.spouse}</div><div class="emergency-card-number">${e.spousePhone}</div><a href="tel:${esc(e.spousePhone)}" class="emergency-call-btn"><i class="bi bi-telephone-fill"></i> ${t.call}</a></div>`;
+  if (e.neighborPhone) h += `<div class="emergency-card"><div class="emergency-card-label"><i class="bi bi-house-heart"></i> ${t.neighbor}</div><div class="emergency-card-number">${e.neighborPhone}</div><a href="tel:${esc(e.neighborPhone)}" class="emergency-call-btn"><i class="bi bi-telephone-fill"></i> ${t.call}</a></div>`;
   h += `</div><h4 style="margin-top:24px;margin-bottom:12px;color:var(--burgundy)"><i class="bi bi-shield-check"></i> Saudi Emergency</h4>
     <div class="emergency-grid">
       <div class="emergency-card urgent"><div class="emergency-card-label">${t.unified}</div><div class="emergency-card-number">911</div><a href="tel:911" class="emergency-call-btn"><i class="bi bi-telephone-fill"></i> ${t.call}</a></div>
@@ -2979,7 +2987,7 @@ function buildMediaSection(p, l) {
     items.forEach(function(m, i) {
       var isVideo = m.type === 'video';
       html += '<div style="break-inside:avoid">';
-      html += '<a href="' + m.data + '" target="_blank" style="display:block;text-decoration:none">';
+      html += '<a href="' + m.data + '" target="_blank" rel="noopener" style="display:block;text-decoration:none">';
       html += '<div style="width:110px;height:82px;border-radius:10px;overflow:hidden;border:2px solid #F6DFE0;background:#FFF3EE;display:flex;align-items:center;justify-content:center;position:relative">';
       
       if (isVideo) {
@@ -3275,9 +3283,9 @@ ${(p.offdays && p.offdays.weekly) ? `<div class="sec">
 <div class="sec">
   <div class="sec-title"><i class="bi bi-telephone"></i> ${tt.emergency}</div>
   <div class="emrg-grid">
-    ${e.headPhone ? `<div class="emrg-card primary"><div class="emrg-label"><i class="bi bi-person-fill"></i> ${tt.head}</div><div class="emrg-num">${e.headPhone}</div><a href="tel:${e.headPhone}" class="emrg-call"><i class="bi bi-telephone-fill"></i> ${tt.call}</a></div>` : ''}
-    ${e.spousePhone ? `<div class="emrg-card primary"><div class="emrg-label"><i class="bi bi-x-lady"></i> ${tt.spouse}</div><div class="emrg-num">${e.spousePhone}</div><a href="tel:${e.spousePhone}" class="emrg-call"><i class="bi bi-telephone-fill"></i> ${tt.call}</a></div>` : ''}
-    ${e.neighborPhone ? `<div class="emrg-card"><div class="emrg-label"><i class="bi bi-house-heart"></i> ${tt.neighbor}</div><div class="emrg-num">${e.neighborPhone}</div><a href="tel:${e.neighborPhone}" class="emrg-call"><i class="bi bi-telephone-fill"></i> ${tt.call}</a></div>` : ''}
+    ${e.headPhone ? `<div class="emrg-card primary"><div class="emrg-label"><i class="bi bi-person-fill"></i> ${tt.head}</div><div class="emrg-num">${e.headPhone}</div><a href="tel:${esc(e.headPhone)}" class="emrg-call"><i class="bi bi-telephone-fill"></i> ${tt.call}</a></div>` : ''}
+    ${e.spousePhone ? `<div class="emrg-card primary"><div class="emrg-label"><i class="bi bi-x-lady"></i> ${tt.spouse}</div><div class="emrg-num">${e.spousePhone}</div><a href="tel:${esc(e.spousePhone)}" class="emrg-call"><i class="bi bi-telephone-fill"></i> ${tt.call}</a></div>` : ''}
+    ${e.neighborPhone ? `<div class="emrg-card"><div class="emrg-label"><i class="bi bi-house-heart"></i> ${tt.neighbor}</div><div class="emrg-num">${e.neighborPhone}</div><a href="tel:${esc(e.neighborPhone)}" class="emrg-call"><i class="bi bi-telephone-fill"></i> ${tt.call}</a></div>` : ''}
     <div class="emrg-card primary"><div class="emrg-label">${tt.unified}</div><div class="emrg-num">911</div><a href="tel:911" class="emrg-call"><i class="bi bi-telephone-fill"></i> ${tt.call}</a></div>
     <div class="emrg-card primary"><div class="emrg-label">${tt.ambulance}</div><div class="emrg-num">997</div><a href="tel:997" class="emrg-call"><i class="bi bi-telephone-fill"></i> ${tt.call}</a></div>
     <div class="emrg-card primary"><div class="emrg-label">${tt.police}</div><div class="emrg-num">999</div><a href="tel:999" class="emrg-call"><i class="bi bi-telephone-fill"></i> ${tt.call}</a></div>
@@ -3566,7 +3574,7 @@ async function exportInteractiveGuide(send) {
       'const DAY_ORDER=' + JSON.stringify(DAY_ORDER) + ';\n' +
       'const TRIP_KINDS=' + JSON.stringify(TRIP_KINDS) + ';\n' +
       'const DRV_RULES=' + JSON.stringify(DRV_RULES) + ';\n' +
-      'const PROFILE=' + JSON.stringify(clone) + ';\n';
+      'const PROFILE=' + JSON.stringify(clone).replace(/</g,'\\u003c') + ';\n';
 
     const stubs =
       'let _activeWorkerProfile=null;\n' +
@@ -3594,6 +3602,7 @@ async function exportInteractiveGuide(send) {
 
     const doc = '<!DOCTYPE html><html lang="' + lang + '" dir="' + ((T[lang]||T.ar).dir) + '"><head><meta charset="UTF-8">' +
       '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+      '<meta http-equiv="Content-Security-Policy" content="' + document.querySelector('meta[http-equiv="Content-Security-Policy"]').content + '">' +
       '<title>' + name + '، ' + (T[lang]||T.ar).wsub + '</title>' +
       '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
       '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet">' +
@@ -3889,7 +3898,7 @@ async function translateToAll(text) {
   // محاولة الترجمة المتوازية عبر Google/MyMemory
   const jobs = targets.filter(t => t !== src).map(async t => {
     const out = await translateText(text, t, src);
-    if (out) result[t] = out;
+    if (out) result[t] = cleanText(String(out));
   });
   await Promise.all(jobs);
 
@@ -4340,8 +4349,8 @@ function renderDriverStep2(p) {
         <select class="trip-kind" onchange="setTrip('${t.id}','kind',this.value)">${Object.keys(TRIP_KINDS).map(kk=>`<option value="${kk}"${kk===t.kind?' selected':''}>${l?TRIP_KINDS[kk].ar:TRIP_KINDS[kk].en}</option>`).join('')}</select>
         <button class="trip-del" onclick="removeTrip('${t.id}')"><i class="bi bi-trash3"></i></button></div>
       <div class="trip-grid">
-        <div class="trip-field"><label>${l?'وقت الانطلاق':'Departure'}</label><input type="time" value="${t.time||''}" onchange="setTrip('${t.id}','time',this.value)"></div>
-        <div class="trip-field"><label>${l?'وقت العودة (اختياري)':'Return (optional)'}</label><input type="time" value="${t.ret||''}" onchange="setTrip('${t.id}','ret',this.value)"></div>
+        <div class="trip-field"><label>${l?'وقت الانطلاق':'Departure'}</label><input type="time" value="${esc(t.time)}" onchange="setTrip('${t.id}','time',this.value)"></div>
+        <div class="trip-field"><label>${l?'وقت العودة (اختياري)':'Return (optional)'}</label><input type="time" value="${esc(t.ret)}" onchange="setTrip('${t.id}','ret',this.value)"></div>
         <div class="trip-field"><label>${l?'من':'From'}</label><input type="text" value="${esc(t.from||'')}" oninput="setTrip('${t.id}','from',this.value)" placeholder="${l?'مثال: المنزل':'e.g., Home'}"></div>
         <div class="trip-field"><label>${l?'إلى':'To'}</label><input type="text" value="${esc(t.to||'')}" oninput="setTrip('${t.id}','to',this.value)" placeholder="${l?'مثال: مدرسة الرياض':'e.g., Riyadh School'}"></div>
       </div>
@@ -4372,7 +4381,7 @@ function renderDriverStep3(p) {
       <div class="trip-grid">
         <div class="trip-field"><label>${l?'التكرار':'Repeat'}</label><select onchange="setErrand('${e.id}','freq',this.value)">${freqs.map(([v,lb])=>`<option value="${v}"${e.freq===v?' selected':''}>${lb}</option>`).join('')}</select></div>
         ${e.freq!=='daily'?`<div class="trip-field"><label>${l?'اليوم':'Day'}</label><select onchange="setErrand('${e.id}','day',this.value)">${DAY_ORDER.map(dk=>`<option value="${dk}"${e.day===dk?' selected':''}>${DAYS[dk][l?'ar':'en']}</option>`).join('')}</select></div>`:''}
-        <div class="trip-field"><label>${l?'الوقت (اختياري)':'Time (optional)'}</label><input type="time" value="${e.time||''}" onchange="setErrand('${e.id}','time',this.value)"></div>
+        <div class="trip-field"><label>${l?'الوقت (اختياري)':'Time (optional)'}</label><input type="time" value="${esc(e.time)}" onchange="setErrand('${e.id}','time',this.value)"></div>
       </div>
       <div class="trip-field" style="margin-bottom:8px"><label><i class="bi bi-geo-alt-fill" style="color:var(--sage)"></i> ${l?'رابط الموقع على الخرائط (اختياري)':'Map link (optional)'}</label><input type="text" dir="ltr" value="${esc(e.placeMap||'')}" oninput="setErrand('${e.id}','placeMap',this.value)" placeholder="${l?'الصق رابط خرائط جوجل':'Paste Google Maps link'}"></div>
       <div class="trip-days-label">${l?'قائمة المشتريات':'Shopping list'}</div>
@@ -4552,7 +4561,7 @@ function buildDriverPrintDoc(p, lang) {
     const route = (t.from||t.to) ? `${esc(t.from||'—')} ← ${esc(t.to||'—')}` : '';
     const days = DAY_ORDER.filter(dk=>(t.days||[]).includes(dk)).map(dk=>DAYS[dk][lang]||DAYS[dk].en).join('، ');
     const mu = mapUrl(t.toMap || t.to);
-    return `<div class="dtrip-row"><div class="dtrip-t">${fmtTime(t.time,lang)}${t.ret?`<br><small style="color:#B3265A">↩ ${fmtTime(t.ret,lang)}</small>`:''}</div><div class="dtrip-c"><div class="dtrip-k"><i class="bi ${k.icon}"></i> ${tripLabel(t.kind,lang)}</div>${route?`<div class="dtrip-r" dir="${rtl?'rtl':'ltr'}">${route}</div>`:''}${t.passengers?`<div class="dtrip-p"><i class="bi bi-people-fill"></i> ${esc(t.passengers)}</div>`:''}<div class="dtrip-d">${days}${mu?` · <a href="${esc(mu)}" style="color:#B3265A;font-weight:800" target="_blank"><i class="bi bi-geo-alt"></i> ${lang==='ar'?'الخرائط':'Map'}</a>`:''}</div></div></div>`;
+    return `<div class="dtrip-row"><div class="dtrip-t">${fmtTime(t.time,lang)}${t.ret?`<br><small style="color:#B3265A">↩ ${fmtTime(t.ret,lang)}</small>`:''}</div><div class="dtrip-c"><div class="dtrip-k"><i class="bi ${k.icon}"></i> ${tripLabel(t.kind,lang)}</div>${route?`<div class="dtrip-r" dir="${rtl?'rtl':'ltr'}">${route}</div>`:''}${t.passengers?`<div class="dtrip-p"><i class="bi bi-people-fill"></i> ${esc(t.passengers)}</div>`:''}<div class="dtrip-d">${days}${mu?` · <a href="${esc(mu)}" style="color:#B3265A;font-weight:800" target="_blank" rel="noopener"><i class="bi bi-geo-alt"></i> ${lang==='ar'?'الخرائط':'Map'}</a>`:''}</div></div></div>`;
   }).join('');
   const errandsHTML = (p.errands||[]).map(er => {
     const freqTxt = er.freq==='daily'?d.daily:(er.freq==='monthly'?d.monthly:d.weekly);
@@ -4920,6 +4929,7 @@ function lvSave(c){try{localStorage.setItem('ahlan_ch_'+c.topic,JSON.stringify({
 async function lvPost(c,m){
   const enc=async to=>{const iv=crypto.getRandomValues(new Uint8Array(12)),d=new TextEncoder().encode(JSON.stringify({id:m.id,s:m.s,q:m.q,from:m.from,fl:m.fl,to:to,tl:m.tl,t:m.t})),e=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},c.key,d)),all=new Uint8Array(12+e.length);
   all.set(iv);all.set(e,12);return lvB(all);};
+  const now=Date.now();c.sent=(c.sent||[]).filter(x=>now-x<60000);if(c.sent.length>=30)throw new Error('rate limit');c.sent.push(now);
   let b=await enc(m.to);if(b.length>3900)b=await enc('');const r=await fetch(RELAY+'/'+c.topic,{method:'POST',body:b});if(!r.ok)throw new Error('relay '+r.status);
 }
 async function lvWatch(code,side){
