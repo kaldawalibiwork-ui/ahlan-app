@@ -7,7 +7,7 @@
 <meta name="description" content="ليكسوس — نظام إدارة المكتب القانوني: العملاء، المواعيد، القضايا، المهام، والمستندات">
 <meta name="theme-color" content="#0f2a3f">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-amjLwV3cRuatHPBh8IqIX5ig/kFmYVMQB8k9gbmIQw8='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uUWagq0SPEpP2lx1WW9170/3QVp+5yQhNeXNlJrQdGY='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>ليكسوس — إدارة المكتب القانوني</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f2a3f'/%3E%3Cpath d='M32 12l3 3-9 9 9 9-3 3-12-12z' fill='%23c9a24a'/%3E%3Ctext x='34' y='42' font-family='serif' font-size='26' font-weight='700' fill='%23c9a24a'%3EL%3C/text%3E%3C/svg%3E">
 <style>
@@ -297,6 +297,8 @@ const b64={
 };
 const ITER=600000, MIN_PASS=8;      // 150000 للرموز المنشأة قبل هذه النسخة
 async function deriveKey(pass,saltB64,iter){
+  // أقفال أُنشئت بصيغة "الدورات$الملح" في نسخة سابقة
+  if(saltB64.includes("$")){const p=saltB64.split("$");iter=+p[0];saltB64=p[1];}
   const salt=b64.dec(saltB64);
   const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);
   return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:iter||150000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
