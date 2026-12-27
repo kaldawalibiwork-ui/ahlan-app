@@ -21,6 +21,11 @@ PKGS = {
     'f_ui': '@fontsource-variable/alexandria@5.2.8',
     'f_disp': '@fontsource-variable/el-messiri@5.3.1',
 }
+GRADE = {   # درجات من الموسوعة الحديثية، الدرر السنية
+    'd5055': 'صححه الألباني',
+    'd1657': 'إسناده حسن عند الألباني',
+    'i2223': 'صحّح إسناده ابن حجر، وحسّنه الألباني',
+}
 errors = []
 
 
@@ -102,9 +107,9 @@ def tafsir():
 def hadiths():
     db = sqlite3.connect(path('hadith', 'data/hadith.db'))
     out = {}
-    for c, n, *parts in db.execute('select c1,c4,c6,c7,c8 from hadith_content where c1 in (1,2,38)'):
+    for c, n, *parts in db.execute('select c1,c4,c6,c7,c8 from hadith_content where c1 in (1,2,10,30,38)'):
         text = re.sub(r'\s+', ' ', re.sub('[\u200e\u200f]', '', ' '.join(p or '' for p in parts))).strip()
-        out.setdefault(({1: 'b', 2: 'm', 38: 'i'}[c], re.sub(r'\D', '', n or '')), []).append(text)
+        out.setdefault(({1: 'b', 2: 'm', 10: 'd', 30: 't', 38: 'i'}[c], re.sub(r'\D', '', n or '')), []).append(text)
     second = {}
     for k, key, f in (('b', 'bukhari', 'data/bukhari.json.gz'), ('m', 'muslim', 'data/muslim.json.gz')):
         with gzip.open(path(key, f)) as g:
@@ -115,6 +120,8 @@ def hadiths():
 def clean_hadith(t):
     t = re.sub(r'\s+([.،])', r'\1', t)
     t = re.sub(r'\{\s*', '﴿', t)
+    t = re.sub(r'\(\s*', '﴿', t)
+    t = re.sub(r'\s*\)', '﴾', t)
     t = re.sub(r'\s*\}', '﴾', t)
     t = re.sub(r'"\s*([^"]*?)\s*"', r'"\1"', t)
     return re.sub(r'\s+', ' ', t).strip(' .') + '.'
@@ -135,6 +142,7 @@ def cut_hadith(H, second, ref, start, end, where):
                 continue
             cut = len(skel(body[b[1]:])) > 0
             body = body[:b[1]]
+            body += ' }' * (body.count('{') - body.count('}')) + ' )' * (body.count('(') - body.count(')'))   # آية قُطع النص داخلها
             if body.count('"') % 2:
                 body += '"'
         if body.count('"') % 2 and re.search(r'"[ .]*$', body):   # تنصيص ختامي بلا افتتاح في الأصل
@@ -167,7 +175,7 @@ def main():
     taf = tafsir()
     assert len(taf) == 6236
     H, second = hadiths()
-    names = {s['id']: (s['name'], s['revelationType']) for s in load('minimal', 'dist/quran.json')['surahs']}
+    names = {s['id']: (s['name'], s['revelationType'], s['revelationOrder']) for s in load('minimal', 'dist/quran.json')['surahs']}
 
     lessons, cur, seen = [], None, []
     for line in open(os.path.join(HERE, 'lessons.txt'), encoding='utf-8'):
@@ -254,6 +262,36 @@ def main():
         vis['f'].append([key, lo, hi, src, (cap or '').strip(' ،.؛'),
                          ' '.join(f'{T[cur["s"], n]} \u06dd{str(n).translate(str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩"))}' for n in range(lo, hi + 1) if n)])
 
+    # متى نزلت ولماذا وفضلها: الشرح من البرنامج، والحديث بلفظه من مصدره، وحكم الترمذي بلفظه من جامعه
+    nz = {}
+    for block in re.split(r'(?m)^N ', open(os.path.join(HERE, 'nuzul.txt'), encoding='utf-8').read())[1:]:
+        head, *rows = block.strip().split('\n')
+        s, *a = map(int, head.split())
+        d = dict(nz.get((s, 0), {}))
+        for row in rows:
+            p = [x.strip() for x in row[2:].split('|')]
+            v = [p[0]]
+            if len(p) > 1:
+                text, cut = cut_hadith(H, second, p[1], p[2], p[3], f'نزول {head}')
+                g = GRADE.get(p[1], '')
+                if p[1][0] == 't':
+                    m = [m[0] for t in H.get(('t', p[1][1:]), []) for m in [re.search('حديث(?: (?:حسن|صحيح|غريب))+', plain(t))] if m]
+                    g = f'قال الترمذي: {m[0]}' if m else 'رجّح الترمذي أنه مرسل'
+                if p[1][0] in 'di' and not g:
+                    errors.append(f'نزول {head}: {p[1]} بلا درجة')
+                v += [p[1], text, int(cut), g]
+            d[row[0]] = v
+        if row_missing := {'م', 'س', 'ف'} - set(d):
+            errors.append(f'نزول {head}: ينقصه {row_missing}')
+        nz[s, a[0] if a else 0] = d
+    for l in lessons:
+        d = nz.get((l['s'], l['a'])) or nz.get((l['s'], 0))
+        if not d:
+            errors.append(f"{l['t']}: بلا خبر نزول")
+            continue
+        l['nz'] = [d[k] for k in 'مسف'] + [names[l['s']][2]]
+    letter = dict(zip('tc', cut_hadith(H, second, 't2910', 'من قرأ حرفا', 'وميم حرف', 'فضل التلاوة')))
+
     # خواطر التدبر: صياغة من البرنامج، لا نص شرعي. يُتحقق من آيتها وصورتها، وتُطبع مواضع التنصيص لمراجعتها
     quotes = {k: [q, src] for k, q, src in ([x.strip() for x in l.split('|')] for l in open(os.path.join(HERE, 'quotes.txt'), encoding='utf-8'))}
     for block in re.split(r'(?m)^T ', open(os.path.join(HERE, 'tadabbur.txt'), encoding='utf-8').read())[1:]:
@@ -262,7 +300,7 @@ def main():
         s, a = map(int, ref.split())
         cur = next(l for l in lessons if (l['s'], l['a']) == (s, a))
         cut = paras.index('--') if '--' in paras else 0
-        if not cur['a'] <= int(n) <= cur['b'] or len(keys) != 2 or not set(keys) <= set(photos) or 'tad' in cur or not cut or paras[cut + 1][:2] != '^ ' or paras[-1][:2] != '~ ':
+        if not cur['a'] <= int(n) <= cur['b'] or len(keys) != 2 or not set(keys) <= set(photos) or 'tad' in cur or not cut or paras[cut - 1][:2] != '= ' or paras[cut + 1][:2] != '^ ' or paras[-1][:2] != '~ ':
             errors.append(f'خاطرة {ref}: آية أو صورة أو بنية غير صحيحة، أو مكررة')
             continue
         inline = [x[2:] for x in paras if x[:2] == '@ ']
@@ -276,11 +314,14 @@ def main():
         # ما بين علامتي التنصيص في الموعظة: إن كان من آيات الدرس عُرض بلون الآية
         ayah = lambda m: f'{{{m[1]}}}' if all(tok(x) and f' {tok(x)} ' in f' {here} ' for x in m[1].split('. ')) else m[0]
         waz = [re.sub('"([^"]+)"', ayah, x) for x in paras[cut + 2:-1] if x[:2] != '> ']
-        cur['tad'] = [int(n), title, keys, paras[:cut], waz, paras[-1][2:], quotes.get(ref), paras[cut + 1][2:], bless[0]]
+        story = [re.sub('"([^"]+)"', ayah, x) for x in paras[:cut]]
+        cur['tad'] = [int(n), title, keys, story[:-1], waz, paras[-1][2:], quotes.get(ref), paras[cut + 1][2:], bless[0], story[-1][2:]]
+        if '{' not in ''.join(story[:-1]):
+            errors.append(f'خاطرة {ref}: القصة لا تصل إلى آية من آيات الدرس')
         if '-v' in sys.argv:
-            for x in re.findall('"([^"]+)"', ' '.join(waz)):
+            for x in re.findall('"([^"]+)"', ' '.join(story + waz)):
                 print('كلام', ref, x)
-            for x in re.findall('{([^}]+)}', ' '.join(waz)):
+            for x in re.findall('{([^}]+)}', ' '.join(story + waz)):
                 print('آية ', ref, x)
     errors.extend(f"{l['t']}: بلا خاطرة تدبر" for l in lessons if 'tad' not in l)
 
@@ -295,7 +336,7 @@ def main():
         print('\n'.join(errors))
         sys.exit(f'فشل البناء: {len(errors)} خطأ')
 
-    data = dict(basmala=T[1, 1], how=how, lessons=lessons,
+    data = dict(basmala=T[1, 1], how=how, letter=letter, lessons=lessons,
                 surahs={s: [names[s][0], 'مكية' if names[s][1] == 'Meccan' else 'مدنية',
                             max(a for x, a in T if x == s)] for s in names if s == 1 or s >= 78})
     if '-v' in sys.argv:
