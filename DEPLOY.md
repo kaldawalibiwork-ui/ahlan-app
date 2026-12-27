@@ -2,7 +2,20 @@
 
 الموقع والخادم يطلعون مع بعض على Cloudflare. تحتاج حسابا واحدا ونطاقا مثل `ahlan.sa` إن رغبت.
 
-## 1. النشر أول مرة
+## 1. النشر بزر واحد، حتى من الجوال
+
+مرة وحدة: في GitHub افتح Settings ثم Secrets and variables ثم Actions، وأضف:
+
+| الاسم | من أين |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | Cloudflare ثم My Profile ثم API Tokens، بقالب Edit Cloudflare Workers |
+| `CLOUDFLARE_ACCOUNT_ID` | الصفحة الأولى لحسابك تحت Workers |
+| `ADMIN_KEY` | كلمة سر لوحة الإدارة، 20 حرفا عشوائيا أو أكثر |
+| `CODE_SECRET` | 20 حرفا عشوائيا أو أكثر. لا تغيره بعدها |
+
+ثم افتح Actions واختر Publish واضغط Run workflow. يبني الموقع ويفحصه وينشره ثم يفحصه وهو منشور.
+
+## 1ب. أو من الكمبيوتر
 
 من جهاز عليه Node و Python:
 
