@@ -1,0 +1,13 @@
+# GitHub Pages: publish the pages only, not the source or the server
+title: Ahlan
+exclude:
+  - server
+  - src
+  - tools
+  - dist
+  - build.py
+  - wrangler.jsonc
+  - netlify.toml
+  - node_modules
+  - vendor
+  - "*.md"
