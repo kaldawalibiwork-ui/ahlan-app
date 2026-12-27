@@ -7,6 +7,7 @@
 <meta name="description" content="ليكسوس — نظام إدارة المكتب القانوني: العملاء، المواعيد، القضايا، المهام، والمستندات">
 <meta name="theme-color" content="#0f2a3f">
 <meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src blob: data:; base-uri 'none'; form-action 'none'">
 <title>ليكسوس — إدارة المكتب القانوني</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f2a3f'/%3E%3Cpath d='M32 12l3 3-9 9 9 9-3 3-12-12z' fill='%23c9a24a'/%3E%3Ctext x='34' y='42' font-family='serif' font-size='26' font-weight='700' fill='%23c9a24a'%3EL%3C/text%3E%3C/svg%3E">
 <style>
@@ -287,9 +288,11 @@ const b64={
   dec:s=>{const bin=atob(s);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a;}
 };
 async function deriveKey(pass,saltB64){
-  const salt=b64.dec(saltB64);
+  // new locks: "600000$salt". Older locks have the salt alone and keep 150000
+  const [n,sl]=saltB64.includes("$")?saltB64.split("$"):[150000,saltB64];
+  const salt=b64.dec(sl);
   const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);
-  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:150000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:+n,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
 }
 async function encObj(key,obj){
   const iv=crypto.getRandomValues(new Uint8Array(12));
@@ -392,7 +395,8 @@ function render(){
 
 function renderExtLinks(){
   const s=STATE.settings;
-  const link=(url,label,icon)=>url
+  const web=u=>{try{return /^https?:$/.test(new URL(u).protocol);}catch(e){return false;}};
+  const link=(url,label,icon)=>web(url)
     ? `<a href="${esc(url)}" target="_blank" rel="noopener">${icon} ${label}</a>`
     : `<a class="disabled" data-open-settings="1" title="أضف الرابط من الإعدادات">${icon} ${label}</a>`;
   $("#extLinks").innerHTML = link(s.calcUrl,"الحاسبات","🧮")+link(s.minutesUrl,"المحاضر","📝");
@@ -845,6 +849,8 @@ async function importBackup(file,close){
   try{
     const txt=await file.text();const dump=JSON.parse(txt);
     if(dump._app!=="lexus"||!dump.state)throw new Error("ملف غير صالح");
+    // ids go into the page as attributes: refuse anything but plain ids
+    (function ids(o){if(o&&typeof o==="object")for(const k in o){if(/(^id|Id)$/.test(k)&&o[k]!=null&&!/^[\w-]{1,64}$/.test(String(o[k])))throw new Error("ملف غير صالح");ids(o[k]);}})(dump.state);
     // clear files
     for(const k of await idbAllKeys("files"))await idbDel("files",k);
     // restore files
@@ -866,7 +872,7 @@ async function reEncryptAllFiles(oldKey,newKey){
 }
 async function setupLock(){
   modal("تفعيل قفل الدخول والتشفير",`
-    <div class="field"><label>رمز جديد (٤ خانات فأكثر) *</label><input id="p1" type="password" autocomplete="new-password"></div>
+    <div class="field"><label>رمز جديد (٨ خانات فأكثر) *</label><input id="p1" type="password" autocomplete="new-password"></div>
     <div class="field"><label>تأكيد الرمز *</label><input id="p2" type="password" autocomplete="new-password"></div>
     <div class="hint" style="color:var(--danger)">تحذير: لا يمكن استرجاع البيانات إذا نسيتَ الرمز. احتفظ به في مكان آمن، وصدّر نسخة احتياطية أولًا.</div>
     <div class="foot"><button class="btn gold" id="ok">تفعيل</button><button class="btn ghost" id="cancel">إلغاء</button></div>
@@ -874,10 +880,10 @@ async function setupLock(){
     $("#cancel").onclick=close;
     $("#ok").onclick=async()=>{
       const p1=val("p1"),p2=val("p2");
-      if(p1.length<4){toast("الرمز قصير جدًا","err");return;}
+      if(p1.length<8){toast("الرمز قصير جدًا","err");return;}
       if(p1!==p2){toast("الرمز غير متطابق","err");return;}
       try{
-        const salt=b64.enc(crypto.getRandomValues(new Uint8Array(16)));
+        const salt="600000$"+b64.enc(crypto.getRandomValues(new Uint8Array(16)));
         const newKey=await deriveKey(p1,salt);
         await reEncryptAllFiles(null,newKey);      // files currently plain
         KEY=newKey;
@@ -898,12 +904,12 @@ async function changePasscode(){
     $("#cancel").onclick=close;
     $("#ok").onclick=async()=>{
       const p1=val("p1");
-      if(p1.length<4||p1!==val("p2")){toast("الرمز الجديد غير صالح أو غير متطابق","err");return;}
+      if(p1.length<8||p1!==val("p2")){toast("الرمز الجديد غير صالح أو غير متطابق","err");return;}
       try{
         const meta=await idbGet("kv","meta");
         const cur=await deriveKey(val("p0"),meta.salt);
         try{ await decObj(cur,meta.verifier); }catch(e){ toast("الرمز الحالي خاطئ","err"); return; }
-        const salt=b64.enc(crypto.getRandomValues(new Uint8Array(16)));
+        const salt="600000$"+b64.enc(crypto.getRandomValues(new Uint8Array(16)));
         const newKey=await deriveKey(p1,salt);
         await reEncryptAllFiles(cur,newKey);
         KEY=newKey;

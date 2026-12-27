@@ -6,3 +6,8 @@ package.json
 dist/
 .wrangler/
 .dev.vars
+.env
+.env.*
+!.env.example
+*.pem
+*.key

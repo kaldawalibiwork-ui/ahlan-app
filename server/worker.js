@@ -4,8 +4,11 @@
    ===================================================================== */
 import { DurableObject } from 'cloudflare:workers';
 
-const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization,content-type,x-pass', 'access-control-allow-methods': 'GET,PUT,POST,DELETE,OPTIONS', 'access-control-max-age': '86400' };
-const json = (o, s = 200, h = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...CORS, ...h } });
+/* الخادم لموقعنا فقط. لفتحه لموقع آخر ضع عنوانه في CORS_ORIGINS */
+const CORS = { vary: 'origin', 'access-control-allow-headers': 'authorization,content-type,x-pass', 'access-control-allow-methods': 'GET,PUT,POST,DELETE,OPTIONS', 'access-control-max-age': '86400' };
+const SAFE = { 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer', 'content-security-policy': "default-src 'none'; frame-ancestors 'none'", 'strict-transport-security': 'max-age=31536000' };
+const allowed = (env, url, o) => !o || o === url.origin || String(env.CORS_ORIGINS || '').split(',').map(x => x.trim()).includes(o);
+const json = (o, s = 200, h = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...h } });
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const sha = async t => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)));
 const AB = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
@@ -119,7 +122,7 @@ async function api(req, env, ctx, p, url) {
       if (m === 'DELETE') return reply(await f.remove(tok));
     }
     if (p[2] === 'm' && /^[\w-]{8,32}$/.test(p[3] || '') && /^\d{1,2}$/.test(p[4] || '')) {
-      if (m === 'GET') { const r = await f.mget(tok, p[3], p[4]); return r.e ? bad(r) : new Response(r.b, { headers: { 'content-type': 'application/octet-stream', 'cache-control': 'private, max-age=31536000, immutable', ...CORS } }); }
+      if (m === 'GET') { const r = await f.mget(tok, p[3], p[4]); return r.e ? bad(r) : new Response(r.b, { headers: { 'content-type': 'application/octet-stream', 'cache-control': 'private, max-age=31536000, immutable' } }); }
       if (m === 'PUT') {
         if (await over('RL', 'm' + p[1])) return json({ e: 'wait' }, 429); if (+(env.FREE_FILES || 0) > 0 && !(await passOk(env, req.headers.get('x-pass')))) return json({ e: 'plan' }, 402);
         const b = await req.arrayBuffer(); return b.byteLength && b.byteLength <= MAX_PART ? reply(await f.mput(tok, p[3], p[4], b)) : json({ e: 'big' }, 413);
@@ -180,7 +183,11 @@ async function page(req, env, url, p) {
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), p = url.pathname.split('/').filter(Boolean);
-    if (p[0] === 'api') { if (req.method === 'OPTIONS') return new Response(null, { headers: CORS }); try { return await api(req, env, ctx, p.slice(1), url); } catch (e) { console.error(e && e.stack); return json({ e: 'err' }, 500); } }
+    if (p[0] === 'api') { 
+      const o = req.headers.get('origin'), cross = !!o && o !== url.origin; if (!allowed(env, url, o) || (cross && p[1] === 'admin')) return json({ e: 'no' }, 403, SAFE);
+      let r; if (req.method === 'OPTIONS') r = new Response(null, { headers: CORS }); else try { r = await api(req, env, ctx, p.slice(1), url); } catch (e) { console.error(e && e.stack); r = json({ e: 'err' }, 500); }
+      if (r.status === 101) return r; const h = new Headers(r.headers); for (const k in SAFE) h.set(k, SAFE[k]); if (cross) { h.set('access-control-allow-origin', o); h.append('vary', 'origin'); } return new Response(r.body, { status: r.status, headers: h });
+    }
     if (p[0] === 'robots.txt') return new Response('User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nSitemap: ' + url.origin + '/sitemap.xml\n', { headers: { 'cache-control': 'public, max-age=86400' } });
     if (p[0] === 'sitemap.xml') return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' + ['/', '/en/'].map(x => '<url><loc>' + url.origin + x + '</loc><xhtml:link rel="alternate" hreflang="ar" href="' + url.origin + '/"/><xhtml:link rel="alternate" hreflang="en" href="' + url.origin + '/en/"/></url>').join('') + '</urlset>', { headers: { 'content-type': 'application/xml', 'cache-control': 'public, max-age=86400' } });
     if (url.pathname === '/' || url.pathname === '/en/') { const abs = (s, a) => [s, { element(e) { const v = e.getAttribute(a) || ''; if (v[0] === '/') e.setAttribute(a, url.origin + v); } }]; return new HTMLRewriter().on(...abs('meta[property="og:image"]', 'content')).on(...abs('meta[property="og:url"]', 'content')).on(...abs('link[rel=canonical]', 'href')).on(...abs('link[rel=alternate]', 'href')).transform(await env.ASSETS.fetch(req).then(r => new Response(r.body, { status: r.status, headers: secure(new Headers(r.headers), url) }))); }
