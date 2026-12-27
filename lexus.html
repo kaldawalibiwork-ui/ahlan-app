@@ -7,7 +7,7 @@
 <meta name="description" content="ليكسوس — نظام إدارة المكتب القانوني: العملاء، المواعيد، القضايا، المهام، والمستندات">
 <meta name="theme-color" content="#0f2a3f">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YaPVwQ33/cXGZtd4CVEzkn+fyG6OQgjDSaQAlC17tsI='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>ليكسوس — إدارة المكتب القانوني</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f2a3f'/%3E%3Cpath d='M32 12l3 3-9 9 9 9-3 3-12-12z' fill='%23c9a24a'/%3E%3Ctext x='34' y='42' font-family='serif' font-size='26' font-weight='700' fill='%23c9a24a'%3EL%3C/text%3E%3C/svg%3E">
 <style>
@@ -274,6 +274,14 @@ function idbDel(store,key){
     tx.onsuccess=()=>res(true); tx.onerror=()=>rej(tx.error);
   });
 }
+/* كل الكتابات في معاملة واحدة: تنجح كلها أو لا يتغير شيء */
+function idbPutAll(ops){
+  return new Promise((res,rej)=>{
+    const tx=_db.transaction(["kv","files"],"readwrite");
+    tx.oncomplete=()=>res(true); tx.onerror=tx.onabort=()=>rej(tx.error||new Error("تعذّرت الكتابة"));
+    ops.forEach(o=>{const s=tx.objectStore(o.s); if(o.clear)s.clear(); else if(o.del)s.delete(o.k); else s.put(o.v,o.k);});
+  });
+}
 function idbAllKeys(store){
   return new Promise((res,rej)=>{
     const tx=_db.transaction(store,"readonly").objectStore(store).getAllKeys();
@@ -284,15 +292,15 @@ function idbAllKeys(store){
 /* ---------- Crypto layer (AES-GCM + PBKDF2) ---------- */
 let KEY=null;            // in-memory CryptoKey after unlock (null = no lock)
 const b64={
-  enc:buf=>btoa(String.fromCharCode(...new Uint8Array(buf))),
+  enc:buf=>{const a=new Uint8Array(buf);let s="";for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return btoa(s);},
   dec:s=>{const bin=atob(s);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a;}
 };
-async function deriveKey(pass,saltB64){
-  // new locks: "600000$salt". Older locks have the salt alone and keep 150000
-  const [n,sl]=saltB64.includes("$")?saltB64.split("$"):[150000,saltB64];
-  const salt=b64.dec(sl);
+const ITER=600000, MIN_PASS=8;      // 150000 للرموز المنشأة قبل هذه النسخة
+async function deriveKey(pass,saltB64,iter){
+  if(saltB64.includes("$")){const [n,s]=saltB64.split("$");iter=+n;saltB64=s;}   // رموز أنشأتها النسخة المنشورة في 27 ديسمبر 2026
+  const salt=b64.dec(saltB64);
   const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);
-  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:+n,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:iter||150000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
 }
 async function encObj(key,obj){
   const iv=crypto.getRandomValues(new Uint8Array(12));
@@ -339,12 +347,27 @@ function save(){ // debounced
 async function load(){
   let s=await idbGet("kv","state");
   if(s && s.enc){ s=await decObj(KEY,s); }        // decrypt when locked
-  if(s && s.clients){ STATE=s; STATE.settings=Object.assign({calcUrl:"",minutesUrl:"",office:"مكتب ليكسوس القانوني"},s.settings||{}); }
+  if(s && s.clients){ STATE=cleanState(s); STATE.settings=Object.assign({calcUrl:"",minutesUrl:"",office:"مكتب ليكسوس القانوني"},s.settings||{}); }
 }
 
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s);
 const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* لا يُقبل رابط خارجي إلا https أو http */
+const safeUrl=u=>/^https?:\/\//i.test(String(u||"").trim())?String(u).trim():"";
+const okId=x=>/^[\w-]{1,64}$/.test(String(x));
+/* تنقية البيانات المستوردة: المعرّفات والألوان تدخل في HTML بلا تهريب */
+function cleanState(s){
+  const arr=x=>(Array.isArray(x)?x:[]).filter(i=>i&&typeof i==="object");
+  const id=x=>{if(!okId(x.id))x.id=uid();return x;};
+  s.clients=arr(s.clients).map(id);
+  s.clients.forEach(c=>{
+    if(!/^#[0-9a-f]{3,8}$/i.test(c.color||""))delete c.color;
+    ["cases","appointments","tasks"].forEach(k=>{c[k]=arr(c[k]).map(id);});
+    c.docs=arr(c.docs).filter(d=>okId(d.fileId));c.docs.forEach(d=>{d.size=+d.size||0;});
+  });
+  return s;
+}
 const AR={0:"٠",1:"١",2:"٢",3:"٣",4:"٤",5:"٥",6:"٦",7:"٧",8:"٨",9:"٩"};
 const arNum=s=>String(s).replace(/[0-9]/g,d=>AR[d]);
 function initials(name){const p=String(name||"?").trim().split(/\s+/);return ((p[0]||"")[0]||"?")+((p[1]||"")[0]||"");}
@@ -395,8 +418,7 @@ function render(){
 
 function renderExtLinks(){
   const s=STATE.settings;
-  const web=u=>{try{return /^https?:$/.test(new URL(u).protocol);}catch(e){return false;}};
-  const link=(url,label,icon)=>web(url)
+  const link=(url,label,icon)=>(url=safeUrl(url))
     ? `<a href="${esc(url)}" target="_blank" rel="noopener">${icon} ${label}</a>`
     : `<a class="disabled" data-open-settings="1" title="أضف الرابط من الإعدادات">${icon} ${label}</a>`;
   $("#extLinks").innerHTML = link(s.calcUrl,"الحاسبات","🧮")+link(s.minutesUrl,"المحاضر","📝");
@@ -419,10 +441,11 @@ function renderHome(){
     <div style="margin-top:6px;display:flex;flex-direction:column;gap:4px">
     ${rem.slice(0,6).map(i=>`<div style="font-size:.92rem"><span style="color:${i.kind==="over"?"var(--danger)":"var(--warn)"};font-weight:700">${i.when}</span> — ${esc(i.text)}</div>`).join("")}
     </div></div>`:"";
+  const lockBanner = KEY?"":`<div class="card" style="border-inline-start:5px solid var(--danger);padding:14px 16px;margin-bottom:18px;display:flex;gap:12px;flex-wrap:wrap;align-items:center"><span style="flex:1;min-width:220px"><b>بيانات عملائك غير مشفّرة على هذا الجهاز.</b> كل من يستعمل المتصفح يقرؤها.</span><button class="btn sm gold" id="lockCta">تفعيل القفل</button></div>`;
 
   $("#app").innerHTML=`
     <div class="page-title"><h1>لوحة المكتب</h1><span style="flex:1"></span></div>
-    ${remBanner}
+    ${lockBanner}${remBanner}
     <div class="grid stats">
       <div class="stat"><b>${arNum(STATE.clients.length)}</b><span>العملاء</span></div>
       <div class="stat"><b>${arNum(openCases)}</b><span>قضايا جارية</span></div>
@@ -450,6 +473,7 @@ function renderHome(){
       <div class="grid clients-grid" id="clientsGrid"></div>
     </div>
   `;
+  if($("#lockCta"))$("#lockCta").onclick=setupLock;
 
   // appointments
   $("#apptList").innerHTML = upcoming.length
@@ -825,6 +849,7 @@ function openSettings(){
 }
 
 async function exportBackup(){
+  if(!KEY&&!confirm("النسخة ستكون غير مشفّرة، ومن يفتح الملف يقرأ بيانات عملائك. فعّل القفل أولًا لتصدير نسخة مشفّرة. هل تريد المتابعة بلا تشفير؟"))return;
   toast("جارٍ تجهيز النسخة...");
   const files={};
   const keys=await idbAllKeys("files");
@@ -832,7 +857,8 @@ async function exportBackup(){
     const blob=await getFile(k);           // decrypt so the backup is portable
     if(blob) files[k]=await blobToDataURL(blob);
   }
-  const dump={_app:"lexus",_v:1,_at:new Date().toISOString(),state:STATE,files};
+  let dump={_app:"lexus",_v:1,_at:new Date().toISOString(),state:STATE,files};
+  if(KEY){const m=await idbGet("kv","meta");dump={_app:"lexus",_v:2,_at:dump._at,enc:true,salt:m.salt,iter:m.iter,box:await encObj(KEY,{state:STATE,files})};}
   const blob=new Blob([JSON.stringify(dump)],{type:"application/json"});
   const url=URL.createObjectURL(blob);
   const a=document.createElement("a");a.href=url;
@@ -843,32 +869,57 @@ async function exportBackup(){
 function blobToDataURL(blob){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob);});}
 function dataURLtoBlob(u){const[m,b64]=u.split(",");const mime=(m.match(/:(.*?);/)||[])[1]||"";const bin=atob(b64);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:mime});}
 
+function askPass(){
+  return new Promise(res=>modal("نسخة مشفّرة",`
+    <div class="field"><label>رمز القفل وقت تصدير النسخة</label><input id="bp" type="password"></div>
+    <div class="foot"><button class="btn gold" id="ok">فتح</button><button class="btn ghost" id="cancel">إلغاء</button></div>
+  `,close=>{ $("#ok").onclick=()=>{const v=val("bp");close();res(v);}; $("#cancel").onclick=()=>{close();res(null);}; }));
+}
 async function importBackup(file,close){
   if(!file)return;
   if(!confirm("سيستبدل الاستيراد كل البيانات الحالية. هل تريد المتابعة؟"))return;
   try{
-    const txt=await file.text();const dump=JSON.parse(txt);
-    if(dump._app!=="lexus"||!dump.state)throw new Error("ملف غير صالح");
-    // ids go into the page as attributes: refuse anything but plain ids
-    (function ids(o){if(o&&typeof o==="object")for(const k in o){if(/(^id|Id)$/.test(k)&&o[k]!=null&&!/^[\w-]{1,64}$/.test(String(o[k])))throw new Error("ملف غير صالح");ids(o[k]);}})(dump.state);
-    // clear files
-    for(const k of await idbAllKeys("files"))await idbDel("files",k);
-    // restore files
-    if(dump.files)for(const [k,u] of Object.entries(dump.files))await putFile(k,dataURLtoBlob(u));
-    STATE=dump.state;STATE.settings=Object.assign({calcUrl:"",minutesUrl:"",office:""},STATE.settings||{});
-    await idbSet("kv","state",KEY?await encObj(KEY,STATE):STATE);
+    let dump=JSON.parse(await file.text());
+    if(dump._app!=="lexus")throw new Error("ملف غير صالح");
+    if(dump.enc){
+      close&&close();close=null;
+      const pass=await askPass();if(pass===null)return;
+      const k=await deriveKey(pass,dump.salt,dump.iter);
+      try{dump=await decObj(k,dump.box);}catch(e){throw new Error("رمز النسخة خاطئ");}
+    }
+    if(!dump.state||typeof dump.state!=="object")throw new Error("ملف غير صالح");
+    const st=cleanState(dump.state);
+    st.settings=Object.assign({calcUrl:"",minutesUrl:"",office:""},st.settings||{});
+    // نجهّز كل شيء أولًا، ثم نستبدل دفعة واحدة، فلا يضيع القديم إن فشل ملف
+    const ops=[{s:"files",clear:true}];
+    for(const [k,u] of Object.entries(dump.files||{})){
+      if(!okId(k))continue;
+      const b=dataURLtoBlob(String(u));ops.push({s:"files",k,v:KEY?await encBlob(KEY,b):b});
+    }
+    ops.push({s:"kv",k:"state",v:KEY?await encObj(KEY,st):st});
+    clearTimeout(saveTimer);await idbPutAll(ops);STATE=st;
     close&&close();go("home");toast("تم استيراد النسخة بنجاح","ok");
   }catch(e){toast("فشل الاستيراد: "+e.message,"err");}
 }
 
 /* ---------- Lock / passcode management ---------- */
-async function reEncryptAllFiles(oldKey,newKey){
-  const keys=await idbAllKeys("files");
-  for(const k of keys){
+async function rekey(oldKey,newKey,meta){
+  clearTimeout(saveTimer);
+  const ops=[];
+  for(const k of await idbAllKeys("files")){
     const v=await idbGet("files",k); if(!v) continue;
-    const plain = (v&&v.enc)? await decBlob(oldKey,v) : v;
-    await idbSet("files",k, newKey?await encBlob(newKey,plain):plain);
+    const plain=v.enc? await decBlob(oldKey,v) : v;
+    ops.push({s:"files",k,v:newKey?await encBlob(newKey,plain):plain});
   }
+  ops.push({s:"kv",k:"state",v:newKey?await encObj(newKey,STATE):STATE});
+  ops.push(meta?{s:"kv",k:"meta",v:meta}:{s:"kv",k:"meta",del:true});
+  await idbPutAll(ops);
+  KEY=newKey;
+}
+async function newLock(pass){
+  const salt=b64.enc(crypto.getRandomValues(new Uint8Array(16)));
+  const key=await deriveKey(pass,salt,ITER);
+  return {key,meta:{enc:true,salt,iter:ITER,verifier:await encObj(key,"lexus-ok")}};
 }
 async function setupLock(){
   modal("تفعيل قفل الدخول والتشفير",`
@@ -880,15 +931,11 @@ async function setupLock(){
     $("#cancel").onclick=close;
     $("#ok").onclick=async()=>{
       const p1=val("p1"),p2=val("p2");
-      if(p1.length<8){toast("الرمز قصير جدًا","err");return;}
+      if(p1.length<MIN_PASS){toast("الرمز أقل من ٨ خانات","err");return;}
       if(p1!==p2){toast("الرمز غير متطابق","err");return;}
       try{
-        const salt="600000$"+b64.enc(crypto.getRandomValues(new Uint8Array(16)));
-        const newKey=await deriveKey(p1,salt);
-        await reEncryptAllFiles(null,newKey);      // files currently plain
-        KEY=newKey;
-        await idbSet("kv","state",await encObj(KEY,STATE));
-        await idbSet("kv","meta",{enc:true,salt,verifier:await encObj(KEY,"lexus-ok")});
+        const n=await newLock(p1);
+        await rekey(null,n.key,n.meta);
         close();openSettings();toast("تم تفعيل القفل والتشفير","ok");
       }catch(e){toast("فشل التفعيل: "+e.message,"err");}
     };
@@ -904,17 +951,13 @@ async function changePasscode(){
     $("#cancel").onclick=close;
     $("#ok").onclick=async()=>{
       const p1=val("p1");
-      if(p1.length<8||p1!==val("p2")){toast("الرمز الجديد غير صالح أو غير متطابق","err");return;}
+      if(p1.length<MIN_PASS||p1!==val("p2")){toast("الرمز الجديد غير صالح أو غير متطابق","err");return;}
       try{
         const meta=await idbGet("kv","meta");
-        const cur=await deriveKey(val("p0"),meta.salt);
+        const cur=await deriveKey(val("p0"),meta.salt,meta.iter);
         try{ await decObj(cur,meta.verifier); }catch(e){ toast("الرمز الحالي خاطئ","err"); return; }
-        const salt="600000$"+b64.enc(crypto.getRandomValues(new Uint8Array(16)));
-        const newKey=await deriveKey(p1,salt);
-        await reEncryptAllFiles(cur,newKey);
-        KEY=newKey;
-        await idbSet("kv","state",await encObj(KEY,STATE));
-        await idbSet("kv","meta",{enc:true,salt,verifier:await encObj(KEY,"lexus-ok")});
+        const n=await newLock(p1);
+        await rekey(cur,n.key,n.meta);
         close();toast("تم تغيير الرمز","ok");
       }catch(e){toast("فشل التغيير: "+e.message,"err");}
     };
@@ -930,18 +973,20 @@ async function removeLock(){
     $("#ok").onclick=async()=>{
       try{
         const meta=await idbGet("kv","meta");
-        const cur=await deriveKey(val("p0"),meta.salt);
+        const cur=await deriveKey(val("p0"),meta.salt,meta.iter);
         try{ await decObj(cur,meta.verifier); }catch(e){ toast("الرمز خاطئ","err"); return; }
-        await reEncryptAllFiles(cur,null);   // decrypt files to plain
-        KEY=null;
-        await idbSet("kv","state",STATE);
-        await idbDel("kv","meta");
+        await rekey(cur,null,null);
         close();openSettings();toast("أُلغي القفل","ok");
       }catch(e){toast("فشل الإلغاء: "+e.message,"err");}
     };
   });
 }
 function lockNow(){ if(KEY){ KEY=null; location.reload(); } }
+/* قفل تلقائي بعد ربع ساعة بلا استعمال */
+let lastUse=Date.now();
+["pointerdown","keydown","scroll"].forEach(e=>addEventListener(e,()=>{lastUse=Date.now();},{passive:true,capture:true}));
+function idleCheck(){ if(KEY&&Date.now()-lastUse>15*60000) lockNow(); }
+setInterval(idleCheck,20000);document.addEventListener("visibilitychange",idleCheck);
 
 /* boot lock screen — overlay only, keeps the app DOM intact */
 function showLockScreen(meta){
@@ -953,12 +998,20 @@ function showLockScreen(meta){
         <div id="lerr" style="color:var(--danger);font-size:.85rem;min-height:20px"></div>
         <div class="foot"><button class="btn gold" id="lok">دخول</button></div>
       </div></div></div>`;
+    const F="lexus_fail", fails=()=>{try{return JSON.parse(localStorage.getItem(F))||{n:0,t:0};}catch(e){return {n:0,t:0};}};
+    const waitMs=()=>{const f=fails();return f.n<5?0:Math.max(0,f.t+Math.min(30000*2**(f.n-5),900000)-Date.now());};
+    let busy=false;
     const tryUnlock=async()=>{
+      if(busy)return;
+      const w=waitMs();
+      if(w){ $("#lerr").textContent="محاولات كثيرة. انتظر "+arNum(Math.ceil(w/1000))+" ثانية"; return; }
+      busy=true;
       try{
-        const k=await deriveKey($("#lp").value,meta.salt);
+        const k=await deriveKey($("#lp").value,meta.salt,meta.iter);
         await decObj(k,meta.verifier);   // throws if wrong
-        KEY=k; $("#modalRoot").innerHTML=""; resolve();
-      }catch(e){ $("#lerr").textContent="رمز خاطئ، حاول مجددًا"; $("#lp").value=""; $("#lp").focus(); }
+        KEY=k; localStorage.removeItem(F); $("#modalRoot").innerHTML=""; resolve();
+      }catch(e){ localStorage.setItem(F,JSON.stringify({n:fails().n+1,t:Date.now()})); $("#lerr").textContent="رمز خاطئ، حاول مجددًا"; $("#lp").value=""; $("#lp").focus(); }
+      busy=false;
     };
     $("#lok").onclick=tryUnlock;
     $("#lp").onkeydown=e=>{if(e.key==="Enter")tryUnlock();};
