@@ -1,0 +1,23 @@
+{
+  "name": "ashr-daqaiq",
+  "version": "1.0.0",
+  "private": true,
+  "description": "عشر دقائق مع القرآن: تطبيق أندرويد وآيفون",
+  "type": "module",
+  "scripts": {
+    "www": "python3 make.py",
+    "test": "node test.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/ios": "9.2.1",
+    "@capacitor/local-notifications": "9.0.1",
+    "@capacitor/preferences": "9.0.3",
+    "@capacitor/splash-screen": "9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}

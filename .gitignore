@@ -19,3 +19,5 @@ __pycache__/
 ahlan-backup-*.json
 نسخة-ليكسوس-*.json
 quran-src/out/
+!mobile/package.json
+!mobile/package-lock.json
