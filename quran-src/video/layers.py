@@ -14,9 +14,10 @@ await g.addStyleTag({content:'*{animation:none!important;transition:none!importa
 const e=s=>g.evaluate(s=>__e(s),s),shot=async n=>{await g.waitForTimeout(250);await g.screenshot({path:`${out}/app-${n}.png`})};
 await e("S.seen=true;S.min=10;S.mode='day';applyMode();0");
 await e("(()=>{const i=L.findIndex(l=>l.id==='94-1');for(let j=0;j<i;j++)0;open(i)})()");
-for(const [n,st,c] of [['read',1,0],['und',2,0],['tdb',4,1],['hfz',6,0],['act',7,0]]){await e(`ses.rn=0;ses.step=${st};ses.c=${c};draw();0`);await g.evaluate(()=>scrollTo(0,0));if(n==='hfz')await g.locator('[data-lvl="2"]').click().catch(()=>{});await shot(n)}
+for(const [n,st,c] of [['read',1,0],['und',2,0],['nzl',4,0],['tdb',4,1],['hfz',6,0],['act',7,0]]){if(n==='nzl')await e("ses=null;open(L.findIndex(l=>l.id==='93-1'));0");if(n==='tdb')await e("ses=null;open(L.findIndex(l=>l.id==='94-1'));0");await e(`ses.rn=0;ses.step=${st};ses.c=${c};draw();0`);await g.evaluate(()=>scrollTo(0,0));if(n==='hfz')await g.locator('[data-lvl="2"]').click().catch(()=>{});await shot(n)}
 fs.writeFileSync(out+'/svg.json',JSON.stringify(await e("({g:[0,1,2,3,4,5].map(s=>plant(s,3)),w:[0,1,2,3,4,5,6].map(k=>plant(5,k)),i:Object.fromEntries(['brand','read','und','tdb','hfz','act'].map(k=>[k,ART[k]]))})")));
 await e("ses=null;tab='today';S.prog=null;draw();0");await g.evaluate(()=>scrollTo(0,0));await shot('today');
+await e("panel();0");await shot('goal');fs.writeFileSync(out+'/goal.json',JSON.stringify(await g.evaluate(()=>{const b=document.querySelector('dialog [data-min="10"]').getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]})));
 await paint;await b.close()})()'''
 open(OUT + '/r.js', 'w').write(JS)
 subprocess.run(['node', OUT + '/r.js', D, OUT], check=True)
