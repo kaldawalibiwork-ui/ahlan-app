@@ -1,0 +1,15 @@
+/* إضافات نسخة التطبيق فقط: حواف الشاشة ومنع سلوك المتصفح */
+:root{--st:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--sb:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none}
+body{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+button,nav,.sts,.ic{-webkit-user-select:none;user-select:none}
+#sbar{position:fixed;inset:0 0 auto;height:var(--st);z-index:4;background:var(--bg);opacity:0;transition:opacity .15s}#sbar.on{opacity:1}
+.hero .in{padding-top:calc(18px + var(--st))}
+.shell>main:first-child,#app>main:first-child{padding-top:calc(24px + var(--st))}
+.les .top{padding-top:calc(var(--st) + 10px)}
+.stage .in{padding-top:var(--st)}
+nav{padding-bottom:calc(6px + var(--sb))}
+.foot{padding-bottom:calc(16px + var(--sb))}
+.sheet{padding-bottom:calc(18px + var(--sb))}
+dialog{max-height:calc(90vh - var(--st) - var(--sb))}
+.rem input[type=time]{font:inherit;color:var(--ink);background:var(--soft);border:2px solid var(--line);border-radius:14px;padding:8px 12px;min-height:44px}

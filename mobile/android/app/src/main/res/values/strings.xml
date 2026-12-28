@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">عشر دقائق</string>
+    <string name="title_activity_main">عشر دقائق</string>
+    <string name="package_name">app.ashrdaqaiq.quran</string>
+    <string name="custom_url_scheme">app.ashrdaqaiq.quran</string>
+</resources>

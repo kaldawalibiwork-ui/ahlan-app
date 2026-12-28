@@ -1,0 +1,68 @@
+import XCTest
+
+/// يشغّل التطبيق على محاكي آيفون ويلمس الشاشة كما يلمسها المستخدم.
+final class AppUITests: XCTestCase {
+    let app = XCUIApplication()
+    var web: XCUIElement { app.webViews.firstMatch }
+
+    override func setUp() { continueAfterFailure = false }
+
+    func shot(_ name: String) {
+        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        a.name = name; a.lifetime = .keepAlways; add(a)
+    }
+
+    func button(_ part: String) -> XCUIElement {
+        web.buttons.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
+    }
+
+    func tap(_ part: String, _ wait: TimeInterval = 20) {
+        let b = button(part)
+        if !b.waitForExistence(timeout: wait) { shot("missing"); XCTFail("لا يوجد زر: \(part)\n\(app.debugDescription.prefix(3000))") }
+        b.tap()
+    }
+
+    func allow() {
+        let sb = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let ok = sb.alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Allow", "OK", "السماح", "سماح", "موافق", "حسنًا"])).firstMatch
+        if ok.waitForExistence(timeout: 10) { ok.tap() }
+    }
+
+    func testJourney() {
+        app.launch()
+        XCTAssertTrue(web.waitForExistence(timeout: 60))
+        XCTAssertTrue(button("ابدأ أول درس").waitForExistence(timeout: 60))
+        shot("1-hello")
+        tap("ابدأ أول درس")
+        XCTAssertTrue(button("ابدأ الدرس").waitForExistence(timeout: 15))
+        shot("2-today")
+
+        /* التذكير عبر إذن النظام الحقيقي */
+        tap("الإعدادات")
+        let box = web.switches.matching(NSPredicate(format: "label CONTAINS %@", "ذكّرني")).firstMatch
+        let any = box.waitForExistence(timeout: 8) ? box : web.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "ذكّرني بالدرس")).firstMatch
+        for _ in 0..<5 where !any.isHittable { app.swipeUp() }
+        any.tap(); allow()
+        XCTAssertTrue(web.staticTexts["وقت التذكير"].waitForExistence(timeout: 15), app.debugDescription)
+        shot("3-reminder")
+        for _ in 0..<4 where !button("تم").isHittable { app.swipeUp() }
+        tap("تم")
+
+        /* الدرس، ثم إغلاق التطبيق وفتحه: يجب أن يكمل من مكانه */
+        tap("ابدأ الدرس")
+        XCTAssertTrue(button("خروج").waitForExistence(timeout: 10))
+        shot("4-lesson")
+        tap("احفظ")
+        for _ in 0..<6 where !button("ابدأ التسجيل").isHittable { app.swipeUp() }
+        tap("ابدأ التسجيل"); allow()
+        let stop = button("أوقف التسجيل")
+        XCTAssertTrue(stop.waitForExistence(timeout: 15), "الميكروفون لا يعمل")
+        sleep(1); stop.tap()
+        XCTAssertTrue(button("سجّل من جديد").waitForExistence(timeout: 10))
+        shot("5-recorded")
+        app.terminate(); app.launch()
+        XCTAssertTrue(button("أكمل الدرس").waitForExistence(timeout: 60), "ضاع التقدم بعد إعادة الفتح")
+        shot("6-resumed")
+        for (i, t) in ["الدروس", "السور", "المراجعة", "رحلتي"].enumerated() { tap(t); sleep(1); shot("7-\(i)") }
+    }
+}

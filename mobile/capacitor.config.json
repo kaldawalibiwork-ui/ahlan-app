@@ -1,0 +1,15 @@
+{
+  "appId": "app.ashrdaqaiq.quran",
+  "appName": "عشر دقائق",
+  "webDir": "www",
+  "loggingBehavior": "none",
+  "backgroundColor": "#26362b",
+  "android": { "minWebViewVersion": 111, "allowMixedContent": false },
+  "ios": { "contentInset": "never" },
+  "server": { "errorPath": "old.html" },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "css", "initialViewportFitValueHint": "cover", "style": "DARK" },
+    "SplashScreen": { "launchShowDuration": 0, "launchAutoHide": false, "backgroundColor": "#26362b" },
+    "LocalNotifications": { "smallIcon": "ic_stat_leaf", "iconColor": "#4D6A43", "presentationOptions": ["sound", "banner", "list"] }
+  }
+}
