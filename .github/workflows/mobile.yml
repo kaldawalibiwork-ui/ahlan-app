@@ -52,21 +52,25 @@ jobs:
           { echo "UPLOAD_KEYSTORE=$RUNNER_TEMP/upload.keystore"; echo "UPLOAD_STORE_PASSWORD=$P1"; echo "UPLOAD_KEY_PASSWORD=$P2"; echo "UPLOAD_KEY_ALIAS=$AL"; } >> "$GITHUB_ENV"
       - name: Build
         run: cd android && chmod +x gradlew && ./gradlew --no-daemon -q assembleRelease bundleRelease assembleDebug assembleDebugAndroidTest
-      # The report writer of this Android tools version can crash, so the full report does not stop the build. assembleRelease still runs the blocking lint checks.
-      - name: Full lint report
-        if: matrix.api == 36
-        continue-on-error: true
-        run: cd android && ./gradlew --no-daemon -q :app:lintRelease --stacktrace 2>&1 | grep -E "error:|warning:|Exception|at com.android.tools.lint|errors" | head -40
+      # assembleRelease runs the blocking lint checks. The full lint report crashes in this Android tools version (SDK 37), so it is left out.
+      - if: matrix.api == 36
+        uses: actions/upload-artifact@v4
+        with:
+          name: ashr-daqaiq-android
+          path: |
+            mobile/android/app/build/outputs/apk/release/app-release.apk
+            mobile/android/app/build/outputs/bundle/release/app-release.aab
       - name: Phone emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); export PATH="$SM:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
           IMG="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
           yes | sdkmanager --install "$IMG" emulator platform-tools > /dev/null
           echo no | avdmanager create avd -n t -k "$IMG" -d pixel_6 --force
           nohup emulator -avd t -no-window -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > "$RUNNER_TEMP/emu.log" 2>&1 &
-          timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          timeout 600 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -60 "$RUNNER_TEMP/emu.log"; ls -la /dev/kvm; exit 1; }
           adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0
           adb shell dumpsys package com.google.android.webview | grep -m1 versionName || true
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
@@ -92,13 +96,6 @@ jobs:
             mobile/shots
             mobile/android/app/build/reports
             mobile/android/app/build/outputs/androidTest-results
-      - if: matrix.api == 36
-        uses: actions/upload-artifact@v4
-        with:
-          name: ashr-daqaiq-android
-          path: |
-            mobile/android/app/build/outputs/apk/release/app-release.apk
-            mobile/android/app/build/outputs/bundle/release/app-release.aab
 
   ios:
     runs-on: macos-latest
