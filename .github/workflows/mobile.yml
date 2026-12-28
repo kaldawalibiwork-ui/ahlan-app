@@ -51,7 +51,12 @@ jobs:
           echo "$KEY64" | base64 -d > "$RUNNER_TEMP/upload.keystore"
           { echo "UPLOAD_KEYSTORE=$RUNNER_TEMP/upload.keystore"; echo "UPLOAD_STORE_PASSWORD=$P1"; echo "UPLOAD_KEY_PASSWORD=$P2"; echo "UPLOAD_KEY_ALIAS=$AL"; } >> "$GITHUB_ENV"
       - name: Build
-        run: cd android && chmod +x gradlew && ./gradlew --no-daemon -q assembleRelease bundleRelease lintRelease assembleDebug assembleDebugAndroidTest
+        run: cd android && chmod +x gradlew && ./gradlew --no-daemon -q assembleRelease bundleRelease assembleDebug assembleDebugAndroidTest
+      # The report writer of this Android tools version can crash, so the full report does not stop the build. assembleRelease still runs the blocking lint checks.
+      - name: Full lint report
+        if: matrix.api == 36
+        continue-on-error: true
+        run: cd android && ./gradlew --no-daemon -q :app:lintRelease --stacktrace 2>&1 | grep -E "error:|warning:|Exception|at com.android.tools.lint|errors" | head -40
       - name: Phone emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
@@ -108,6 +113,10 @@ jobs:
       - name: Device build
         run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath dd-dev CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} build | tail -40
         shell: bash -eo pipefail {0}
+      - name: Unsigned iPhone file
+        run: mkdir -p ipa/Payload && cp -R dd-dev/Build/Products/Release-iphoneos/App.app ipa/Payload/ && (cd ipa && zip -qry ashr-daqaiq-unsigned.ipa Payload)
+      - uses: actions/upload-artifact@v4
+        with: { name: ashr-daqaiq-iphone, path: mobile/ipa/ashr-daqaiq-unsigned.ipa }
       - name: Tests on iPhone and iPad simulators
         shell: bash -eo pipefail {0}
         run: |
@@ -125,3 +134,18 @@ jobs:
         with:
           name: ios-check
           path: mobile/shots
+
+  # A draft release is visible only to people who can write to this repository
+  draft:
+    needs: [web, android, ios]
+    if: ${{ always() && !cancelled() && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: a }
+      - env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          mkdir out; find a -name '*.apk' -o -name '*.aab' -o -name '*.ipa' | while read -r f; do cp "$f" out/; done
+          for d in a/*-check*; do [ -d "$d" ] && (cd "$d" && zip -qr "$GITHUB_WORKSPACE/out/$(basename "$d").zip" .); done
+          gh release create "app-build-${{ github.run_number }}" out/* --draft --target "$GITHUB_SHA" --title "App build ${{ github.run_number }}" --notes "Automatic draft for testing. web: ${{ needs.web.result }}, android: ${{ needs.android.result }}, ios: ${{ needs.ios.result }}"
