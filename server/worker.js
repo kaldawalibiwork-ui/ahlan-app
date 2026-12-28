@@ -49,8 +49,8 @@ export class Account extends DurableObject {
     if (await sha(auth) === r.ah) { if (f[ip] || !mine) { delete f[ip]; r.f = f; if (!mine) r.k = [ip, ...(r.k || [])].slice(0, 12); await this.ctx.storage.put('a', r); } return { r }; }
     f[ip] = { n: x.n + 1, t: now }; f['*'] = { n: all.n + 1, t: all.n ? all.t : now }; const k = Object.keys(f); if (k.length > 60) k.filter(z => z !== '*').sort((a, b) => f[a].t - f[b].t).slice(0, 20).forEach(z => delete f[z]); r.f = f; await this.ctx.storage.put('a', r); return { e: 'bad' };
   }
-  out(r) { const n = Date.now(), k = r.biz > n ? 'biz' : r.plus > n ? 'plus' : ''; return { vault: r.vault, rev: r.rev, plan: k, until: k ? r[k] : 0 }; }
-  async create(auth, vault) { if (await this.ctx.storage.get('a')) return { e: 'taken' }; const r = { ah: await sha(auth), vault, rev: 1, at: Date.now(), plus: 0, biz: 0, f: {} }; await this.ctx.storage.put('a', r); return this.out(r); }
+  out(r) { const on = r.plus > Date.now(); return { vault: r.vault, rev: r.rev, plan: on ? 'plus' : '', until: on ? r.plus : 0 }; }
+  async create(auth, vault) { if (await this.ctx.storage.get('a')) return { e: 'taken' }; const r = { ah: await sha(auth), vault, rev: 1, at: Date.now(), plus: 0, f: {} }; await this.ctx.storage.put('a', r); return this.out(r); }
   async enter(auth, ip) { const c = await this.check(auth, ip); return c.e ? c : this.out(c.r); }
   async save(auth, ip, vault, rev, next) { const c = await this.check(auth, ip); if (c.e) return c; if (c.r.rev !== rev) return { e: 'old', ...this.out(c.r) }; c.r.vault = vault; c.r.rev++; if (next) c.r.ah = await sha(next); await this.ctx.storage.put('a', c.r); return this.out(c.r); }
   async grant(auth, ip, plan, months) { const c = await this.check(auth, ip); if (c.e) return c; const r = c.r, d = new Date(Math.max(Date.now(), r[plan] || 0)); d.setUTCMonth(d.getUTCMonth() + months); r[plan] = d.getTime(); await this.ctx.storage.put('a', r); return this.out(r); }
@@ -93,7 +93,7 @@ const body = async (req, max) => { if (+(req.headers.get('content-length') || 0)
 const secret = env => env.CODE_SECRET || env.ADMIN_KEY || '';
 
 /* كود التفعيل: رقم عشوائي وتوقيع، فلا يمكن تخمينه، ويعمل مرة واحدة */
-const KINDS = { P: ['plus', 12], B: ['biz', 12], M: ['plus', 1] };
+const KINDS = { P: ['plus', 12], M: ['plus', 1] };
 async function sign(env, s) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode('ahlan-code:' + secret(env)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']), b = new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(s))); return [...b.slice(0, 9)].map(x => AB[x & 31]).join(''); }
 async function makeCode(env, kind) { const s = rnd(6, AB) + kind, c = s + await sign(env, s); return 'AHLN-' + c.match(/.{4}/g).join('-'); }
 async function readCode(env, t) { const c = String(t || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^AHLN(?=.{16}$)/, '').replace(/O/g, '0').replace(/[IL]/g, '1'); if (c.length !== 16 || !secret(env)) return null; const s = c.slice(0, 7); return KINDS[s[6]] && c.slice(7) === await sign(env, s) ? { id: s, plan: KINDS[s[6]][0], months: KINDS[s[6]][1] } : null; }
@@ -106,7 +106,7 @@ async function passOk(env, t) { const [x, s] = String(t || '').split('.'); retur
 async function api(req, env, ctx, p, url) {
   const m = req.method, ip = req.headers.get('cf-connecting-ip') || '0', tok = (req.headers.get('authorization') || '').replace(/^Bearer /, '');
   const over = async (rl, k) => env[rl] && !(await env[rl].limit({ key: k })).success;
-  if (p[0] === 'config') return json({ free: +(env.FREE_FILES || 0), shop: env.SHOP_URL || '', wa: env.SUPPORT_WA || '', plus: +(env.PRICE_PLUS || 149), biz: +(env.PRICE_BIZ || 6000), codes: !!secret(env), tr: !!env.TRANSLATE_KEY }, 200, { 'cache-control': 'public, max-age=300' });
+  if (p[0] === 'config') return json({ free: +(env.FREE_FILES || 0), shop: env.SHOP_URL || '', wa: env.SUPPORT_WA || '', plus: +(env.PRICE_PLUS || 149), codes: !!secret(env), tr: !!env.TRANSLATE_KEY }, 200, { 'cache-control': 'public, max-age=300' });
 
   if (await over('RLG', ip)) return json({ e: 'wait' }, 429);
   if (p[0] === 'f') {

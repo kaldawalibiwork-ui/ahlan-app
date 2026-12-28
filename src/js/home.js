@@ -10,7 +10,7 @@ const EX = [['sunrise', 'صباح عادي', 'A normal morning', 'اغسلي ا�
 
 function logo() { return '<a class="logo" href="#home">' + pic('house') + '<b>' + L('أهلا', 'Ahlan') + '</b></a>'; }
 function topbar(on) {
-  return '<header class="top"><div class="wrap">' + logo() + '<nav><a href="#files"' + (on === 'files' ? ' aria-current="page"' : '') + '>' + L('ملفاتي', 'My files') + (S.profiles.length ? '<i>' + S.profiles.length + '</i>' : '') + '</a><button type="button" data-a="big" aria-label="' + L('تكبير الخط', 'Larger text') + '">' + L('ع+', 'A+') + '</button><button type="button" data-a="flip" lang="' + (S.lang === 'ar' ? 'en' : 'ar') + '">' + L('English', 'العربية') + '</button><button type="button" class="btn small" data-a="new">' + L('صمم ملفك', 'Make your file') + '</button></nav></div></header>';
+  return '<header class="top"><div class="wrap">' + logo() + '<nav><a href="#files"' + (on === 'files' ? ' aria-current="page"' : '') + '>' + (S.profiles.length > 1 ? L('ملفاتي', 'My files') + '<i>' + S.profiles.length + '</i>' : L('ملفي', 'My file')) + '</a><button type="button" data-a="big" aria-label="' + L('تكبير الخط', 'Larger text') + '">' + L('ع+', 'A+') + '</button><button type="button" data-a="flip" lang="' + (S.lang === 'ar' ? 'en' : 'ar') + '">' + L('English', 'العربية') + '</button><button type="button" class="btn small" data-a="new">' + L('صمم ملفك', 'Make your file') + '</button></nav></div></header>';
 }
 function footer() { return '<footer class="foot"><div class="wrap">' + logo() + '<p>' + L('أنت تقولها بالعربي وحنا نفهمهم', 'You say it your way. They get it in theirs') + '</p><nav><button type="button" data-a="plans">' + L('الباقات', 'Plans') + '</button><button type="button" data-a="help">' + L('مساعدة', 'Help') + '</button><button type="button" data-a="privacy">' + L('الخصوصية', 'Privacy') + '</button><button type="button" data-a="terms">' + L('الشروط', 'Terms') + '</button><button type="button" data-a="credits">' + L('الحقوق', 'Credits') + '</button><a href="mailto:' + HELP.mail + '">' + L('راسلنا', 'Email us') + '</a></nav></div></footer>'; }
 
@@ -21,7 +21,6 @@ const faq = () => [
   [L('أحد يقدر يقرأ ملف بيتي؟', 'Can anyone read my home file?'), cloudy() ? L('الملف يتشفر على جهازك والمفتاح داخل الرابط. حتى حنا ما نقدر نفتحه', 'It is encrypted on your device and the key is inside the link. Not even we can open it') : L('ملفك على جهازك أنت. يفتحه فقط من ترسله له', 'The file is on your own device. Only people you send it to can open it')]
 ];
 function pageHome() {
-  const place = Object.keys(PLACES);
   return topbar('home') + '<main>'
     + '<section class="hero"><div class="wrap"><div class="hero-t"><h1>' + L('أنت تقولها بالعربي<br>وحنا نفهمهم', 'You say it your way<br>They get it in theirs') + '</h1><p>' + L('ما تحتاج تتعب وتشرح. صمم ملف لبيتك مرة وحدة ويوصل للعامل بلغته', 'No more explaining. Make one file for your home and they read it in their language') + '</p><div class="cta"><button type="button" class="btn big" data-a="new">' + L('صمم ملف بيتك', 'Make your home file') + '</button><button type="button" class="btn soft big" data-a="demo">' + UIC.play + L('شوفه بعين العامل', 'See what they see') + '</button></div></div>'
     + '<div class="villa"><img src="' + src('r-villa') + '" width="1300" height="994" alt="' + L('فيلا أمامها شخصان، أحدهما يقرأ الترجمة على الجوال', 'A villa with two people, one reading the translation on a phone') + '"><p class="say me" dir="auto" id="bMe"></p><p class="say you" id="bYou"></p></div></div></section>'
@@ -39,7 +38,7 @@ function pageHome() {
     + (cloudy() ? '<article style="--t:#D9F2E6"><h3>' + L('تعرف وين وصل وأنت بعيد', 'Know how it is going from anywhere') + '</h3><div class="mfol"><div class="mfol-h"><b>' + L('خلص 2 من 3', '2 of 3 done') + '</b><span class="bar"><i style="width:67%"></i></span></div><ul>' + [[0, 1], [1, 1], [2, 0]].map(x => { const s = demoStep(x[0], S.lang); return '<li class="' + (x[1] ? 'on' : '') + '">' + pic(s.ic) + '<b>' + esc(s.txt) + '</b><i class="ck">' + UIC.ok + '</i></li>'; }).join('') + '</ul></div></article>' : '')
     + '</div></div></section>'
 
-    + '<section class="spots"><div class="wrap"><h2>' + L('بيت أو استراحة أو مكتب<br>صممه على كيفك', 'A home, a rest house or an office<br>Make it yours') + '</h2><div class="places">' + place.map(k => placeCard(k)).join('') + '</div></div></section>'
+    + '<section class="spots"><div class="wrap"><h2>' + L('كل أماكنك<br>في ملف واحد', 'All your places<br>in one file') + '</h2><div class="places">' + UNITS.map(placeCard).join('') + '</div></div></section>'
 
     + '<section class="price"><div class="wrap"><h2>' + L('ابدأ مجانا<br>وكبر لما تحتاج', 'Start free<br>Upgrade any time') + '</h2><div id="plans">' + plansHTML() + '</div></div></section>'
 
@@ -76,12 +75,10 @@ function homeCmd() {
   $('#gotGo').disabled = !n;
 }
 ACT.got = () => {
-  if (!canAdd()) return; const f = H.found, tasks = f.filter(x => x.room !== 'trip'), trips = f.filter(x => x.room === 'trip'); let first = null, full = false;
-  if (tasks.length) { const p = first = make('villa'); Object.keys(p.tasks.rooms).forEach(r => { p.tasks.rooms[r] = p.tasks.rooms[r] ? [] : null; }); tasks.forEach(x => cmdApply(p, x)); S.profiles.push(p); }
-  if (trips.length && first && gated() && ownCount() >= CL.cfg.free) full = true;
-  else if (trips.length) { const d = make('driver'); trips.forEach(x => cmdApply(d, x)); S.profiles.push(d); first = first || d; }
-  if (!first) return; S.cur = first.id; save(); go(tasks.length && trips.length ? 'files' : 'edit'); if (full) return ACT.plans('files');
-  toast(tasks.length && trips.length ? L('جهزنا ملفين: البيت والسائق', 'Two files ready: home and driver') : L('ملفك جاهز كمل عليه أو أرسله', 'Your file is ready. Add to it or send it'));
+  const f = H.found, had = !!mainFile(), trip = x => x.room === 'trip', home = f.some(x => !trip(x)), drv = f.some(trip); if (!f.length) return;
+  const p = oneFile(''); if (!p) return; if (!had) Object.keys(p.tasks.rooms).forEach(r => { p.tasks.rooms[r] = home && p.tasks.rooms[r] ? [] : null; });
+  if (home && had) addUnit(p, 'villa'); if (drv) addUnit(p, 'driver'); f.forEach(x => cmdApply(trip(x) ? view(p, 'driver') : p, x)); E.unit = home ? 'villa' : 'driver'; save(); go('edit');
+  toast(had ? L('أضفناها إلى ملفك', 'Added to your file') : home && drv ? L('ملفك جاهز وفيه البيت والسائق', 'Your file is ready with the home and the driver') : L('ملفك جاهز كمل عليه أو أرسله', 'Your file is ready. Add to it or send it'));
 };
 ACT.demo = () => {
   const p = make('villa'); p.name = L('ملف تجريبي', 'Sample file'); p.home.people = ['baby', 'elder'].filter(k => KNOW.people[k]); p.appliances.allowed = ['washer', 'iron', 'vacuum']; p.products.allowed = ['soap', 'glass', 'multi']; p.products.forbidden = ['bleach'];
