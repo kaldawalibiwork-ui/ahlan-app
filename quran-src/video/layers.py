@@ -9,15 +9,17 @@ const src=r('../paint/brush.js').replace('const W=1200,H=800;','const W=1080,H=1
 const p=await b.newPage();p.on('pageerror',e=>console.error(e.message));await p.setContent('<script>'+src+'</script>');
 const paint=(async()=>{for(const k of await p.evaluate(()=>keys))fs.writeFileSync(`${out}/${k}.png`,Buffer.from((await p.evaluate(k=>go(k),k)).split(',')[1],'base64'))})();
 const html=r('../../quran.html').replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/,'').replace(/applyMode\(\);draw\(\);\n\}\n<\/script>/,m=>'window.__e=s=>eval(s);'+m);
-const g=await(await b.newContext({viewport:{width:390,height:800},deviceScaleFactor:2,reducedMotion:'reduce'})).newPage();await g.goto('file://'+d+'/../../security/check.py').catch(()=>{});await g.setContent(html);
-await g.addStyleTag({content:'*{animation:none!important;transition:none!important}'});
-const e=s=>g.evaluate(s=>__e(s),s),shot=async n=>{await g.waitForTimeout(250);await g.screenshot({path:`${out}/app-${n}.png`})};
-await e("S.seen=true;S.min=10;S.mode='day';applyMode();0");
-await e("(()=>{const i=L.findIndex(l=>l.id==='94-1');for(let j=0;j<i;j++)0;open(i)})()");
-for(const [n,st,c] of [['read',1,0],['und',2,0],['nzl',4,0],['tdb',4,1],['hfz',6,0],['act',7,0]]){if(n==='nzl')await e("ses=null;open(L.findIndex(l=>l.id==='93-1'));0");if(n==='tdb')await e("ses=null;open(L.findIndex(l=>l.id==='94-1'));0");await e(`ses.rn=0;ses.step=${st};ses.c=${c};draw();0`);await g.evaluate(()=>scrollTo(0,0));if(n==='hfz')await g.locator('[data-lvl="2"]').click().catch(()=>{});await shot(n)}
-fs.writeFileSync(out+'/svg.json',JSON.stringify(await e("({g:[0,1,2,3,4,5].map(s=>plant(s,3)),w:[0,1,2,3,4,5,6].map(k=>plant(5,k)),i:Object.fromEntries(['brand','read','und','tdb','hfz','act'].map(k=>[k,ART[k]]))})")));
-await e("ses=null;tab='today';S.prog=null;draw();0");await g.evaluate(()=>scrollTo(0,0));await shot('today');
-await e("panel();0");await shot('goal');fs.writeFileSync(out+'/goal.json',JSON.stringify(await g.evaluate(()=>{const b=document.querySelector('dialog [data-min="10"]').getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]})));
+const cx=await b.newContext({viewport:{width:360,height:780},deviceScaleFactor:3,reducedMotion:'reduce'});
+const app=async()=>{const g=await cx.newPage();await g.goto('file://'+d+'/../../security/check.py').catch(()=>{});await g.setContent(html);await g.addStyleTag({content:'*{animation:none!important;transition:none!important}#up{display:none!important}'});g.e=s=>g.evaluate(s=>__e(s),s);
+ g.shot=async(n,loc)=>{await g.waitForTimeout(200);loc?await loc.screenshot({path:`${out}/app-${n}.png`,omitBackground:true}):await g.screenshot({path:`${out}/app-${n}.png`})};await g.e("S.seen=true;S.min=10;S.mode='day';applyMode();0");return g};
+const op=(g,id,st,c)=>g.e(`ses=null;open(L.findIndex(l=>l.id==='${id}'));ses.rn=0;ses.step=${st};ses.c=${c};draw();0`),pt={};
+const mid=async(g,s)=>g.evaluate(s=>{const b=document.querySelector(s).getBoundingClientRect();return[b.x+b.width/2,b.y+b.height/2]},s);
+await Promise.all([async()=>{const g=await app();for(const m of [5,10,15]){await g.e(`S.min=${m};draw();panel();0`);await g.shot('goal'+m,g.locator('dialog .st .st').first());pt['g'+m]=await g.evaluate(m=>{const a=document.querySelector('dialog .st .st').getBoundingClientRect(),b=document.querySelector(`dialog [data-min="${m}"]`).getBoundingClientRect();return[(b.x+b.width/2-a.x)/a.width,(b.y+b.height/2-a.y)/a.width]},m);await g.e('dlg.close();0')}},
+async()=>{const g=await app();await op(g,'94-1',1,0);await g.shot('r0');pt.w=await mid(g,'[data-w="1,1"],[data-w]');await g.locator('[data-w="1,1"],[data-w]').first().click();await g.shot('r1');await op(g,'94-1',2,0);await g.shot('und')},
+async()=>{const g=await app();await op(g,'93-1',4,0);await g.evaluate(()=>{const h=[...document.querySelectorAll('.nzs')][1];scrollTo(0,h.getBoundingClientRect().top+scrollY-190)});await g.shot('nzl');await op(g,'94-1',4,1);await g.evaluate(()=>scrollTo(0,0));await g.shot('tdb')},
+async()=>{const g=await app();await op(g,'94-1',6,0);for(const k of [0,1,2,3]){await g.locator(`[data-lvl="${k}"]`).click();await g.evaluate(()=>scrollTo(0,0));pt['h'+k]=await mid(g,`[data-lvl="${k}"]`);await g.shot('h'+k)}
+ fs.writeFileSync(out+'/svg.json',JSON.stringify(await g.e("({g:[0,1,2,3,4,5].map(s=>plant(s,3)),w:[0,1,2,3,4,5,6].map(k=>plant(5,k)),i:Object.fromEntries(['brand','read','und','tdb','hfz','act'].map(k=>[k,ART[k]]))})")))}].map(f=>f()));
+fs.writeFileSync(out+'/pt.json',JSON.stringify(pt));
 await paint;await b.close()})()'''
 open(OUT + '/r.js', 'w').write(JS)
 subprocess.run(['node', OUT + '/r.js', D, OUT], check=True)
