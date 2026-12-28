@@ -16,6 +16,16 @@ final class AppUITests: XCTestCase {
         web.buttons.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
     }
 
+    /// يسحب الصفحة كما يسحبها الإصبع حتى يظهر العنصر كاملًا فوق شريط التنقل
+    func reveal(_ e: XCUIElement) {
+        let h = app.frame.height
+        for _ in 0..<14 where !e.exists || e.frame.maxY > h * 0.82 {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42)))
+            usleep(600_000)
+        }
+    }
+
     func tap(_ part: String, _ wait: TimeInterval = 20) {
         let b = button(part)
         if !b.waitForExistence(timeout: wait) { shot("missing"); XCTFail("لا يوجد زر: \(part)\n\(app.debugDescription.prefix(3000))") }
@@ -32,7 +42,7 @@ final class AppUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(web.waitForExistence(timeout: 60))
         XCTAssertTrue(button("ابدأ أول درس").waitForExistence(timeout: 60))
-        shot("1-hello")
+        sleep(2); shot("1-hello")
         tap("ابدأ أول درس")
         XCTAssertTrue(button("ابدأ الدرس").waitForExistence(timeout: 15))
         shot("2-today")
@@ -41,19 +51,19 @@ final class AppUITests: XCTestCase {
         tap("الإعدادات")
         let box = web.switches.matching(NSPredicate(format: "label CONTAINS %@", "ذكّرني")).firstMatch
         let any = box.waitForExistence(timeout: 8) ? box : web.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "ذكّرني بالدرس")).firstMatch
-        for _ in 0..<5 where !any.isHittable { app.swipeUp() }
+        reveal(any); shot("2b-settings")
         any.tap(); allow()
         XCTAssertTrue(web.staticTexts["وقت التذكير"].waitForExistence(timeout: 15), app.debugDescription)
         shot("3-reminder")
-        for _ in 0..<4 where !button("تم").isHittable { app.swipeUp() }
-        tap("تم")
+        let done = web.buttons["تم"].firstMatch
+        reveal(done); done.tap()
 
         /* الدرس، ثم إغلاق التطبيق وفتحه: يجب أن يكمل من مكانه */
         tap("ابدأ الدرس")
         XCTAssertTrue(button("خروج").waitForExistence(timeout: 10))
         shot("4-lesson")
         tap("احفظ")
-        for _ in 0..<6 where !button("ابدأ التسجيل").isHittable { app.swipeUp() }
+        reveal(button("ابدأ التسجيل"))
         tap("ابدأ التسجيل"); allow()
         let stop = button("أوقف التسجيل")
         XCTAssertTrue(stop.waitForExistence(timeout: 15), "الميكروفون لا يعمل")

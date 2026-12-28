@@ -66,9 +66,13 @@ function goBack(){
 /* لون شريط الحالة: فاتح فوق اللوحات، وبلون الورق عند التمرير */
 const sb=document.createElement('div');sb.id='sbar';document.body.append(sb);let sbS='';
 const scr=matchMedia('(prefers-color-scheme:dark)');
-function bars(){const dark=mode()==='dark'||mode()==='night'||mode()==='auto'&&scr.matches,h=app.querySelector('.hero,.stage'),over=h&&!app.querySelector('.les>.top')&&h.getBoundingClientRect().bottom>60;
+/* محرك أندرويد قبل 140 لا يصل إلى حواف الشاشة، فيبقى الشريطان بلون التطبيق الداكن وأيقوناتهما فاتحة */
+const droid=Cap?.getPlatform?.()==='android',framed=droid&&+(/Chrome\/(\d+)/.exec(navigator.userAgent)?.[1]||0)<140;
+function bars(){if(framed){if(!sbS){sbS='DARK';quietly(call('SystemBars','setStyle',{style:'DARK'}))}return}
+  const dark=mode()==='dark'||mode()==='night'||mode()==='auto'&&scr.matches,h=app.querySelector('.hero,.stage'),over=h&&!app.querySelector('.les>.top')&&h.getBoundingClientRect().bottom>60;
   sb.classList.toggle('on',!over);const s=over||dark?'DARK':'LIGHT';if(s!==sbS){sbS=s;quietly(call('SystemBars','setStyle',{style:s,bar:'StatusBar'}))}
-  const n=dark?'DARK':'LIGHT';if(n!==bars.n){bars.n=n;quietly(call('SystemBars','setStyle',{style:n,bar:'NavigationBar'}))}}
+  /* الآيفون لا يميز بين الشريطين، فالأمر الثاني يلغي الأول */
+  const n=dark?'DARK':'LIGHT';if(droid&&n!==bars.n){bars.n=n;quietly(call('SystemBars','setStyle',{style:n,bar:'NavigationBar'}))}}
 addEventListener('scroll',bars,{passive:true});scr.addEventListener?.('change',bars);
 new MutationObserver(()=>requestAnimationFrame(bars)).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['data-mode']});
 
