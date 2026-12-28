@@ -1,10 +1,10 @@
-"""python3 sound.py مجلد_العمل سطر1.wav … سطر7.wav : توقيت الكلمات، ومزج التعليق مع أصوات الطبيعة (بلا موسيقى)"""
+"""python3 sound.py مجلد_العمل سطر1.wav … سطر9.wav : توقيت الكلمات، ومزج التعليق مع أصوات الطبيعة (بلا موسيقى)"""
 import json, os, re, subprocess, sys
 import numpy as np, soundfile as sf, librosa
 from scipy.signal import butter, sosfilt, fftconvolve
 from faster_whisper import WhisperModel
-V, files = sys.argv[1], sys.argv[2:9]; R = 48000; rng = np.random.default_rng(5)
-N = [5, 9, 9, 6, 6, 6, 9]; GAP = [.25, .4, .3, .3, .08, .08, .3]; DUR = 30.0
+V, files = sys.argv[1], sys.argv[2:11]; R = 48000; rng = np.random.default_rng(5)
+N = [5, 9, 9, 6, 6, 6, 9, 9, 2]; GAP = [.25, .4, .3, .3, .08, .08, .34, .36, .3]
 m = WhisperModel(os.environ.get('WM', 'wm'), device='cpu', compute_type='int8', cpu_threads=4)
 band = lambda x, a, b: sosfilt(butter(2, [a, b], 'band', fs=R, output='sos'), x)
 t, cues, W, parts = 0, [], [], []
@@ -20,7 +20,7 @@ for f, n, g in zip(files, N, GAP):
     ws = [q for x in s for w in x.words for q in ([w.start, (w.start + w.end) / 2] if w.word.strip().startswith('وإنق') else [w.start])]; print(os.path.basename(f), len(ws), 'كلمة، المتوقع', n)
     if len(ws) != n: ws = list(np.linspace(0, len(y) / R * .92, n, endpoint=False))
     t += g; cues.append([round(t, 2), round(t + len(y) / R - .06, 2)]); W.append([round(t + w, 2) for w in ws]); parts.append((t, y)); t += len(y) / R
-cues.append([round(t + .12, 2), round(t + 1, 2)]); W.append([round(t + .45, 2), round(t + .6, 2)])   # الخاتمة مكتوبة بلا تعليق
+X, XW = cues.pop(6), W.pop(6); DUR = float(np.ceil((t + 1.5) * 2) / 2)   # مشهد الإعدادات
 dur = DUR; L = int(dur * R); vo = np.zeros(L); fx = np.zeros(L); T = np.arange(L) / R
 for a, y in parts: vo[int(a * R):int(a * R) + len(y)] += y
 st = [W[3][0], W[3][2], W[3][4], W[4][0], W[5][1], W[5][4]]   # تتلو، تفهم، النزول، التدبر، الحفظ، العمل
@@ -61,7 +61,12 @@ drop(cues[7][0] + .2, 600, .08)
 def tok(a, g):
     n = int(.12 * R); u = np.arange(n) / R; put(np.sin(2 * np.pi * 780 * u) * env(n, .001, .018) + np.sin(2 * np.pi * 390 * u) * env(n, .001, .035), a, g)
 for x in (W[2][6] - .1, W[2][7] + .05, W[2][8] + .12): tok(x, .10)          # تغيير الوقت
-for i in range(3): whoosh(W[4][3] - .1 + (cues[5][0] - .45 - W[4][3]) * i / 3 + .15, .04, .4)
+for x in [st[1] + .12, st[5] + .1, cues[7][0] + 1.05] + [cues[5][0] + .12 + i * .4 for i in range(1, 4)]: tok(x, .08)
+for x in [XW[2] + i * .28 for i in range(4)] + [XW[4] + .1 + i * .4 for i in range(3)]: tok(x, .06)
+whoosh(X[0] - .1)
+for x in (XW[6] + .1, XW[7] - .1, XW[8] + .1): whoosh(x, .07, .6)
+for i in range(12): put(band(nz(.2), 900, 7000) * np.sin(np.pi * np.linspace(0, 1, int(.2 * R)) ** .6) ** 2, max(0, (W[0][3] + .1) * (1 - (1 - i / 11) ** .8) - .35), .035)   # تقليب الصفحات
+for i in range(3): whoosh(st[3] + (st[4] - st[3]) * (0, .36, .68)[i], .045, .5)
 # صوت المعلق: دفء خفيف وصدى قصير
 v = sosfilt(butter(2, 75, 'high', fs=R, output='sos'), vo); v = v + band(v, 140, 320) * .18 + band(v, 2500, 5500) * .12
 ir = rng.normal(0, 1, int(.5 * R)) * np.exp(-np.arange(int(.5 * R)) / R / .11); ir = band(ir, 300, 5000); ir /= np.sqrt((ir ** 2).sum())
@@ -70,5 +75,5 @@ e = np.sqrt(sosfilt(butter(1, 4, fs=R, output='sos'), v ** 2).clip(0)); duck = 1
 mix = v + fx * 1.6 * duck; mix *= 1 - ramp(dur - .9, dur); sf.write(V + '/mix.wav', mix / max(1, np.abs(mix).max() / .97), R)
 print('نسبة الصوت إلى الخلفية dB', round(20 * np.log10(np.sqrt((v[e > .03] ** 2).mean()) / np.sqrt((((fx * 1.6 * duck)[e > .03]) ** 2).mean())), 1))
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', V + '/mix.wav', '-af', 'acompressor=threshold=-20dB:ratio=2.5:attack=8:release=160,loudnorm=I=-16:TP=-1.5:LRA=9', '-ar', '48000', V + '/audio.wav'], check=True)
-open(V + '/data.js', 'w').write('const DATA=' + json.dumps(dict(cues=cues, w=W, st=st, dt=dt, dur=dur, pt=json.load(open(V + '/pt.json')), svg=json.load(open(V + '/svg.json'))), ensure_ascii=False))
+open(V + '/data.js', 'w').write('const DATA=' + json.dumps(dict(cues=cues, w=W, st=st, dt=dt, dur=dur, pt=json.load(open(V + '/pt.json')), x=X, xw=XW, svg2=json.load(open(V + '/svg2.json')), ver=json.load(open(V + '/ver.json')), svg=json.load(open(V + '/svg.json'))), ensure_ascii=False))
 print(cues, st)
