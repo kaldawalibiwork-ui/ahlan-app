@@ -172,7 +172,7 @@ async function grab(c, media) { for (const m of Object.values(media).flat()) { t
 function anon(p) {
   const q = JSON.parse(JSON.stringify(p)); ['id', 'cloud', 'chat', 'chatL', 'brand', 'track'].forEach(k => delete q[k]); q.media = {}; q.emergency = {}; q.name = L(placeOf(p).my[0], placeOf(p).my[1]);
   ['home', 'schedule', 'appliances', 'products', 'rules', 'offdays', 'hospitality', 'driver', 'driverRules'].forEach(k => { if (q[k]) { delete q[k].notes; delete q[k].notesI18n; } }); if (q.home) { q.home.places = {}; q.home.people = []; }
-  if (isDriver(q)) noDriver(q); if (q.units && q.units.driver) noDriver(q.units.driver); return shape(q);
+  if (isDriver(q)) noDriver(q); if (q.units && q.units.driver) noDriver(q.units.driver); if (q.units && q.units.office) ['notes', 'notesI18n'].forEach(k => delete q.units.office.hospitality[k]); return shape(q);
 }
 function noDriver(q) {
   q.driver = { driverName: '', vehicle: '', plate: '', fuel: '95' }; q.trips.forEach(x => { x.from = x.to = x.passengers = x.notes = ''; delete x.toMap; }); q.errands.forEach(x => { x.place = x.notes = ''; delete x.placeMap; }); ['notes', 'notesI18n'].forEach(k => delete q.driverRules[k]);

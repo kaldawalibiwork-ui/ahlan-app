@@ -26,7 +26,7 @@ function fileCard(p) {
 function meter(p) {
   const vs = views(p); if (vs.length === 1) p = vs[0]; const e = p.emergency || {}, q = isDriver(p)
     ? [[p.trips.length, 'trips', L('المشاوير', 'trips')], [p.driver.vehicle || p.driver.plate, 'car', L('السيارة', 'the car')], [e.headPhone || e.spousePhone, 'call', L('رقمك', 'your number')]]
-    : [[taskTotal(p), roomKeys(p)[0] || 'rooms', L('المهام', 'tasks')], [(p.appliances.allowed || []).length || (p.products.allowed || []).length, 'tools', L('الأدوات', 'tools')], ...(isOffice(p) ? [[p.hospitality, 'hosp', L('الضيافة', 'hospitality')]] : [[Object.keys(p.home.places || {}).length > 2, 'home', L('أماكن الأشياء', 'where things are')]]), [(p.rules.forbiddenAreas || []).length || (p.products.forbidden || []).length, 'rules', L('الممنوع', 'what is not allowed')], [e.headPhone || e.spousePhone, 'call', L('رقمك', 'your number')]];
+    : [[taskTotal(p), roomKeys(p)[0] || 'rooms', L('المهام', 'tasks')], [(p.appliances.allowed || []).length || (p.products.allowed || []).length, 'tools', L('الأدوات', 'tools')], ...(isOffice(p) ? [[Object.keys(p.hospitality || {}).length, 'hosp', L('الضيافة', 'hospitality')]] : [[Object.keys(p.home.places || {}).length > 2, 'home', L('أماكن الأشياء', 'where things are')]]), [(p.rules.forbiddenAreas || []).length || (p.products.forbidden || []).length, 'rules', L('الممنوع', 'what is not allowed')], [e.headPhone || e.spousePhone, 'call', L('رقمك', 'your number')]];
   const n = q.filter(x => x[0]).length, x = q.find(z => !z[0]); return { pc: Math.round(n / q.length * 100), next: x ? x[1] : '', name: x ? x[2] : '' };
 }
 const byId = id => S.profiles.find(p => p.id === id);

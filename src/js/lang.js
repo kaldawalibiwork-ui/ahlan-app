@@ -58,7 +58,7 @@ async function translateAll(text, have) {
 /* يترجم كل ما كتبه المالك بيده قبل الإرسال */
 async function translateProfile(p) {
   const jobs = [], less = m => LANGS.some(l => !m[l]); let n0 = 0; const U = p.units || {};
-  ['home', 'schedule', 'appliances', 'products', 'rules', 'offdays', 'driver', 'driverRules', 'hospitality'].map(k => p[k]).concat(U.driver ? [U.driver.driver, U.driver.driverRules] : []).forEach(x => { const n = x && String(x.notes || '').trim(); if (!n) return; const h = x.notesI18n && x.notesI18n._src === n ? x.notesI18n : null; if (!h || less(h)) jobs.push(translateAll(n, h).then(o => { if (o && (!h || Object.keys(o).length > Object.keys(h).length)) { o._src = n; x.notesI18n = o; n0++; } })); });
+  ['home', 'schedule', 'appliances', 'products', 'rules', 'offdays', 'driver', 'driverRules', 'hospitality'].map(k => p[k]).concat(U.driver ? [U.driver.driver, U.driver.driverRules] : [], U.office ? [U.office.hospitality] : []).forEach(x => { const n = x && String(x.notes || '').trim(); if (!n) return; const h = x.notesI18n && x.notesI18n._src === n ? x.notesI18n : null; if (!h || less(h)) jobs.push(translateAll(n, h).then(o => { if (o && (!h || Object.keys(o).length > Object.keys(h).length)) { o._src = n; x.notesI18n = o; n0++; } })); });
   [p].concat(Object.values(U)).forEach(({ tasks: k }) => { if (k) Object.keys(k.custom).forEach(r => (k.custom[r] || []).forEach(t => { const m = k.customI18n[r] = k.customI18n[r] || {}; if (!m[t] || less(m[t])) jobs.push(translateAll(t, m[t]).then(o => { if (o && Object.keys(o).length > Object.keys(m[t] || {}).length) { m[t] = o; n0++; } })); })); });
   if (jobs.length) { await Promise.all(jobs); if (n0 && S.profiles.includes(p)) save(); }
   return p;

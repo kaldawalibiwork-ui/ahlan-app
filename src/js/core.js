@@ -138,8 +138,8 @@ const PLACES = {
 };
 const placeOf = p => PLACES[p.type] || PLACES.villa;
 /* الملف واحد ويشمل كل الوحدات: البيت هو الملف نفسه، والباقي داخل p.units */
-const UNITS = ['villa', 'rest_house', 'chalet', 'driver'];
-const UNAME = { villa: ['البيت', 'Home', 'घर', 'ቤት', 'Bahay', 'Rumah'], rest_house: ['الاستراحة', 'Rest house', 'विश्राम घर', 'የእረፍት ቤት', 'Rest house', 'Rumah istirahat'], chalet: ['الشاليه', 'Chalet', 'शैले', 'ሻሌ', 'Chalet', 'Chalet'], driver: ['السائق', 'Driver', 'ड्राइवर', 'ሹፌር', 'Driver', 'Sopir'] };
+const UNITS = ['villa', 'rest_house', 'chalet', 'office', 'driver'];
+const UNAME = { villa: ['البيت', 'Home', 'घर', 'ቤት', 'Bahay', 'Rumah'], rest_house: ['الاستراحة', 'Rest house', 'विश्राम घर', 'የእረፍት ቤት', 'Rest house', 'Rumah istirahat'], chalet: ['الشاليه', 'Chalet', 'शैले', 'ሻሌ', 'Chalet', 'Chalet'], office: ['المكتب', 'Office', 'ऑफ़िस', 'ቢሮ', 'Opisina', 'Kantor'], driver: ['السائق', 'Driver', 'ड्राइवर', 'ሹፌር', 'Driver', 'Sopir'] };
 const unitName = (u, l) => tr(UNAME[u], l), unitKey = v => v.u || (UNITS.includes(v.type) ? v.type : 'villa');
 /* وحدة داخل الملف بشكل ملف مستقل: تشترك معه في الأرقام والأوقات والقواعد، وتعديل ما بداخلها يعدل الملف */
 const view = (p, u) => { const x = p.type === 'villa' && u !== 'villa' && (p.units || {})[u]; return x ? Object.assign({}, p, x, { type: u, u, base: p, units: undefined }) : p; };
@@ -149,6 +149,7 @@ function addUnit(p, u) {
   if (inFile(p, u)) return; const n = make(u);
   if (u === 'villa') { p.tasks.rooms = n.tasks.rooms; return; }
   p.units = p.units || {}; if (u === 'driver') { p.units.driver = { driver: n.driver, trips: [], errands: [], driverRules: n.driverRules }; return; }
+  if (u === 'office') { p.units.office = { tasks: { rooms: {}, officeRooms: n.tasks.officeRooms, custom: {}, aiCustom: {}, customI18n: {} }, hospitality: {} }; return; }
   const t = n.tasks; Object.keys(t.rooms).forEach(r => { if (!t.rooms[r]) delete t.rooms[r]; }); p.units[u] = { tasks: { rooms: t.rooms, custom: {}, aiCustom: {}, customI18n: {} } };
 }
 function emptyHome(p) { Object.keys(p.tasks.rooms).forEach(r => { p.tasks.rooms[r] = null; delete p.tasks.custom[r]; delete p.tasks.aiCustom[r]; }); }
@@ -180,7 +181,7 @@ function shape(p) {
   taskShape(p);
   list(p.rules, 'forbiddenAreas', str); list(p.products, 'forbidden', str); list(p.home, 'people', str);
   if (isOffice(p) && !p.tasks.officeRooms) p.tasks.officeRooms = JSON.parse(JSON.stringify(OFFICE_DEF));
-  if (p.units && !p.u) { const g = p.type === 'villa' && obj(p.units) ? p.units : {}; Object.keys(g).forEach(u => { if (u === 'villa' || !UNITS.includes(u) || !obj(g[u])) delete g[u]; else if (u === 'driver') driverShape(g[u]); else { if (!obj(g[u].tasks)) g[u].tasks = {}; taskShape(g[u]); } }); if (Object.keys(g).length) p.units = g; else delete p.units; }
+  if (p.units && !p.u) { const g = p.type === 'villa' && obj(p.units) ? p.units : {}; Object.keys(g).forEach(u => { if (u === 'villa' || !UNITS.includes(u) || !obj(g[u])) delete g[u]; else if (u === 'driver') driverShape(g[u]); else { if (!obj(g[u].tasks)) g[u].tasks = {}; taskShape(g[u]); if (u === 'office') { if (!obj(g[u].tasks.officeRooms)) g[u].tasks.officeRooms = {}; if (!obj(g[u].hospitality)) g[u].hospitality = {}; } } }); if (Object.keys(g).length) p.units = g; else delete p.units; }
   return p;
 }
 function clean(p) {
