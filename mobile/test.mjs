@@ -50,7 +50,7 @@ const tests = {
     const p = await open({ seed: base({ when: 'بعد الفجر' }) });
     await p.locator('.hero [data-panel]').first().click(); await p.locator('#rem').check(); await p.waitForSelector('#remt');
     let r = await p.evaluate(() => __n.st.pending.map((n) => ({ ...n.schedule, b: n.body, id: n.id, ex: n.isExactNotification })));
-    assert.equal(r.length, 30); assert.equal(new Set(r.map((x) => x.id)).size, 30); assert.ok(r.every((x) => new Date(x.at) > new Date() && x.ex === false));
+    assert.equal(r.length, 30); assert.equal(new Set(r.map((x) => x.id)).size, 30); assert.ok(r.every((x) => x.at instanceof Date && x.at > new Date() && x.ex === false));
     assert.ok(r.every((x) => new Date(x.at).toLocaleTimeString('en-GB', { timeZone: 'Asia/Riyadh' }) === '05:30:00'));
     await p.locator('#remt').fill('21:15'); await p.waitForTimeout(200);
     r = await p.evaluate(() => __n.st.pending.map((n) => n.schedule.at));
@@ -87,7 +87,7 @@ const tests = {
     for (let i = 0; i < 60 && !(await p.locator('.foot [data-exit]').count()); i++) await p.locator('.foot [data-next]').click();
     await p.locator('.foot [data-exit]').click(); await p.waitForSelector('[data-remon]'); await p.locator('[data-remon]').click(); await p.waitForFunction(() => __n.st.pending.length === 30);
     assert.equal(await p.evaluate(() => document.getElementById('dlg').open), false);
-    const f = await p.evaluate(() => __n.st.pending.map((n) => n.schedule.at).sort()[0]);
+    const f = await p.evaluate(() => __n.st.pending.map((n) => n.schedule.at).sort((a, b) => a - b)[0]);
     const d = (x) => new Date(x).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' }); assert.notEqual(d(f), d(Date.now()));
     fine(p, 'عرض التذكير بعد أول درس، ولا تذكير في يوم أُنجز');
   },

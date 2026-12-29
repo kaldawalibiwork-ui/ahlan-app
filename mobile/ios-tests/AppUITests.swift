@@ -38,6 +38,33 @@ final class AppUITests: XCTestCase {
         if ok.waitForExistence(timeout: 10) { ok.tap() }
     }
 
+    func banner(_ part: String, _ wait: TimeInterval) -> Bool {
+        let sb = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        return sb.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch.waitForExistence(timeout: wait)
+    }
+
+    /// يضبط الوقت بعد دقيقتين: لا يصل شيء قبله، ثم يصل تذكير واحد لا ثلاثون
+    func reminderArrivesOnce() {
+        XCTAssertFalse(banner("عشر دقائق مع القرآن", 8), "وصل التذكير قبل موعده")
+        XCTAssertFalse(banner("notifications", 1), "وصلت تذكيرات كثيرة دفعة واحدة")
+        let field = web.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@ AND elementType != %lu", "وقت التذكير", XCUIElement.ElementType.staticText.rawValue)).firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5), app.debugDescription)
+        reveal(field); field.tap()
+        let wheels = app.pickerWheels
+        XCTAssertTrue(wheels.firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX")
+        let at = Date().addingTimeInterval(130)
+        for (i, p) in ["h", "mm", "a"].enumerated() { f.dateFormat = p; wheels.element(boundBy: i).adjust(toPickerWheelValue: f.string(from: at)) }
+        shot("3b-time")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)).tap()
+        sleep(1); shot("3c-closed")
+        XCTAssertTrue(banner("عشر دقائق مع القرآن", 170), "لم يصل التذكير في موعده")
+        shot("3d-arrived")
+        XCTAssertFalse(banner("notifications", 3), "وصل أكثر من تذكير")
+        sleep(6)
+        if !web.staticTexts["وقت التذكير"].exists { tap("الإعدادات") }
+    }
+
     func testJourney() {
         app.launch()
         XCTAssertTrue(web.waitForExistence(timeout: 60))
@@ -55,6 +82,7 @@ final class AppUITests: XCTestCase {
         any.tap(); allow()
         XCTAssertTrue(web.staticTexts["وقت التذكير"].waitForExistence(timeout: 15), app.debugDescription)
         shot("3-reminder")
+        reminderArrivesOnce()
         let done = web.buttons["تم"].firstMatch
         reveal(done); done.tap()
 

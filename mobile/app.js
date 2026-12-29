@@ -16,10 +16,11 @@ async function restore(){
 const REMT={'بعد الفجر':'05:30','بعد الظهر':'12:45','بعد العصر':'16:00','بعد المغرب':'18:45','بعد العشاء':'20:30','قبل النوم':'22:00'};
 const REMX=['درس اليوم ينتظرك. عشر دقائق تكفي.','آيات قليلة اليوم، تتلوها وتفهمها وتعمل بها.','أرض اليوم تنتظر بذرتها.','أحب الأعمال أدومها وإن قل. نكمل اليوم؟','موعدك مع القرآن الآن.'];
 const remT=()=>/^([01]\d|2[0-3]):[0-5]\d$/.test(S.remT)?S.remT:REMT[S.when]||'20:30';
+/* الموعد كائن تاريخ لا نص: الآيفون يعد النص بلا موعد، فيرسل التذكيرات كلها فورًا */
 const remList=(now=new Date())=>{const [h,m]=remT().split(':').map(Number),out=[];
   for(let i=0;out.length<30&&i<32;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,h,m);
     if(d<=now||i===0&&doneToday())continue;
-    out.push({id:1001+out.length,title:'عشر دقائق مع القرآن',body:REMX[(d.getDate()+d.getMonth())%REMX.length],isExactNotification:false,schedule:{at:d.toISOString(),allowWhileIdle:true}})}
+    out.push({id:1001+out.length,title:'عشر دقائق مع القرآن',body:REMX[(d.getDate()+d.getMonth())%REMX.length],isExactNotification:false,schedule:{at:d,allowWhileIdle:true}})}
   return out};
 let remBusy=Promise.resolve();
 function planRem(force){if(!nat)return remBusy;
