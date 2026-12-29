@@ -24,8 +24,10 @@ PKGS = {
 GRADE = {   # درجات من الموسوعة الحديثية، الدرر السنية
     'd5055': 'صححه الألباني',
     'd1657': 'إسناده حسن عند الألباني',
+    't3309': 'ذكر الترمذي اختلاف الرواة في إسناده',
     'i2223': 'صحّح إسناده ابن حجر، وحسّنه الألباني',
 }
+PICS = 'quran-pics'     # مجلد اللوحات بالنسبة إلى quran.html
 errors = []
 
 
@@ -94,6 +96,16 @@ def quran():
     q = {(v['surah'], v['ayah']): v['text'] for v in load('qul', 'data/quran-verses.json')}
     m = {(s['id'], a['id']): a['text'] for s in load('minimal', 'dist/quran.json')['surahs'] for a in s['ayat']}
     return t, q, m
+
+
+def pages():
+    """سور كل صفحة من مصحف المدينة، لحساب ما أُنجز منه."""
+    p = {}
+    for s in load('tanzil', 'dist/quran-alquran-cloud.json')['data']['surahs']:
+        for a in s['ayahs']:
+            p.setdefault(a['page'], set()).add(s['number'])
+    assert len(p) == 604
+    return p
 
 
 def tafsir():
@@ -272,9 +284,9 @@ def main():
             p = [x.strip() for x in row[2:].split('|')]
             v = [p[0]]
             if len(p) > 1:
-                text, cut = cut_hadith(H, second, p[1], p[2], p[3], f'نزول {head}')
+                text, cut = cut_hadith(H, second, p[1], p[2], p[3] if len(p) > 3 else None, f'نزول {head}')
                 g = GRADE.get(p[1], '')
-                if p[1][0] == 't':
+                if p[1][0] == 't' and not g:
                     m = [m[0] for t in H.get(('t', p[1][1:]), []) for m in [re.search('حديث(?: (?:حسن|صحيح|غريب))+', plain(t))] if m]
                     g = f'قال الترمذي: {m[0]}' if m else 'رجّح الترمذي أنه مرسل'
                 if p[1][0] in 'di' and not g:
@@ -325,7 +337,9 @@ def main():
                 print('آية ', ref, x)
     errors.extend(f"{l['t']}: بلا خاطرة تدبر" for l in lessons if 'tad' not in l)
 
-    want = [(s, a) for (s, a) in T if s == 1 or s >= 78]
+    first = min(s for s, _ in seen if s > 1)        # المنشور: الفاتحة، ثم من الناس رجوعًا إلى هذه السورة
+    live = lambda s: s == 1 or s >= first
+    want = [(s, a) for (s, a) in T if live(s)]
     if sorted(want) != sorted(seen):
         errors.append(f'تغطية ناقصة أو مكررة: {set(want) ^ set(seen)}')
     how = [dict(zip('tc', cut_hadith(H, second, r, st, en, 'المنهج'))) | dict(r=r, n=n) for r, n, st, en in (
@@ -338,7 +352,8 @@ def main():
 
     data = dict(basmala=T[1, 1], how=how, letter=letter, lessons=lessons,
                 surahs={s: [names[s][0], 'مكية' if names[s][1] == 'Meccan' else 'مدنية',
-                            max(a for x, a in T if x == s)] for s in names if s == 1 or s >= 78})
+                            max(a for x, a in T if x == s)] for s in names if live(s)},
+                pages=sum(all(live(s) for s in p) for p in pages().values()))
     if '-v' in sys.argv:
         for l in lessons:
             print('##', l['s'], l['a'], l['t'])
@@ -349,12 +364,13 @@ def main():
     used |= {k for k in photos if f"'{k}'" in html}
     data['alt'] = {k: photos[k] for k in sorted(used)}
     print('صور غير مستعملة:', set(photos) - used or 'لا شيء')
-    webp = lambda k: base64.b64encode(open(os.path.join(HERE, 'pics', k + '.webp'), 'rb').read()).decode()
-    css = '\n'.join(f'.p-{k}{{background-image:url(data:image/webp;base64,{webp(k)})}}' for k in sorted(used))
+    webp = lambda k: base64.b64encode(open(os.path.join(HERE, '..', PICS, k + '.webp'), 'rb').read()).decode()
+    # الموقع والتطبيق يحمّلان اللوحة عند ظهورها. والملف الواحد المستقل (out/) تُدمج فيه اللوحات كلها
+    css = lambda one: '\n'.join(f'.p-{k}{{background-image:url({f"data:image/webp;base64,{webp(k)}" if one else f"{PICS}/{k}.webp"})}}' for k in sorted(used))
     font = lambda key, rel: base64.b64encode(open(path(key, rel), 'rb').read()).decode()
     for tag, val in {
         '/*DATA*/': json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c'),
-        '/*PHOTOS*/': css,
+        '/*PHOTOS*/': css(False),
         '/*F_QURAN*/': font('f_quran', 'files/amiri-quran-arabic-400-normal.woff2'),
         '/*F_TEXT*/': font('f_text', 'files/amiri-arabic-400-normal.woff2'),
         '/*F_DISP*/': font('f_disp', 'files/el-messiri-arabic-wght-normal.woff2'),
@@ -369,7 +385,10 @@ def main():
     open(out, 'w', encoding='utf-8').write(html)
     # صفحة claude.ai لها سياستها، وتحقن سكربت المزامنة الذي تمنعه بصمتنا
     os.makedirs(os.path.join(HERE, 'out'), exist_ok=True)
-    open(os.path.join(HERE, 'out', 'quran-artifact.html'), 'w', encoding='utf-8').write(CSP.sub('', html, count=1))
+    one = html.replace(css(False), css(True))
+    assert one != html
+    open(os.path.join(HERE, 'out', 'quran.html'), 'w', encoding='utf-8').write(one)
+    open(os.path.join(HERE, 'out', 'quran-artifact.html'), 'w', encoding='utf-8').write(CSP.sub('', one, count=1))
     print(f'{len(lessons)} درسًا، {len(seen)} آية، {sum(len(l["g"]) for l in lessons)} كلمة، '
           f'{sum(len(l["h"]) for l in lessons)} حديثًا، {sum("vis" in l for l in lessons)} عرضًا ({sum(len(l["vis"]["f"]) for l in lessons if "vis" in l)} مشهدًا)، {len(used)} صورة، {len(html) // 1024} ك.ب')
 
