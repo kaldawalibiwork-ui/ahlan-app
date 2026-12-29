@@ -69,8 +69,9 @@ final class AppUITests: XCTestCase {
             w.adjust(toPickerWheelValue: f.string(from: at))
         }
         shot("3b-time")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)).tap()
-        sleep(1); shot("3c-closed")
+        web.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "لا يأتيك")).firstMatch.tap()
+        XCTAssertTrue(wheels.firstMatch.waitForNonExistence(timeout: 5), "لم تُغلق عجلات الوقت")
+        shot("3c-closed")
         XCTAssertTrue(banner("عشر دقائق مع القرآن", at.timeIntervalSinceNow + 60), "لم يصل التذكير في موعده")
         shot("3d-arrived")
         XCTAssertFalse(banner("notifications", 3), "وصل أكثر من تذكير")
