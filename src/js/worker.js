@@ -7,11 +7,12 @@ const waOwner = m => { const e = V.p.emergency || {}; return 'https://wa.me/' + 
 const hasPhone = p => !!((p.emergency || {}).headPhone || (p.emergency || {}).spousePhone);
 const langRow = l => '<div class="langs" role="group">' + [l].concat(WLANGS.filter(k => k !== l)).map(k => '<button type="button" data-a="wLang" data-v="' + k + '" lang="' + k + '" aria-pressed="' + (k === l) + '">' + LN[k] + '</button>').join('') + '</div>';
 const noteHTML = (p, s, l) => { const n = noteText(p, s, l); if (!n) return ''; const src = p[s].notes.trim(), live = n === src && srcLang(src) !== l; return '<div class="note"><h3>' + esc(w('notes', l)) + hearBtn(n, l) + '</h3><p dir="auto"' + (live ? ' data-tr="' + esc(src) + '"' : '') + '>' + esc(n) + '</p></div>'; };
-const mediaHTML = (p, k) => { const a = (p.media || {})[k] || []; return a.length ? '<div class="shots">' + a.map(m => media(m)).join('') + '</div>' : ''; };
+const mediaHTML = (p, k) => { const a = (p.media || {})[mk(p, k)] || []; return a.length ? '<div class="shots">' + a.map(m => media(m)).join('') + '</div>' : ''; };
 const tile = (i, b, extra, c) => '<div class="tile ' + (c || '') + '">' + pic(i) + '<b>' + esc(b) + '</b>' + (extra || '') + '</div>';
 
 function showWorker(p, l, opt) {
-  V.p = shape(p); V.l = S.wl = LANGS.includes(l) ? l : 'hi'; Object.assign(V, { tab: 'today', room: null, guest: false }, opt || {});
+  const o = opt || {}; V.f = shape(p); V.lock = o.lock && inFile(p, o.lock) ? o.lock : ''; V.vs = partsOf(p, V.lock); V.p = V.vs.find(v => unitKey(v) === o.unit) || V.vs[0];
+  V.l = S.wl = LANGS.includes(l) ? l : 'hi'; V.tab = o.tab || 'today'; V.room = o.room || null; V.guest = !!o.guest;
   document.body.dataset.page = 'worker'; drawWorker(); window.scrollTo(0, 0);
   if (p.chat && !S.profiles.includes(p)) lvWatch(p.chat, 'w');
 }
@@ -19,13 +20,14 @@ function drawWorker() {
   const p = V.p, l = V.l, d = dirOf(l), app = $('#app'), drv = isDriver(p);
   document.documentElement.dir = d; document.documentElement.lang = l;
   const tabs = [['today', 'sun', w('w_today', l)], drv ? ['errands', 'cart', w('d_list', l)] : ['house', isOffice(p) ? 'office' : 'house', isOffice(p) ? tr(['المكتب', 'Office', 'ऑफ़िस', 'ቢሮ', 'Opisina', 'Kantor'], l) : w('w_house', l)], ['no', 'no', w('w_no', l)], ['call', 'call', w('w_call', l)]];
+  if (!tabs.some(t => t[0] === V.tab)) V.tab = 'today';
   app.innerHTML = (V.guest ? '<div class="peek"><span>' + L('هكذا يراه العامل', 'This is what they see') + '</span><button type="button" class="btn small" data-a="unpeek">' + L('رجوع', 'Back') + '</button></div>' : '')
-    + '<main class="wk"><header class="wk-h"><div>' + (p.brand ? '<p class="brand">' + brandHTML(p.brand) + '</p>' : '') + '<h1>' + esc(w('welcome', l)) + '</h1><p><bdi>' + esc(p.name) + '</bdi></p></div>' + langRow(l) + '</header>'
+    + '<main class="wk"><header class="wk-h"><div>' + (p.brand ? '<p class="brand">' + brandHTML(p.brand) + '</p>' : '') + '<h1>' + esc(w('welcome', l)) + '</h1><p><bdi>' + esc(p.name) + '</bdi></p></div>' + langRow(l) + '</header>' + (V.vs.length > 1 ? '<div class="units" role="group">' + V.vs.map(v => { const u = unitKey(v); return '<button type="button" data-a="wUnit" data-v="' + u + '" aria-pressed="' + (v === p) + '">' + pic(PLACES[u].ic) + '<b>' + esc(unitName(u, l)) + '</b></button>'; }).join('') + '</div>' : '')
     + { today: wkToday, house: wkHouse, no: wkRules, call: wkCall, errands: wkErrands }[V.tab](p, l) + (p.brand || p.nm ? '' : '<p class="mark">' + (SITE ? '<a href="' + esc(SITE) + '/" target="_blank" rel="noopener">' + pic('house') + '<bdi>أهلا Ahlan</bdi></a>' : pic('house') + '<bdi>أهلا Ahlan</bdi>') + '</p>') + '</main>'
     + '<nav class="dock">' + tabs.map(t => '<button type="button" data-a="wTab" data-v="' + t[0] + '"' + (V.tab === t[0] ? ' aria-current="page"' : '') + '>' + pic(t[1]) + '<span>' + esc(t[2]) + '</span></button>').join('') + '</nav>';
   hydrate(app); liveTr(app, l);
 }
-/* اسم المكتب وشعاره */
+/* اسم وشعار من سلم الملف: للملفات القديمة */
 const brandHTML = b => (b.logo ? '<img alt="" src="' + esc(b.logo) + '">' : '') + '<b><bdi>' + esc(b.n) + '</bdi></b>';
 /* نص كتبه المالك ولم يترجم بعد: نترجمه عند العرض */
 async function liveTr(root, l) { for (const el of root.querySelectorAll('[data-tr]')) { const t = await translate(el.dataset.tr, l).catch(() => null); if (t && el.isConnected && V.l === l) el.textContent = t; } }
@@ -52,14 +54,14 @@ const carHTML = (p, l) => { const d = p.driver || {}; return d.vehicle || d.plat
 const taskRow = (p, s, l, ok) => { const off = s.days && !s.days.includes(DAY_ORDER[new Date().getDay()]); return '<li class="tk' + (ok[s.k] ? ' y' : '') + (off ? ' off' : '') + '"><button type="button" class="tk-b" data-a="tick" data-v="' + esc(s.k) + '" aria-pressed="' + !!ok[s.k] + '">' + (s.img ? media(s.img, 'ph') : pic(s.ic)) + '<span><b><bdi' + (s.src && s.txt === s.src && srcLang(s.src) !== l ? ' data-tr="' + esc(s.src) + '"' : '') + '>' + esc(s.txt) + '</bdi></b>' + (s.days ? '<small>' + esc(fqText(s.days, l)) + '</small>' : '') + '</span><i class="ck">' + UIC.ok + '</i></button>' + hearBtn(s.txt, l) + '</li>' + (s.vid ? '<li class="shots">' + media(s.vid) + '</li>' : ''); };
 function wkHouse(p, l) {
   const st = steps(p, l), ok = doneOf(p), rs = roomKeys(p).filter(r => st.some(s => s.room === r)); if (!rs.includes(V.room)) V.room = rs[0];
-  const r = V.room, mine = st.filter(s => s.room === r), al = (p.appliances.allowed || []).filter(k => APPL[k]), pr = (p.products.allowed || []).filter(k => PROD[k]), h = p.home || {}, pe = (h.people || []).filter(k => KNOW.people[k]), pl = Object.keys(h.places || {}).filter(k => KNOW.items[k] && KNOW.spots[h.places[k]]);
+  const r = V.room, mine = st.filter(s => s.room === r), al = (p.appliances.allowed || []).filter(k => APPL[k]), pr = (p.products.allowed || []).filter(k => PROD[k]), h = p.u ? {} : p.home || {}, pe = (h.people || []).filter(k => KNOW.people[k]), pl = Object.keys(h.places || {}).filter(k => KNOW.items[k] && KNOW.spots[h.places[k]]);
   return '<div class="rmbar">' + rs.map(k => '<button type="button" data-a="wRoom" data-v="' + k + '" aria-pressed="' + (k === r) + '" style="--t:' + TINT[k] + '">' + art(k) + '<b>' + esc(roomName(k, l)) + '</b></button>').join('') + '</div>'
-    + (r ? '<section class="rmview" style="--t:' + TINT[r] + '"><div class="rmart">' + art(r) + '<h2>' + esc(roomName(r, l)) + hearBtn([roomName(r, l)].concat(mine.map(s => s.txt)).join('. '), l) + '</h2></div><ul class="tks">' + mine.map(s => taskRow(p, s, l, ok)).join('') + '</ul>' + mediaHTML(p, 'tasks_' + r) + '</section>' : '')
+    + (r ? '<section class="rmview" style="--t:' + TINT[r] + '"><div class="rmart">' + art(r) + '<h2>' + esc(roomTitle(p, r, l)) + hearBtn([roomTitle(p, r, l)].concat(mine.map(s => s.txt)).join('. '), l) + '</h2></div><ul class="tks">' + mine.map(s => taskRow(p, s, l, ok)).join('') + '</ul>' + mediaHTML(p, 'tasks_' + r) + '</section>' : '')
     + (isOffice(p) ? hospHTML(p, l) : '')
     + (al.length || pr.length ? '<section><h2>' + esc(w('w_tools', l)) + '</h2><div class="tiles">' + al.map(k => tile(APPL[k][0], tr(APPL[k], l))).join('') + pr.map(k => tile(PROD[k][0], tr(PROD[k], l))).join('') + '</div>' + mediaHTML(p, 'appliances') + noteHTML(p, 'appliances', l) + noteHTML(p, 'products', l) + '</section>' : '')
     + (pe.length ? '<section><h2>' + esc(tr(KNOW.who, l)) + '</h2><div class="tiles">' + pe.map(k => tile(KNOW.people[k][0], tr(KNOW.people[k], l))).join('') + '</div></section>' : '')
     + (pl.length ? '<section><h2>' + esc(tr(KNOW.where, l)) + '</h2><ul class="find">' + pl.map(k => '<li>' + pic(KNOW.items[k][0]) + '<b>' + esc(tr(KNOW.items[k], l)) + '</b><span>' + pic(KNOW.spots[h.places[k]][0]) + esc(tr(KNOW.spots[h.places[k]], l)) + '</span></li>').join('') + '</ul></section>' : '')
-    + (((p.media || {}).home_general || []).length || h.notes ? '<section>' + mediaHTML(p, 'home_general') + noteHTML(p, 'home', l) + '</section>' : '');
+    + (!p.u && (((p.media || {}).home_general || []).length || h.notes) ? '<section>' + mediaHTML(p, 'home_general') + noteHTML(p, 'home', l) + '</section>' : '');
 }
 const HOSP = {
   water: { t: ['الماء', 'Water', 'पानी', 'ውሃ', 'Tubig', 'Air'], ic: 'water', o: { cold: ['بارد', 'Cold', 'ठंडा', 'ቀዝቃዛ', 'Malamig', 'Dingin'], hot: ['ساخن', 'Hot', 'गर्म', 'ሙቅ', 'Mainit', 'Panas'], both: ['بارد وساخن', 'Cold and hot', 'ठंडा और गर्म', 'ቀዝቃዛና ሙቅ', 'Malamig at mainit', 'Dingin dan panas'] } },
@@ -86,9 +88,10 @@ function wkCall(p, l) {
 }
 ACT.wLang = l => { hush(); V.l = S.wl = l; if (!V.p) return; if (V.pick) V.pick(l); drawWorker(); if (V.sync) V.sync(); };
 ACT.wTab = t => { hush(); V.tab = t; drawWorker(); window.scrollTo(0, 0); };
+ACT.wUnit = u => { hush(); V.p = V.vs.find(v => unitKey(v) === u) || V.p; V.room = null; drawWorker(); const b = $('.units [data-v=' + u + ']'); if (b) b.focus({ preventScroll: true }); };
 ACT.wRoom = r => { hush(); V.room = r; const x = $('.rmbar'), y = x ? x.scrollLeft : 0; drawWorker(); $('.rmbar').scrollLeft = y; };
 ACT.tick = (k, b) => { const o = doneOf(V.p); if (o[k]) delete o[k]; else o[k] = 1; doneSet(V.p, o); b.closest('.tk').classList.toggle('y', !!o[k]); b.setAttribute('aria-pressed', !!o[k]); };
-ACT.wChat = () => openChat(V.p, V.l === 'ar' ? 'hi' : V.l, 'w');
+ACT.wChat = () => openChat(V.f, V.l === 'ar' ? 'hi' : V.l, 'w');
 ACT.play = () => playDay(V.p, V.l);
 
 /* ---------- مشغل المهام: صورة كبيرة وصوت وزر واحد ---------- */
@@ -150,7 +153,7 @@ function openChat(p, wl, side, live) {
   box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if (d.md) { mode = d.md; auto = false; if (rec) rec.abort(); me = own ? 'f' : 'w'; draw(); attach(); } else if (d.l2) { L2 = d.l2; if (own && p) { p.chatL = L2; save(); } if (mode === 'face') log = []; draw(); }
     else if (d.me) { me = d.me; draw(); } else if (d.h) say(list()[d.h]); else if (d.re) post(list()[d.re]);
-    else if ('on' in d) { if (!p) { p = make('villa'); S.profiles.push(p); } S.cur = p.id; if (!p.chat) p.chat = lvNew(); p.chatL = L2; save(); draw(); attach(); }
+    else if ('on' in d) { if (!p && !(p = oneFile(''))) return; S.cur = p.id; if (!p.chat) p.chat = lvNew(); p.chatL = L2; save(); draw(); attach(); }
     else if ('off' in d) ask(L('إيقاف المحادثة؟ لن تعمل الدعوة السابقة', 'Turn off the chat? The old invitation will stop working'), L('إيقاف', 'Turn off'), () => { const c = LV[p.chat]; if (c && c.es) c.es.close(); if (c) store.del('ahlan_ch_' + c.topic); delete LV[p.chat]; delete p.chat; save(); ch = null; draw(); });
     else if ('inv' in d) invite(p, L2, el); else if (d.q) { const f = PHRASES[me][d.q]; push({ q: +d.q, from: tr(f, mine()), to: tr(f, his()) }); }
     else if ('auto' in d) { auto = !auto; if (auto) listen(); else { if (rec) rec.abort(); draw(); } } else if ('mic' in d) { if (rec) rec.stop(); else listen(); } });

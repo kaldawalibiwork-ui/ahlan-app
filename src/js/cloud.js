@@ -28,12 +28,12 @@ async function call(m, path, o = {}) {
 /* ---------- الباقة ---------- */
 async function loadCfg() { if (CL.cfg || !cloudy()) return CL.cfg; const c = await call('GET', '/config'); if (!c.e) { CL.cfg = c; TRC.srv = c.tr; if (c.wa) HELP.wa = c.wa; } return CL.cfg; }
 const planNow = () => (S.user && S.user.until > Date.now() ? S.user.plan : '');
-const isPlus = () => !!planNow(), isBiz = () => planNow() === 'biz';
+const isPlus = () => !!planNow();
 const gated = () => !!(CL.cfg && CL.cfg.free > 0) && !isPlus();
 /* الملفات التي يشاركك فيها أهلك لا تحسب عليك */
 const ownCount = () => S.profiles.filter(p => !(p.cloud && !p.cloud.own)).length;
 function canAdd() { if (!gated() || ownCount() < CL.cfg.free) return true; closeAll(); ACT.plans('files'); return false; }
-const brandOf = p => (S.user && isBiz() && S.profiles.includes(p) && S.user.brand && S.user.brand.n ? S.user.brand : p && p.brand && p.brand.n ? p.brand : null);
+const brandOf = p => (p && p.brand && p.brand.n ? p.brand : null);
 
 /* ---------- ما يحفظ من الملف ---------- */
 function strip(p) {
@@ -102,7 +102,7 @@ function redraw(p) { if ($('.sheet') || S.peek || !['files', 'edit', 'share'].in
 /* ---------- متابعة العامل ---------- */
 async function pullReports(p) {
   if (!cloudy() || !p.cloud || !p.cloud.w) return null; const r = await call('GET', '/f/' + p.cloud.id + '/r', { tok: p.cloud.w }); if (r.e) return CL.rep[p.id] || null; const o = [];
-  for (const x of r.list) { try { const z = await unseal(p.cloud.k, x.d); o.push({ who: x.who, at: x.at, first: x.first, l: LANGS.includes(z.l) ? z.l : 'hi', n: Math.max(0, z.n | 0), t: Math.max(0, z.t | 0), d: String(z.d || ''), k: Array.isArray(z.k) ? z.k.map(String) : [] }); } catch (e) { /* تقرير تالف */ } }
+  for (const x of r.list) { try { const z = await unseal(p.cloud.k, x.d); o.push({ who: x.who, at: x.at, first: x.first, l: LANGS.includes(z.l) ? z.l : 'hi', n: Math.max(0, z.n | 0), t: Math.max(0, z.t | 0), u: UNITS.includes(z.u) ? z.u : '', d: String(z.d || ''), k: Array.isArray(z.k) ? z.k.map(String) : [] }); } catch (e) { /* تقرير تالف */ } }
   return (CL.rep[p.id] = o);
 }
 const dayId = t => { const d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
@@ -115,13 +115,13 @@ function followBox(p) {
   const a = CL.rep[p.id]; if (!p.cloud || !p.cloud.w || !a) return ''; if (!a.length) return '<div class="fol0">' + pic('sparkle') + '<p>' + L('أول ما يفتح الملف تشوف هنا وين وصل في مهامه', 'Once they open the file you will see their progress here') + '</p></div>';
   return '<h2 class="sub">' + L('وين وصل؟', 'How is it going?') + '</h2><div class="fol">' + a.slice(0, 6).map((r, i) => { const n = isNow(r) ? r.n : 0, t = isNow(r) ? r.t : 0; return '<button type="button" data-a="follow" data-v="' + i + '">' + pic(isNow(r) && t && n >= t ? 'party' : 'phone') + '<span><b>' + (S.lang === 'ar' ? 'جوال ' + LNA[r.l] : LN[r.l] + ' phone') + '</b><small>' + L('فتحه ', 'opened ') + agoText(r.at) + '</small>' + (t ? '<span class="bar"><i style="width:' + Math.round(n / t * 100) + '%"></i></span>' : '') + '</span>' + (t ? '<em>' + n + '/' + t + '</em>' : '') + '</button>'; }).join('') + '</div>';
 }
-ACT.follow = i => { const p = cur(), r = (CL.rep[p.id] || [])[i]; if (!r) return; const st = today(p, S.lang), k = isNow(r) ? r.k : []; sheet('<header class="sh-h"><h2>' + L('مهام اليوم', 'Tasks today') + '</h2><button type="button" class="round" data-close aria-label="×">' + UIC.x + '</button></header><p class="mut">' + L('آخر فتح ', 'Last opened ') + agoText(r.at) + '</p><ul class="fl-l">' + st.map(s => '<li class="' + (k.includes(s.k) ? 'on' : '') + '">' + pic(s.ic) + '<span><b dir="auto">' + esc(s.txt) + '</b><small>' + esc(s.sub || '') + '</small></span><i class="ck">' + UIC.ok + '</i></li>').join('') + '</ul>', 'small'); };
+ACT.follow = i => { const p = cur(), r = (CL.rep[p.id] || [])[i]; if (!r) return; const st = todayAll(p, S.lang, r.u), k = isNow(r) ? r.k : []; sheet('<header class="sh-h"><h2>' + L('مهام اليوم', 'Tasks today') + '</h2><button type="button" class="round" data-close aria-label="×">' + UIC.x + '</button></header><p class="mut">' + L('آخر فتح ', 'Last opened ') + agoText(r.at) + '</p><ul class="fl-l">' + st.map(s => '<li class="' + (k.includes(s.k) ? 'on' : '') + '">' + pic(s.ic) + '<span><b dir="auto">' + esc(s.txt) + '</b><small>' + esc(s.sub || '') + '</small></span><i class="ck">' + UIC.ok + '</i></li>').join('') + '</ul>', 'small'); };
 /* يوقف الرابط القديم: مناسب عند انتهاء عمل العامل */
 ACT.relink = () => ask(L('نوقف الرابط والباركود القديم ونعطيك رابطا جديدا؟', 'Stop the old link and QR code and get a new one?'), L('جدد الرابط', 'New link'), async () => { const p = cur(); if (!p.cloud || !p.cloud.own) return; dropCloud(p); delete CL.rep[p.id]; if (p.chat) p.chat = lvNew(); keepLocal(); route(true); toast(L('توقف الرابط القديم', 'The old link has stopped')); });
 function followLine(p) { const r = (CL.rep[p.id] || [])[0]; if (!p.cloud) return ''; if (!r) return CL.rep[p.id] ? L('ما فتحه أحد بعد', 'Not opened yet') : ''; return isNow(r) && r.t ? L('خلص ' + r.n + ' من ' + r.t + ' اليوم', r.n + ' of ' + r.t + ' done today') : L('آخر فتح ', 'Last opened ') + agoText(r.at); }
 
 /* ---------- جهة العامل: يفتح الرابط القصير ---------- */
-const pathOf = () => { const m = location.pathname.match(/^\/(g|own|take)\/(?:([a-z]{2})\/)?([0-9A-Za-z]{10})\/?$/), h = location.hash.slice(1).split('&')[0]; if (!m || !cloudy()) return null; const [k, w2] = h.split('.'); return /^[\w-]{22}$/.test(k) || (m[1] === 'g' && !PAGES[h]) ? { t: m[1], l: m[2], id: m[3], k, w: w2, r: (location.hash.match(/&r=([a-z_]+)/) || [])[1], c: /&c=1/.test(location.hash) } : null; };
+const pathOf = () => { const m = location.pathname.match(/^\/(g|own|take)\/(?:([a-z]{2})\/)?([0-9A-Za-z]{10})\/?$/), h = location.hash.slice(1).split('&')[0]; if (!m || !cloudy()) return null; const [k, w2] = h.split('.'); return /^[\w-]{22}$/.test(k) || (m[1] === 'g' && !PAGES[h]) ? { t: m[1], l: m[2], id: m[3], k, w: w2, r: (location.hash.match(/&r=([a-z_]+)/) || [])[1], u: (location.hash.match(/&u=([a-z_]+)/) || [])[1], c: /&c=1/.test(location.hash) } : null; };
 const waitBox = (l, txt, btn) => '<div class="wait" dir="' + dirOf(l) + '" lang="' + l + '">' + art('villa') + '<p>' + esc(w(txt, l)) + '</p>' + (btn ? '<button type="button" class="btn" data-a="again">' + esc(w('g_again', l)) + '</button>' : '<span class="dots"><i></i><i></i><i></i></span>') + '</div>';
 ACT.again = () => route();
 const gonePage = l => { $('#app').innerHTML = waitBox(l, 'g_gone'); $('.dots').remove(); };
@@ -130,19 +130,19 @@ function openGuide(g) {
   document.body.dataset.page = 'worker'; S.page = 'worker'; document.documentElement.lang = l; document.documentElement.dir = dirOf(l);
   if (!/^[\w-]{22}$/.test(g.k)) return gonePage(l);
   let have = null; try { have = JSON.parse(store.get(ck)); } catch (e) { have = null; } if (have && have.k !== g.k) have = null;
-  const show = (doc, again) => { const p = clean(JSON.parse(JSON.stringify(doc))); if (!p) return false; p.id = g.id; p.cloud = { id: g.id, k: g.k }; if (!own) p.track = 1; V.sync = own ? null : () => reportSoon(p, g.k); V.pick = x => store.set(lk, g.l + '>' + x); showWorker(p, again ? V.l : l, again ? { tab: V.tab, room: V.room } : g.r && roomKeys(p).includes(g.r) ? { tab: 'house', room: g.r } : {}); return true; };
+  const show = (doc, again) => { const p = clean(JSON.parse(JSON.stringify(doc))); if (!p) return false; p.id = g.id; p.cloud = { id: g.id, k: g.k }; if (!own) p.track = 1; V.sync = own ? null : () => reportSoon(p, g.k); V.pick = x => store.set(lk, g.l + '>' + x); showWorker(p, again ? V.l : l, { lock: g.u, ...(again ? { tab: V.tab, room: V.room, unit: unitKey(V.p) } : g.r && partsOf(p, g.u).some(v => roomKeys(v).includes(g.r)) ? { tab: 'house', room: g.r } : {}) }); return true; };
   if (have) { try { if (!show(have.doc)) have = null; } catch (e) { have = null; } } if (!have) $('#app').innerHTML = waitBox(l, 'g_open');
-  if (!own) store.set('ahlan_last_w', location.pathname + '#' + g.k);
+  if (!own) store.set('ahlan_last_w', location.pathname + '#' + g.k + (g.u ? '&u=' + g.u : ''));
   const pull = CL.pull = async first => {
     const r = await call('GET', '/f/' + g.id + '?rev=' + (have ? have.rev : 0), { tok: await readTok(g.k) }); if (S.page !== 'worker' || CL.pull !== pull) return;
     if (r.e) { if (r.e === 'gone' || r.e === 'no') { store.del(ck); have = null; closeAll(); gonePage(l); } else if (!have) $('#app').innerHTML = waitBox(l, 'g_net', 1); return; }
     if (!r.same) { let doc = null; try { doc = await unseal(g.k, r.d); } catch (e) { doc = null; } if (!doc) return gonePage(l); const was = !!have; have = { k: g.k, rev: r.rev, doc }; store.set(ck, JSON.stringify(have)); if ($('.sheet')) CL.late = doc; else { const y = scrollY; show(doc, was); if (was) { window.scrollTo(0, y); toast(w('g_new', V.l)); } } }
-    if (!V.p) return; if (V.p.track) reportSoon(V.p, g.k, 1); keepOffline(V.p); if (first && g.c && V.p.chat) openChat(V.p, V.l === 'ar' ? 'hi' : V.l, 'w');
+    if (!V.p) return; if (V.f.track) reportSoon(V.f, g.k, 1); keepOffline(V.f); if (first && g.c && V.f.chat) openChat(V.f, V.l === 'ar' ? 'hi' : V.l, 'w');
   };
   CL.day = dayId(Date.now()); pull(1);
 }
 function reportSoon(p, k, now) {
-  clearTimeout(CL.rt); CL.rt = setTimeout(async () => { let who = store.get('ahlan_who'); if (!who) store.set('ahlan_who', who = rnd64(9)); const st = today(p, 'en'), o = doneOf(p), ks = st.filter(s => o[s.k]).map(s => s.k); await call('POST', '/f/' + p.cloud.id + '/r', { tok: await readTok(k), b: { who, d: await seal(k, { l: V.l, n: ks.length, t: st.length, d: dayId(Date.now()), k: ks }) } }); }, now ? 300 : 1500);
+  clearTimeout(CL.rt); CL.rt = setTimeout(async () => { let who = store.get('ahlan_who'); if (!who) store.set('ahlan_who', who = rnd64(9)); const st = todayAll(p, 'en', V.lock), o = doneOf(p), ks = st.filter(s => o[s.k]).map(s => s.k); await call('POST', '/f/' + p.cloud.id + '/r', { tok: await readTok(k), b: { who, d: await seal(k, { l: V.l, n: ks.length, t: st.length, d: dayId(Date.now()), k: ks, u: V.lock }) } }); }, now ? 300 : 1500);
 }
 /* ننزل صور الملف مسبقا حتى يفتح غدا بلا إنترنت */
 function keepOffline(p) { setTimeout(() => { try { usedImages(p).forEach(n => { if (isURL(IMG[n])) new Image().src = IMG[n]; }); } catch (e) { /* ليس ضروريا */ } }, 1500); }
@@ -156,7 +156,7 @@ async function openGift(g) {
   p.cloud = { id: g.id, k: g.k }; Object.values(p.media).flat().forEach(m => { if (m.mid) m.vid = m.mid; }); if (g.t === 'own' && g.w) { p.cloud.w = g.w; p.cloud.rev = r.rev; } giftPage(p, g.t === 'own' && !!g.w);
 }
 function giftPage(p, own) {
-  S.page = 'gift'; document.body.dataset.page = 'gift'; CL.gift = { p, own, id: (p.cloud || {}).id }; const rs = roomKeys(p), b = p.brand;
+  S.page = 'gift'; document.body.dataset.page = 'gift'; CL.gift = { p, own, id: (p.cloud || {}).id }; const rs = views(p).flatMap(roomKeys), b = p.brand;
   $('#app').innerHTML = '<header class="top"><div class="wrap">' + logo() + '</div></header><main class="wrap gift"><div class="gift-a" style="--t:' + (TINT[artOf(p)] || '#DDEFFC') + '">' + art(artOf(p)) + '</div><div>' + (b ? '<p class="brand">' + brandHTML(b) + '</p>' : '') + '<h1>' + (own ? L('تعال عدل معي', 'Edit this with me') : L('ملف جاهز لك', 'A ready file for you')) + '</h1><p><b><bdi>' + esc(p.name) + '</bdi></b> · ' + tasksText(p) + '</p><p>' + (own ? L('أي تعديل منك يوصل للكل على طول', 'Every change you make reaches everyone at once') : L('خذه وعدله على كيفك. نسختك مستقلة وما يشوفها أحد', 'Take it and make it yours. Your copy is separate and private')) + '</p>' + (rs.length ? '<div class="gift-r">' + rs.slice(0, 6).map(r => '<span style="--t:' + TINT[r] + '">' + art(r) + '</span>').join('') + '</div>' : '') + '<div class="cta"><button type="button" class="btn big" data-a="giftOk">' + L('أضفه إلى ملفاتي', 'Add to my files') + '</button><button type="button" class="btn soft big" data-a="giftSee">' + UIC.play + L('شوفه بعين العامل', 'See what they see') + '</button></div></div></main>';
 }
 ACT.giftSee = () => preview(CL.gift.p, S.wl);
@@ -172,7 +172,10 @@ async function grab(c, media) { for (const m of Object.values(media).flat()) { t
 function anon(p) {
   const q = JSON.parse(JSON.stringify(p)); ['id', 'cloud', 'chat', 'chatL', 'brand', 'track'].forEach(k => delete q[k]); q.media = {}; q.emergency = {}; q.name = L(placeOf(p).my[0], placeOf(p).my[1]);
   ['home', 'schedule', 'appliances', 'products', 'rules', 'offdays', 'hospitality', 'driver', 'driverRules'].forEach(k => { if (q[k]) { delete q[k].notes; delete q[k].notesI18n; } }); if (q.home) { q.home.places = {}; q.home.people = []; }
-  if (isDriver(q)) { q.driver = { driverName: '', vehicle: '', plate: '', fuel: '95' }; q.trips.forEach(x => { x.from = x.to = x.passengers = x.notes = ''; delete x.toMap; }); q.errands.forEach(x => { x.place = x.notes = ''; delete x.placeMap; }); } return shape(q);
+  if (isDriver(q)) noDriver(q); if (q.units && q.units.driver) noDriver(q.units.driver); if (q.units && q.units.office) ['notes', 'notesI18n'].forEach(k => delete q.units.office.hospitality[k]); return shape(q);
+}
+function noDriver(q) {
+  q.driver = { driverName: '', vehicle: '', plate: '', fuel: '95' }; q.trips.forEach(x => { x.from = x.to = x.passengers = x.notes = ''; delete x.toMap; }); q.errands.forEach(x => { x.place = x.notes = ''; delete x.placeMap; }); ['notes', 'notesI18n'].forEach(k => delete q.driverRules[k]);
 }
 async function giftLink(q) {
   if (cloudy()) {
@@ -187,7 +190,6 @@ function sendSheet(ic, h, txt, mk) {
   mk().then(m => { const b = $('.btn', el), c = $('.lnk', el); if (!m) { b.textContent = L('ما قدرنا الحين جرب بعد شوي', 'Could not do it now. Try again soon'); return; } b.disabled = false; b.innerHTML = UIC.wa + L('أرسله واتساب', 'Send on WhatsApp'); b.onclick = () => wa(m.t + '\n' + m.u); c.hidden = false; c.onclick = () => copy(m.u, L('نسخنا الرابط', 'Link copied')); });
 }
 ACT.gift = id => { closeAll(); const p = byId(id) || cur(); if (!online()) return ACT.qr(); sendSheet('heart', L('أهد ترتيبك لصديق', 'Give your setup to a friend'), L('يوصله نفس الغرف والمهام. بدون أرقامك ولا عناوينك ولا صورك', 'They get the same rooms and tasks. Without your numbers, addresses or photos'), async () => ({ t: L('رتبت بيتي على أهلا وهذا ملفي جاهز، خذه وعدله لبيتك', 'I set up my home on Ahlan. Here is my file, make it yours'), u: await giftLink(anon(p)) })); };
-ACT.hand = id => { closeAll(); const p = byId(id) || cur(); sendSheet('three', L('سلم الملف لعميلك', 'Hand the file to your client'), L('ياخذ نسخة كاملة مستقلة باسم مكتبك. بعدها ما تشوف تعديلاته', 'They get a full separate copy with your office name. You will not see their changes'), async () => ({ t: L('هذا ملف جاهز لعاملك بلغته، أضفه وعدله', 'A ready guide for your worker in their language. Add it and adjust it'), u: await giftLink(p) })); };
 ACT.family = id => { closeAll(); const p = byId(id) || cur(); sendSheet('three', L('خل أهلك يعدلون معك', 'Let your family edit with you'), L('أي واحد عنده هذا الرابط يقدر يعدل الملف. لا ترسله للعامل', 'Anyone with this link can edit the file. Do not send it to the worker'), async () => { await cloudSync(p); return p.cloud && p.cloud.w ? { t: L('عدل معي ملف البيت', 'Edit our home file with me'), u: SITE + '/own/' + p.cloud.id + '#' + p.cloud.k + '.' + p.cloud.w } : null; }); };
 
 /* عند الفتح والرجوع للتبويب: نجلب الجديد */

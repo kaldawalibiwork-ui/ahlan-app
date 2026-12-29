@@ -137,6 +137,24 @@ const PLACES = {
   driver: { ar: 'سائق', en: 'Driver', my: ['السائق', 'Driver'], art: 'driver', ic: 'car' }
 };
 const placeOf = p => PLACES[p.type] || PLACES.villa;
+/* الملف واحد ويشمل كل الوحدات: البيت هو الملف نفسه، والباقي داخل p.units */
+const UNITS = ['villa', 'rest_house', 'chalet', 'office', 'driver'];
+const UNAME = { villa: ['البيت', 'Home', 'घर', 'ቤት', 'Bahay', 'Rumah'], rest_house: ['الاستراحة', 'Rest house', 'विश्राम घर', 'የእረፍት ቤት', 'Rest house', 'Rumah istirahat'], chalet: ['الشاليه', 'Chalet', 'शैले', 'ሻሌ', 'Chalet', 'Chalet'], office: ['المكتب', 'Office', 'ऑफ़िस', 'ቢሮ', 'Opisina', 'Kantor'], driver: ['السائق', 'Driver', 'ड्राइवर', 'ሹፌር', 'Driver', 'Sopir'] };
+const unitName = (u, l) => tr(UNAME[u], l), unitKey = v => v.u || (UNITS.includes(v.type) ? v.type : 'villa');
+/* وحدة داخل الملف بشكل ملف مستقل: تشترك معه في الأرقام والأوقات والقواعد، وتعديل ما بداخلها يعدل الملف */
+const view = (p, u) => { const x = p.type === 'villa' && u !== 'villa' && (p.units || {})[u]; return x ? Object.assign({}, p, x, { type: u, u, base: p, units: undefined }) : p; };
+const inFile = (p, u) => (p.type !== 'villa' ? u === p.type : u === 'villa' ? roomKeys(p).length > 0 : !!(p.units || {})[u]);
+function views(p) { if (p.u || p.type !== 'villa') return [p]; const a = UNITS.filter(u => inFile(p, u)).map(u => view(p, u)).filter(v => isDriver(v) || roomKeys(v).some(r => roomCount(v, r))); return a.length ? a : [p]; }
+function addUnit(p, u) {
+  if (inFile(p, u)) return; const n = make(u);
+  if (u === 'villa') { p.tasks.rooms = n.tasks.rooms; return; }
+  p.units = p.units || {}; if (u === 'driver') { p.units.driver = { driver: n.driver, trips: [], errands: [], driverRules: n.driverRules }; return; }
+  if (u === 'office') { p.units.office = { tasks: { rooms: {}, officeRooms: n.tasks.officeRooms, custom: {}, aiCustom: {}, customI18n: {} }, hospitality: {} }; return; }
+  const t = n.tasks; Object.keys(t.rooms).forEach(r => { if (!t.rooms[r]) delete t.rooms[r]; }); p.units[u] = { tasks: { rooms: t.rooms, custom: {}, aiCustom: {}, customI18n: {} } };
+}
+function emptyHome(p) { Object.keys(p.tasks.rooms).forEach(r => { p.tasks.rooms[r] = null; delete p.tasks.custom[r]; delete p.tasks.aiCustom[r]; }); }
+/* صور كل وحدة لها مفتاحها حتى لا يختلط مطبخ البيت بمطبخ الاستراحة */
+const mk = (p, k) => (p.u && /^(task|driver)/.test(k) ? p.u + '~' + k : k);
 function make(type) {
   const c = PLACES[type], p = shape(blank(L(c.my[0], c.my[1]), type));
   if (c.rooms) Object.assign(p.tasks.rooms, JSON.parse(JSON.stringify(c.rooms)));
@@ -150,17 +168,20 @@ function shape(p) {
   const str = z => typeof z === 'string', obj = z => z && typeof z === 'object' && !Array.isArray(z), day = z => str(z) && Object.prototype.hasOwnProperty.call(DAYS, z);
   const text = (x, ks) => ks.forEach(k => { if (x[k] != null && !str(x[k])) x[k] = String(x[k]); });
   const o = (x, k, d) => { if (!x[k] || typeof x[k] !== 'object') x[k] = d; return x[k]; };
-  o(p, 'emergency', {}); o(p, 'media', {});
-  if (isDriver(p)) { o(p, 'driver', {}); o(p, 'driverRules', {}); if (!Array.isArray(p.trips)) p.trips = []; if (!Array.isArray(p.errands)) p.errands = [];
+  const driverShape = p => { o(p, 'driver', {}); o(p, 'driverRules', {}); if (!Array.isArray(p.trips)) p.trips = []; if (!Array.isArray(p.errands)) p.errands = [];
     p.trips = p.trips.filter(obj); p.errands = p.errands.filter(obj);
     p.trips.forEach(x => { text(x, ['id', 'time', 'ret', 'from', 'to', 'passengers', 'notes']); list(x, 'days', day); });
-    p.errands.forEach(x => { text(x, ['id', 'time', 'place', 'notes']); list(x, 'items', str); if (x.day && !day(x.day)) x.day = ''; });
-    return p; }
+    p.errands.forEach(x => { text(x, ['id', 'time', 'place', 'notes']); list(x, 'items', str); if (x.day && !day(x.day)) x.day = ''; }); };
+  const taskShape = p => {
+    ['rooms', 'custom', 'aiCustom', 'customI18n'].forEach(k => o(p.tasks, k, {}));
+    ['rooms', 'officeRooms', 'custom', 'aiCustom'].forEach(k => { const g = p.tasks[k]; if (obj(g)) Object.keys(g).forEach(r => list(g, r, k === 'aiCustom' ? obj : str)); }); };
+  o(p, 'emergency', {}); o(p, 'media', {});
+  if (isDriver(p)) { driverShape(p); delete p.units; return p; }
   ['home', 'schedule', 'appliances', 'products', 'rules', 'offdays', 'tasks'].forEach(k => o(p, k, {}));
-  ['rooms', 'custom', 'aiCustom', 'customI18n'].forEach(k => o(p.tasks, k, {}));
-  ['rooms', 'officeRooms', 'custom', 'aiCustom'].forEach(k => { const g = p.tasks[k]; if (obj(g)) Object.keys(g).forEach(r => list(g, r, k === 'aiCustom' ? obj : str)); });
+  taskShape(p);
   list(p.rules, 'forbiddenAreas', str); list(p.products, 'forbidden', str); list(p.home, 'people', str);
   if (isOffice(p) && !p.tasks.officeRooms) p.tasks.officeRooms = JSON.parse(JSON.stringify(OFFICE_DEF));
+  if (p.units && !p.u) { const g = p.type === 'villa' && obj(p.units) ? p.units : {}; Object.keys(g).forEach(u => { if (u === 'villa' || !UNITS.includes(u) || !obj(g[u])) delete g[u]; else if (u === 'driver') driverShape(g[u]); else { if (!obj(g[u].tasks)) g[u].tasks = {}; taskShape(g[u]); if (u === 'office') { if (!obj(g[u].tasks.officeRooms)) g[u].tasks.officeRooms = {}; if (!obj(g[u].hospitality)) g[u].hospitality = {}; } } }); if (Object.keys(g).length) p.units = g; else delete p.units; }
   return p;
 }
 function clean(p) {
@@ -228,9 +249,10 @@ async function hydrate(root) {
 const tasksOf = p => (isOffice(p) ? p.tasks.officeRooms : p.tasks.rooms) || {};
 const roomKeys = p => (isDriver(p) ? [] : (isOffice(p) ? OFFICE_ROOMS : HOME_ROOMS).filter(r => tasksOf(p)[r]));
 const roomName = (r, l) => tr(ROOM[r], l);
+const roomTitle = (p, r, l) => (p.u ? unitName(p.u, l) + ' · ' : '') + roomName(r, l);
 const roomCount = (p, r) => (tasksOf(p)[r] || []).length + (p.tasks.custom[r] || []).length + (p.tasks.aiCustom[r] || []).length;
 const taskOf = (r, id) => (TASKS[r] || []).find(t => t[0] === id);
-const shot = (p, r, id) => ((p.media || {})['taskmedia_' + r + '_' + id] || [])[0];
+const shot = (p, r, id) => ((p.media || {})[mk(p, 'taskmedia_' + r + '_' + id)] || [])[0];
 const FQN = { 1: ['sat'], 2: ['sun', 'wed'], 3: ['sun', 'tue', 'thu'], 4: ['sun', 'mon', 'wed', 'thu'], 5: ['sun', 'mon', 'tue', 'wed', 'thu'], 6: ['sat', 'sun', 'mon', 'tue', 'wed', 'thu'] };
 const fqKey = (r, c, x) => r + c + ':' + x;
 const dayName = (d, l) => tr(DAYS[d], l);
@@ -249,16 +271,20 @@ const hintPic = t => { const s = String(t).toLowerCase().replace(/[أإآ]/g, '�
 
 /* قائمة موحدة لكل ما على العامل فعله، لكل أنواع الملفات */
 function steps(p, l) {
-  if (isDriver(p)) return p.trips.slice().sort((a, b) => (a.time || '99').localeCompare(b.time || '99')).map(x => { const k = TRIPS[x.kind] || TRIPS.custom; return { k: 't' + x.id, room: 'driver', ic: k[0], txt: tr(k, l), sub: x.to || '', days: x.days && x.days.length && x.days.length < 7 ? x.days : null, time: clock(x.time, l), map: mapURL(x.toMap || x.to), trip: x }; });
+  const at = p.u ? p.u + '~' : '';
+  if (isDriver(p)) return p.trips.slice().sort((a, b) => (a.time || '99').localeCompare(b.time || '99')).map(x => { const k = TRIPS[x.kind] || TRIPS.custom; return { k: at + 't' + x.id, room: 'driver', ic: k[0], txt: tr(k, l), sub: x.to || '', days: x.days && x.days.length && x.days.length < 7 ? x.days : null, time: clock(x.time, l), map: mapURL(x.toMap || x.to), trip: x }; });
   const out = [];
   roomKeys(p).forEach(r => {
-    const on = tasksOf(p)[r] || [], sub = roomName(r, l);
-    (TASKS[r] || []).forEach(t => { if (on.includes(t[0])) { const m = shot(p, r, t[0]); out.push({ room: r, k: r + t[0], ic: t[1], img: m && m.type === 'image' ? m : null, vid: m && m.type === 'video' ? m : null, txt: tr(t, l), sub, days: fqDays(p, r + t[0]) }); } });
-    (p.tasks.custom[r] || []).forEach((c, i) => out.push({ room: r, k: r + 'c' + i, ic: hintPic(c), txt: custText(p, r, c, l), src: c, sub, days: fqDays(p, fqKey(r, 'c', c)) }));
-    (p.tasks.aiCustom[r] || []).forEach((x, i) => out.push({ room: r, k: r + 'a' + i, ic: hintPic(x.ar || x.en), txt: (l === 'id' ? x.id2 || x.en : x[l]) || x.en || x.ar || '', sub, days: fqDays(p, fqKey(r, 'a', x.ar || x.en)) }));
+    const on = tasksOf(p)[r] || [], sub = roomTitle(p, r, l);
+    (TASKS[r] || []).forEach(t => { if (on.includes(t[0])) { const m = shot(p, r, t[0]); out.push({ room: r, k: at + r + t[0], ic: t[1], img: m && m.type === 'image' ? m : null, vid: m && m.type === 'video' ? m : null, txt: tr(t, l), sub, days: fqDays(p, r + t[0]) }); } });
+    (p.tasks.custom[r] || []).forEach((c, i) => out.push({ room: r, k: at + r + 'c' + i, ic: hintPic(c), txt: custText(p, r, c, l), src: c, sub, days: fqDays(p, fqKey(r, 'c', c)) }));
+    (p.tasks.aiCustom[r] || []).forEach((x, i) => out.push({ room: r, k: at + r + 'a' + i, ic: hintPic(x.ar || x.en), txt: (l === 'id' ? x.id2 || x.en : x[l]) || x.en || x.ar || '', sub, days: fqDays(p, fqKey(r, 'a', x.ar || x.en)) }));
   });
   return out;
 }
+/* مهام اليوم لكل وحدات الملف، أو لوحدة واحدة إذا خصص الرابط لها */
+const partsOf = (p, u) => (u && inFile(p, u) ? [view(p, u)] : views(p));
+const todayAll = (p, l, u) => partsOf(p, u).flatMap(v => today(v, l));
 const today = (p, l) => { const d = DAY_ORDER[new Date().getDay()]; return steps(p, l).filter(s => !s.days || s.days.includes(d)); };
 function dayEvents(p, l) {
   const s = p.schedule || {}, q = [['wakeup', 'wakeup', 'clock'], ['workStart', 'work_start', 'sunrise'], ['breakfast', 'breakfast', 'egg'], ['lunch', 'lunch', 'plate'], ['middayRest', 'midday_rest', 'bed'], ['dinner', 'dinner', 'salad'], ['workEnd', 'work_end', 'sunset'], ['bedtime', 'bedtime', 'moon']];

@@ -21,7 +21,7 @@ function pkMerge(b, d) {
 function pack(p, l) {
   const q = JSON.parse(JSON.stringify(p)), b = blank('', p.type); [q, b].forEach(x => { ['id', 'media', 'cloud', 'track', 'nm'].forEach(k => delete x[k]); }); if (q.brand) q.brand = { n: q.brand.n, tel: q.brand.tel };
   /* الرابط الطويل يحمل لغة العامل والعربية والإنجليزية فقط */
-  if (l) { const few = o => { if (o) Object.keys(o).forEach(k => { if (!['_src', 'ar', 'en', l].includes(k)) delete o[k]; }); }; Object.values(q).forEach(x => { if (x && x.notesI18n) few(x.notesI18n); }); Object.values((q.tasks || {}).customI18n || {}).forEach(r => Object.values(r || {}).forEach(few)); }
+  if (l) { const few = o => { if (o) Object.keys(o).forEach(k => { if (!['_src', 'ar', 'en', l].includes(k)) delete o[k]; }); }; [q].concat(Object.values(q.units || {})).forEach(z => { Object.values(z).forEach(x => { if (x && x.notesI18n) few(x.notesI18n); }); Object.values((z.tasks || {}).customI18n || {}).forEach(r => Object.values(r || {}).forEach(few)); }); }
   return '2.' + LZString.compressToEncodedURIComponent(JSON.stringify([p.type, pkDiff(q, b) || {}]));
 }
 function unpack(code) {
@@ -30,14 +30,14 @@ function unpack(code) {
   else o = JSON.parse(LZString.decompressFromEncodedURIComponent(code));
   return clean(o);
 }
-const hashOf = () => { const h = location.hash, g = r => (h.match(r) || [])[1]; return { w: g(/[#&]w=([^&]+)/), t: g(/[#&]t=([^&]+)/), l: g(/[#&]l=([a-z]{2})/), r: g(/[#&]r=([a-z_]+)/), c: /[#&]c=1/.test(h) }; };
+const hashOf = () => { const h = location.hash, g = r => (h.match(r) || [])[1]; return { w: g(/[#&]w=([^&]+)/), t: g(/[#&]t=([^&]+)/), l: g(/[#&]l=([a-z]{2})/), r: g(/[#&]r=([a-z_]+)/), u: g(/[#&]u=([a-z_]+)/), c: /[#&]c=1/.test(h) }; };
 /* يفتح ملف العامل من الرابط */
 function openShared() {
   const h = hashOf(); if (!h.w) return false;
   let p = null; try { p = unpack(h.w); } catch (e) { p = null; }
   if (!p) return false;
-  const l = LANGS.includes(h.l) ? h.l : 'ar', ok = h.r && roomKeys(p).includes(h.r);
-  showWorker(p, l, ok ? { tab: 'house', room: h.r } : {});
+  const l = LANGS.includes(h.l) ? h.l : 'ar', ok = h.r && partsOf(p, h.u).some(v => roomKeys(v).includes(h.r));
+  showWorker(p, l, { lock: h.u, ...(ok ? { tab: 'house', room: h.r } : {}) });
   if (h.c && p.chat) openChat(p, l === 'ar' ? 'hi' : l, 'w');
   return true;
 }

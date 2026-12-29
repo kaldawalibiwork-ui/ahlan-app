@@ -6,7 +6,7 @@ const save = (name, rows) => { const a = document.createElement('a'), u = URL.cr
 let list = [];
 async function open() {
   const s = await api('stats'), t = s.t, days = Array.from({ length: 30 }, (_, i) => new Date(Date.now() + 108e5 - (29 - i) * 864e5).toISOString().slice(0, 10)), v = days.map(d => (s.d[d] || {}).new || 0), m = Math.max(1, ...v), td = s.d[days[29]] || {};
-  $('nums').replaceChildren(...[[t.new, 'ملف محفوظ على الخادم'], [t.acct, 'حساب'], [t.open, 'فتح من العمال'], [t.plus, 'تفعيل بريميوم'], [t.biz, 'تفعيل مكاتب'], [td.open, 'فتح اليوم']].map(x => { const d = document.createElement('div'), b = document.createElement('b'), z = document.createElement('small'); b.textContent = Number(x[0] || 0).toLocaleString('en-US'); z.textContent = x[1]; d.append(b, z); return d; }));
+  $('nums').replaceChildren(...[[t.new, 'ملف محفوظ على الخادم'], [t.acct, 'حساب'], [t.open, 'فتح من العمال'], [t.plus, 'تفعيل بريميوم'], [td.open, 'فتح اليوم']].map(x => { const d = document.createElement('div'), b = document.createElement('b'), z = document.createElement('small'); b.textContent = Number(x[0] || 0).toLocaleString('en-US'); z.textContent = x[1]; d.append(b, z); return d; }));
   $('ch').replaceChildren(...v.map((n, i) => { const e = document.createElement('i'); e.style.height = Math.round(n / m * 100) + '%'; e.title = days[i] + ': ' + n; return e; })); $('d0').textContent = days[0];
   list = []; for (let a = ''; ;) { const r = await api('contacts' + (a ? '?after=' + a : '')); list.push(...r.list); a = r.next; if (!a) break; } $('cn').textContent = list.length + ' شخص'; $('in').hidden = true; $('adm').hidden = false;
 }
