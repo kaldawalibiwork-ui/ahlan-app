@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      matrix: { api: [34, 36] }
+      matrix: { api: [34, 35, 36] }
     env:
       BUILD_NO: ${{ github.run_number }}
     defaults: { run: { working-directory: mobile } }
@@ -69,7 +69,7 @@ jobs:
           export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
           yes | sdkmanager --install "$IMG" emulator platform-tools > /dev/null
           echo no | avdmanager create avd -n t -k "$IMG" -d pixel_6 --force
-          nohup emulator -avd t -no-window -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 -cores 4 > "$RUNNER_TEMP/emu.log" 2>&1 &
+          nohup emulator -avd t -no-window -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 -cores 4 ${{ matrix.api != 36 && '-feature -Vulkan' || '' }} > "$RUNNER_TEMP/emu.log" 2>&1 &
           timeout 600 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -60 "$RUNNER_TEMP/emu.log"; ls -la /dev/kvm; exit 1; }
           adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0
           adb shell dumpsys package com.google.android.webview | grep -m1 versionName || true
