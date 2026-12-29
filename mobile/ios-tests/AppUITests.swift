@@ -53,17 +53,25 @@ final class AppUITests: XCTestCase {
         let wheels = app.pickerWheels
         XCTAssertTrue(wheels.firstMatch.waitForExistence(timeout: 10), app.debugDescription)
         let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX")
-        let at = Date().addingTimeInterval(130)
-/* ترتيب العجلات ينعكس مع العربية، فنعرف كل عجلة من قيمتها */
+        /* دقيقة من خانتين، لأن كتابة الآحاد في العجلة تختلف بين اللغات */
+        var at = Date().addingTimeInterval(180)
+        while Calendar.current.component(.minute, from: at) < 10 { at += 60 }
+        /* ترتيب العجلات ينعكس مع العربية، فنعرف كل عجلة من قيمتها */
         for i in 0..<wheels.count {
             let w = wheels.element(boundBy: i), v = "\(w.value ?? "") \(w.label)"
-            f.dateFormat = v.contains("AM") || v.contains("PM") ? "a" : v.contains("الساعة") || v.contains("clock") ? "h" : "mm"
+            let latin = v.contains("AM") || v.contains("PM"), arabic = ["ص", "م"].contains(w.value as? String ?? w.label) || ["ص", "م"].contains(w.label)
+            if latin || arabic {
+                let pm = Calendar.current.component(.hour, from: at) >= 12
+                w.adjust(toPickerWheelValue: latin ? (pm ? "PM" : "AM") : (pm ? "م" : "ص"))
+                continue
+            }
+            f.dateFormat = v.contains("الساعة") || v.contains("clock") ? "h" : "mm"
             w.adjust(toPickerWheelValue: f.string(from: at))
         }
         shot("3b-time")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)).tap()
         sleep(1); shot("3c-closed")
-        XCTAssertTrue(banner("عشر دقائق مع القرآن", 170), "لم يصل التذكير في موعده")
+        XCTAssertTrue(banner("عشر دقائق مع القرآن", at.timeIntervalSinceNow + 60), "لم يصل التذكير في موعده")
         shot("3d-arrived")
         XCTAssertFalse(banner("notifications", 3), "وصل أكثر من تذكير")
         sleep(6)
