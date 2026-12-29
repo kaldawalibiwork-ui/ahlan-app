@@ -54,7 +54,12 @@ final class AppUITests: XCTestCase {
         XCTAssertTrue(wheels.firstMatch.waitForExistence(timeout: 10), app.debugDescription)
         let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX")
         let at = Date().addingTimeInterval(130)
-        for (i, p) in ["h", "mm", "a"].enumerated() { f.dateFormat = p; wheels.element(boundBy: i).adjust(toPickerWheelValue: f.string(from: at)) }
+/* ترتيب العجلات ينعكس مع العربية، فنعرف كل عجلة من قيمتها */
+        for i in 0..<wheels.count {
+            let w = wheels.element(boundBy: i), v = "\(w.value ?? "") \(w.label)"
+            f.dateFormat = v.contains("AM") || v.contains("PM") ? "a" : v.contains("الساعة") || v.contains("clock") ? "h" : "mm"
+            w.adjust(toPickerWheelValue: f.string(from: at))
+        }
         shot("3b-time")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)).tap()
         sleep(1); shot("3c-closed")
