@@ -148,11 +148,28 @@ const plus=(ds,n)=>{const [y,m,d]=ds.split('-').map(Number);return day(new Date(
 /* ——— الحفظ: المتصفح أولًا، ومعه مزامنة خاصة إن فُتح داخل Claude ——— */
 const KEY='ashr-v1',fresh=()=>({done:{},cards:{},notes:{},acts:{},mins:{},rec:'Husary_128kbps',fs:1,at:0,mode:'auto',eve:false,dim:0,rs:1,goal:5,min:10,hif:{},when:'',seen:false});
 const valid=o=>o&&typeof o==='object'&&!Array.isArray(o)&&['done','cards','notes','acts','mins'].every(k=>o[k]&&typeof o[k]==='object');
+/* كل ما يأتي من نسخة محفوظة أو ملصوقة يُبنى من جديد: الحقول المعروفة وحدها، وبنوعها وحدودها */
+function tidy(o){
+  const f=fresh(),D8=/^\d{4}-\d\d-\d\d$/,ID=/^[\w:.-]{1,40}$/,num=(v,a,b,d)=>typeof v==='number'&&v>=a&&v<=b?v:d;
+  const map=(x,ok)=>{const r={};if(x&&typeof x==='object')for(const k of Object.keys(x).slice(0,20000)){if(!ID.test(k)||k==='__proto__')continue;const v=ok(x[k],k);if(v!==undefined)r[k]=v}return r},date=v=>D8.test(v)?String(v):undefined;
+  f.done=map(o.done,date);f.hif=map(o.hif,date);f.acts=map(o.acts,v=>v===1?1:date(v));
+  f.notes=map(o.notes,v=>typeof v==='string'?v.slice(0,20000):undefined);
+  f.mins=map(o.mins,(v,k)=>D8.test(k)?num(v,0,1440):undefined);
+  f.cards=map(o.cards,v=>v&&Number.isInteger(num(v.b,0,3))&&date(v.due)?{b:v.b,due:v.due}:undefined);
+  for(const[k,a,b]of[['fs',.5,3],['dim',0,90],['rs',1,114],['goal',3,7],['min',1,120]])f[k]=num(o[k],a,b,f[k]);
+  f.at=num(o.at,0,Date.now()+864e5,0);
+  if(/^[a-z]{2,8}$/.test(o.mode))f.mode=o.mode;
+  for(const k of['rec','when'])if(typeof o[k]==='string'&&/^[\w\u0621-\u064a ]{0,40}$/.test(o[k]))f[k]=o[k];
+  for(const k of['eve','seen'])f[k]=o[k]===true;
+  const p=o.prog;if(p&&ID.test(p.id)&&date(p.day)&&Number.isInteger(num(p.step,0,30)))f.prog={id:p.id,day:p.day,step:p.step,v:num(p.v,1,5)};
+  if(o.rem===true)f.rem=true;if(o.remAsk)f.remAsk=1;if(/^([01]\d|2[0-3]):[0-5]\d$/.test(o.remT))f.remT=o.remT;
+  return f;
+}
 let S=fresh();
-try{const o=JSON.parse(localStorage.getItem(KEY));if(valid(o))S={...S,...o}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(KEY));if(valid(o))S=tidy(o)}catch(e){}
 let cloud=null,tm=0;
 function merge(o){
-  if(!valid(o))return;
+  if(!valid(o))return;o=tidy(o);
   const newer=(o.at||0)>(S.at||0),a=newer?S:o,b=newer?o:S,r={...a,...b};
   for(const k of['done','cards','notes','acts','hif'])r[k]={...a[k],...b[k]};
   r.mins={...a.mins};for(const d in b.mins)r.mins[d]=Math.max(r.mins[d]||0,b.mins[d]||0);

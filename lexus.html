@@ -7,7 +7,7 @@
 <meta name="description" content="ليكسوس — نظام إدارة المكتب القانوني: العملاء، المواعيد، القضايا، المهام، والمستندات">
 <meta name="theme-color" content="#0f2a3f">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uUWagq0SPEpP2lx1WW9170/3QVp+5yQhNeXNlJrQdGY='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zHgBuRyYQaa8D3V79Xd4pK/P7f81uD/H9icQcpstULE='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>ليكسوس — إدارة المكتب القانوني</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f2a3f'/%3E%3Cpath d='M32 12l3 3-9 9 9 9-3 3-12-12z' fill='%23c9a24a'/%3E%3Ctext x='34' y='42' font-family='serif' font-size='26' font-weight='700' fill='%23c9a24a'%3EL%3C/text%3E%3C/svg%3E">
 <style>
@@ -299,9 +299,11 @@ const ITER=600000, MIN_PASS=8;      // 150000 للرموز المنشأة قبل
 async function deriveKey(pass,saltB64,iter){
   // أقفال أُنشئت بصيغة "الدورات$الملح" في نسخة سابقة
   if(saltB64.includes("$")){const p=saltB64.split("$");iter=+p[0];saltB64=p[1];}
+  iter=iter===undefined?150000:Math.floor(+iter);
+  if(!(iter>=1000&&iter<=5000000))throw new Error("ملف غير صالح");   // رقم ضخم في نسخة خبيثة يجمّد المتصفح
   const salt=b64.dec(saltB64);
   const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);
-  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:iter||150000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
 }
 async function encObj(key,obj){
   const iv=crypto.getRandomValues(new Uint8Array(12));
@@ -359,13 +361,19 @@ const safeUrl=u=>/^https?:\/\//i.test(String(u||"").trim())?String(u).trim():"";
 const okId=x=>/^[\w-]{1,64}$/.test(String(x));
 /* تنقية البيانات المستوردة: المعرّفات والألوان تدخل في HTML بلا تهريب */
 function cleanState(s){
-  const arr=x=>(Array.isArray(x)?x:[]).filter(i=>i&&typeof i==="object");
+  const arr=x=>(Array.isArray(x)?x:[]).filter(i=>i&&typeof i==="object"&&!Array.isArray(i)).slice(0,20000);
+  const text=(o,ks)=>ks.forEach(k=>{const v=o[k];o[k]=typeof v==="string"||typeof v==="number"?String(v).slice(0,20000):"";});
+  const st=s.settings&&typeof s.settings==="object"&&!Array.isArray(s.settings)?s.settings:{};text(st,["calcUrl","minutesUrl","office"].filter(k=>k in st));s.settings=st;
   const id=x=>{if(!okId(x.id))x.id=uid();return x;};
   s.clients=arr(s.clients).map(id);
   s.clients.forEach(c=>{
     if(!/^#[0-9a-f]{3,8}$/i.test(c.color||""))delete c.color;
+    text(c,["name","phone","email","type","notes"]);if(!c.name.trim())c.name="عميل بلا اسم";
     ["cases","appointments","tasks"].forEach(k=>{c[k]=arr(c[k]).map(id);});
-    c.docs=arr(c.docs).filter(d=>okId(d.fileId));c.docs.forEach(d=>{d.size=+d.size||0;});
+    c.docs=arr(c.docs).filter(d=>okId(d.fileId));c.docs.forEach(d=>{d.size=+d.size||0;text(d,["name","ext","added"]);});
+    c.cases.forEach(x=>text(x,["title","number","status","court","type","notes"]));
+    c.appointments.forEach(x=>text(x,["title","date","location","notes"]));
+    c.tasks.forEach(x=>{text(x,["title","due","notes"]);x.done=x.done===true;});
   });
   return s;
 }
@@ -517,7 +525,7 @@ function drawClients(q){
     return `<div class="client-tile" data-client="${c.id}">
       <div class="avatar" style="background:${c.color||colorFor(c.id)}">${esc(initials(c.name))}</div>
       <div class="name">${esc(c.name)}</div>
-      <div class="meta">${esc(c.type||"عميل")}${c.phone?" • "+arNum(esc(c.phone)):""}</div>
+      <div class="meta">${esc(c.type||"عميل")}${c.phone?" • "+esc(arNum(c.phone)):""}</div>
       <div class="badges">
         ${openCases?`<span class="badge">${arNum(openCases)} قضية</span>`:""}
         ${dueTasks?`<span class="badge due">${arNum(dueTasks)} مهمة</span>`:""}
@@ -568,7 +576,7 @@ function renderClient(){
       <button class="back" id="backBtn">→ رجوع</button>
       <div class="avatar" style="width:52px;height:52px;font-size:1.2rem;margin:0;background:${c.color||colorFor(c.id)}">${esc(initials(c.name))}</div>
       <div><h1 style="margin:0">${esc(c.name)}</h1>
-        <div style="color:var(--muted);font-size:.9rem">${esc(c.type||"عميل")}${c.phone?" • "+arNum(esc(c.phone)):""}${c.email?" • "+esc(c.email):""}</div></div>
+        <div style="color:var(--muted);font-size:.9rem">${esc(c.type||"عميل")}${c.phone?" • "+esc(arNum(c.phone)):""}${c.email?" • "+esc(c.email):""}</div></div>
       <span style="flex:1"></span>
       <button class="btn sm ghost" id="editClient">تعديل</button>
       <button class="btn sm ghost" id="delClient" style="color:var(--danger)">حذف</button>
@@ -619,7 +627,7 @@ function drawTab(c,tab){
         const lbl=x.status==="closed"?"منتهية":x.status==="hold"?"معلّقة":"جارية";
         return `<div class="row"><span class="dot"></span>
           <div class="main"><div class="t">${esc(x.title)} <span class="pill ${pill}">${lbl}</span></div>
-          <div class="s">${x.number?"رقم: "+arNum(esc(x.number)):""}${x.court?" • "+esc(x.court):""}${x.type?" • "+esc(x.type):""}${x.notes?"<br>"+esc(x.notes):""}</div></div>
+          <div class="s">${x.number?"رقم: "+esc(arNum(x.number)):""}${x.court?" • "+esc(x.court):""}${x.type?" • "+esc(x.type):""}${x.notes?"<br>"+esc(x.notes):""}</div></div>
           <div class="actions"><button class="mini-btn" data-ec="${x.id}">✎</button><button class="mini-btn danger" data-dc="${x.id}">🗑</button></div></div>`;
       }).join(""):emptyBox("لا قضايا مسجّلة")}</div>`;
     $("#addC").onclick=()=>caseModal(c.id);

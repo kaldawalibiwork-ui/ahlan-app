@@ -9,7 +9,7 @@ const save0=save;
 save=()=>{save0();mirror();planRem()};
 async function restore(){
   const r=await quietly(call('Preferences','get',{key:KEY}));if(!r?.value)return;
-  try{const o=JSON.parse(r.value);if(valid(o)&&(o.at||0)>(S.at||0)){S={...fresh(),...o};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}applyMode();if(!ses)draw()}}catch(e){}
+  try{const o=JSON.parse(r.value);if(valid(o)&&(o.at||0)>(S.at||0)){S=tidy(o);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}applyMode();if(!ses)draw()}}catch(e){}
 }
 
 /* التذكير: ثلاثون يومًا مقبلة تتجدد عند كل فتح، ولا يأتي في يوم أتممت درسه */
@@ -85,6 +85,7 @@ document.addEventListener('visibilitychange',wake);
 if(nat){
   Cap.addListener('App','backButton',goBack);
   Cap.addListener('LocalNotifications','localNotificationActionPerformed',()=>{if(!ses){tab='today';tl=null;rv=null;draw()}});
-  restore().then(()=>planRem()).finally(()=>quietly(call('SplashScreen','hide')));
+  /* شاشة البداية تنتظر استعادة التقدم وحدها، لا جدولة التذكير */
+  restore().finally(()=>quietly(call('SplashScreen','hide'))).then(()=>planRem());
 }
 window.__app={get S(){return S},remList,goBack,panel,nat};

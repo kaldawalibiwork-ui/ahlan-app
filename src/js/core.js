@@ -198,7 +198,7 @@ function clean(p) {
   const q = walk(p, 0); q.media = {};
   if (br && typeof br === 'object' && br.n) q.brand = { n: String(br.n).slice(0, 60), tel: String(br.tel || '').slice(0, 20), logo: /^data:image\/(png|jpeg|webp);base64,[\w+/=]{1,80000}$/.test(br.logo || '') ? br.logo : '' };
   Object.keys(m || {}).forEach(k => { const a = (Array.isArray(m[k]) ? m[k] : []).filter(z => z && (z.vid || /^data:(image\/(png|jpe?g|webp|gif)|video\/[\w.+-]+)[;,]/i.test(z.data || ''))).map(z => ({ type: z.type === 'video' ? 'video' : 'image', vid: z.vid ? String(z.vid) : undefined, data: z.data, ...(/^[\w-]{8,32}$/.test(z.mid || '') ? { mid: z.mid, n: Math.min(60, Math.max(1, z.n | 0)), mime: /^(image|video)\/[\w.+-]+$/.test(z.mime || '') ? z.mime : 'image/jpeg' } : {}) })); if (a.length) q.media[k] = a; });
-  q.type = q.type === 'driver' || q.type === 'office' || PLACES[q.type] ? q.type : 'villa';
+  q.type = q.type === 'driver' || Object.keys(PLACES).includes(q.type) ? q.type : 'villa';
   q.name = String(q.name || '').slice(0, 80);
   if (q.type !== 'driver' && (!q.home || typeof q.home !== 'object')) return null;
   return shape(q);

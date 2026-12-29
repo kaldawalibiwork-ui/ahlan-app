@@ -6,6 +6,7 @@ exclude:
   - tools
   - security
   - quran-src
+  - mobile
   - dist
   - build.py
   - wrangler.jsonc

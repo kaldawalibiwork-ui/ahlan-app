@@ -5,6 +5,8 @@
 ```
 node tools/security-check.mjs                    # الكود وتاريخ Git والمكتبات
 node tools/security-check.mjs https://الموقع     # ومعها الموقع المنشور
+node tools/attack-pages.mjs                     # هجوم فعلي على الصفحات بملفات وروابط خبيثة
+node tools/attack-server.mjs http://localhost:8790 مفتاح_محلي   # هجوم على نسخة محلية من الخادم
 ```
 
 صفحتا `lexus.html` و `quran.html` يحميهما CSP ببصمة السكربت. بعد أي تعديل عليهما شغل `python3 security/check.py --fix`، وإلا توقفت الصفحة. البيانات المستوردة في ليكسوس تمر على `cleanState()`، والروابط على `safeUrl()`.

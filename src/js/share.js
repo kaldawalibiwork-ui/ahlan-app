@@ -65,7 +65,7 @@ ACT.showCode = () => { const c = pack(cur()); sheet('<h2>' + L('كود المل�
 ACT.codeCopy = () => copy($('#codeOut').value, L('نسخنا الكود', 'Code copied'));
 
 /* ---------- الملف التفاعلي: نفس شاشة العامل، ومعها الصور المستخدمة فقط ---------- */
-const GCSP = () => '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src https://translate.googleapis.com https://api.mymemory.translated.net https://ntfy.sh' + (cloudy() ? ' ' + SITE + ' ' + SITE.replace(/^http/, 'ws') : '') + '; base-uri \'none\'; form-action \'none\'">';
+const GCSP = () => '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'' + CFG.sum + '\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src https://translate.googleapis.com https://api.mymemory.translated.net https://ntfy.sh' + (cloudy() ? ' ' + SITE + ' ' + SITE.replace(/^http/, 'ws') : '') + '; base-uri \'none\'; form-action \'none\'">';
 async function buildGuide(p, l, u) {
   toast(L('نجهز الملف', 'Preparing the file')); await translateProfile(p).catch(() => 0);
   const q = JSON.parse(JSON.stringify(p)), br = brandOf(p); delete q.cloud; delete q.track; delete q.nm; if (isPlus()) q.nm = 1; if (br) q.brand = br;

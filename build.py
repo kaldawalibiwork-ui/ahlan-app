@@ -5,6 +5,7 @@
   2) dist/                    نسخة الويب الخفيفة التي ينشرها Cloudflare مع الخادم server/worker.js
 """
 import base64, hashlib, json, os, pathlib, shutil
+SUM = lambda t: 'sha256-' + base64.b64encode(hashlib.sha256(t.encode()).digest()).decode()
 R = pathlib.Path(__file__).resolve().parent; S = R / 'src'; D = R / 'dist'
 b64 = lambda p: base64.b64encode(p.read_bytes()).decode()
 rd = lambda *n: '\n'.join((S / x).read_text('utf-8').strip() for x in n)
@@ -22,9 +23,11 @@ def fill(t, o):
     for k, v in o.items(): t = t.replace('{{%s}}' % k, v)
     assert '{{' not in t.split('<body')[0], 'خانة ناقصة'; return t
 
+PRINT = SUM('print()'); CORE = SUM(SRC['core'])   # البصمات: لا يعمل في الصفحة سكربت غير سكربتها
+
 # ---------- 1) الملف الواحد. ضع AHLAN_SITE=https://عنوانك ليستفيد من الخادم أيضا ----------
 site = os.environ.get('AHLAN_SITE', '').rstrip('/')
-one = fill((S / 'index.html').read_text('utf-8'), {**SRC, 'icon': 'data:image/webp;base64,' + b64(S / 'img/i-house.webp'), 'font': faces(lambda f: 'data:font/woff2;base64,' + b64(S / 'font' / f)), 'img': js({p.stem: b64(p) for p in imgs}), 'cfg': js({'api': 1, 'site': site} if site else {}), 'site': ' ' + site + ' ' + site.replace('http', 'ws', 1) if site else ''})
+one = fill((S / 'index.html').read_text('utf-8'), {**SRC, 'sums': "'%s' '%s' 'unsafe-hashes' '%s'" % (CORE, SUM(SRC['app']), PRINT), 'icon': 'data:image/webp;base64,' + b64(S / 'img/i-house.webp'), 'font': faces(lambda f: 'data:font/woff2;base64,' + b64(S / 'font' / f)), 'img': js({p.stem: b64(p) for p in imgs}), 'cfg': js({'sum': CORE, **({'api': 1, 'site': site} if site else {})}), 'site': ' ' + site + ' ' + site.replace('http', 'ws', 1) if site else ''})
 for n in ('index.html', 'ahlan.html'): (R / n).write_text(one, 'utf-8')
 
 # ---------- 2) نسخة الويب ----------
@@ -39,7 +42,7 @@ T = {'ar': {'title': 'أهلا | بيتك يشرح نفسه للعامل بلغ�
 web = (S / 'web/index.html').read_text('utf-8')
 hero = lambda t: '<div id="seo"><main><section class="hero"><div class="wrap"><div class="hero-t"><h1>%(h)s</h1><p>%(p)s</p><div class="cta"><a class="btn big" href="#files">%(b)s</a></div></div><div class="villa"><img src="%(v)s" width="1300" height="994" alt="" fetchpriority="high"></div></div></section></main></div>' % {**t, 'v': img['r-villa']}
 def page(l, body, robots='index,follow'):
-    t = T[l]; return fill(web, {'lang': l, 'dir': t['dir'], 'title': t['title'], 'desc': t['desc'], 'path': t['path'], 'og': t['og'], 'loc': {'ar': 'ar_SA', 'en': 'en_US'}[l], 'robots': robots, 'villa': img['r-villa'], 'farab': fonts['alexandria-arabic-wght-normal.woff2'], 'img': js(img), 'cfg': js({'api': 1, 'sw': 1, 'lang': l}), 'body': body, **{'u' + k: v for k, v in u.items()}})
+    t = T[l]; return fill(web, {'lang': l, 'dir': t['dir'], 'title': t['title'], 'desc': t['desc'], 'path': t['path'], 'og': t['og'], 'loc': {'ar': 'ar_SA', 'en': 'en_US'}[l], 'robots': robots, 'villa': img['r-villa'], 'farab': fonts['alexandria-arabic-wght-normal.woff2'], 'img': js(img), 'cfg': js({'api': 1, 'sw': 1, 'lang': l, 'sum': CORE}), 'body': body, **{'u' + k: v for k, v in u.items()}})
 (D / 'index.html').write_text(page('ar', hero(T['ar'])), 'utf-8'); (D / 'en/index.html').write_text(page('en', hero(T['en'])), 'utf-8')
 shell = page('ar', '', 'noindex'); (D / 'shell.html').write_text(shell, 'utf-8'); (D / '404.html').write_text(shell, 'utf-8')
 adm = {'ucss': u['css'], 'ufont': u['font'], 'uadmin': put('a', 'admin.js', (S / 'web/admin.js').read_bytes()), 'house': img['i-house']}
@@ -50,8 +53,7 @@ for p in (S / 'web').iterdir():
 pre = ['/', '/shell', *u.values(), fonts['alexandria-arabic-wght-normal.woff2'], fonts['alexandria-latin-wght-normal.woff2'], img['r-villa'], img['i-house'], img['i-list']]
 ver = hashlib.sha256((js(pre) + shell + js(img)).encode()).hexdigest()[:10]
 (D / 'sw.js').write_text((S / 'web/sw.js').read_text('utf-8').replace('{{ver}}', ver).replace('{{pre}}', js(pre)), 'utf-8')
-PRINT = base64.b64encode(hashlib.sha256(b'print()').digest()).decode()
-csp = "default-src 'self'; script-src 'self' 'unsafe-hashes' 'sha256-%s'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self' %%HOST%% https://translate.googleapis.com https://api.mymemory.translated.net; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" % PRINT
+csp = "default-src 'self'; script-src 'self' 'unsafe-hashes' '%s'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self' %%HOST%% https://translate.googleapis.com https://api.mymemory.translated.net; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" % PRINT
 (D / '_headers').write_text('/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), geolocation=(), payment=(), microphone=(self)\n  Strict-Transport-Security: max-age=31536000\n  Cross-Origin-Opener-Policy: same-origin\n  Cross-Origin-Resource-Policy: same-origin\n  Content-Security-Policy: ' + csp.replace('%HOST% ', '') + '\n/a/*\n  Cache-Control: public, max-age=31536000, immutable\n/i/*\n  Cache-Control: public, max-age=31536000, immutable\n/admin/*\n  Cache-Control: no-store\n  X-Robots-Tag: noindex\n/sw.js\n  Cache-Control: no-cache\n', 'utf-8')
 size = lambda *p: sum((D / x.lstrip('/')).stat().st_size for x in p) // 1024
 print('ok  ملف واحد', len(one.encode()) // 1024, 'KB | الويب: كود', size(u['core'], u['app'], u['css']), 'KB، خط', size(*fonts.values()), 'KB، صور', sum(p.stat().st_size for p in imgs) // 1024, 'KB تنزل عند الحاجة فقط')

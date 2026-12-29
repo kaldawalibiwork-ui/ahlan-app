@@ -15,4 +15,4 @@ $('in').onsubmit = e => { e.preventDefault(); K = $('key').value.trim(); go(); }
 $('mk').onsubmit = async e => { e.preventDefault(); try { $('out').value = (await api('codes', { kind: $('kind').value, n: +$('n').value })).list.join('\n'); } catch (x) { $('out').value = x.message; } };
 $('cp').onclick = () => { $('out').select(); navigator.clipboard.writeText($('out').value); };
 $('dl').onclick = () => $('out').value && save('ahlan-codes.csv', ['code'].concat($('out').value.split('\n')));
-$('ct').onclick = () => save('ahlan-contacts.csv', ['contact,date'].concat(list.map(x => '"' + String(x.c).replace(/^[=+@-]/, "'$&").replace(/"/g, '""') + '",' + new Date(x.at).toISOString().slice(0, 10))));
+$('ct').onclick = () => save('ahlan-contacts.csv', ['contact,date'].concat(list.map(x => '"' + String(x.c).replace(/^[\s=+@-]/, "'$&").replace(/"/g, '""') + '",' + new Date(x.at).toISOString().slice(0, 10))));
