@@ -1,0 +1,26 @@
+name: Live site
+on:
+  workflow_run:
+    workflows: [pages build and deployment]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: live
+  cancel-in-progress: true
+jobs:
+  live:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.66.1 && "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+      - run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node tools/live-check.mjs https://kaldawalibiwork-ui.github.io/ahlan-app/
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: live-screens, path: 'live-*.png', if-no-files-found: ignore }

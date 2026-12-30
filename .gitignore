@@ -24,3 +24,4 @@ mobile/www/
 *.jks
 *.p12
 *.mobileprovision
+live-*.png
