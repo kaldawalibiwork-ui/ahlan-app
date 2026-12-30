@@ -70,15 +70,16 @@ final class AppUITests: XCTestCase {
         let own = NSPredicate(format: "label IN %@", ["Cancel", "إلغاء", "Save", "حفظ", "Move", "نقل", "Print", "طباعة", "Close", "إغلاق"])
         var seen = false
         for _ in 0..<Int(wait) where !seen {
-            seen = !e.exists || !e.isHittable || app.navigationBars.count > 0 || app.popovers.count > 0 || app.staticTexts["ahlan-qr"].exists || app.buttons.matching(own).allElementsBoundByIndex.contains { b in !web.buttons.allElementsBoundByIndex.contains { $0.frame == b.frame } }
+            seen = !e.exists || !e.isHittable || app.navigationBars.count > 0 || app.popovers.count > 0 || app.staticTexts["ahlan-qr"].exists || app.buttons.matching(own).count > web.buttons.matching(own).count
             if !seen { sleep(1) }
         }
         if !seen {
             shot("not-covered"); continueAfterFailure = true
-            XCTFail(why + ". على الشاشة: " + app.staticTexts.allElementsBoundByIndex.suffix(8).map { $0.label }.joined(separator: " | "))
+            XCTFail(why + ". على الشاشة: " + String(app.debugDescription.suffix(3000)))
             continueAfterFailure = false
         }
-        print("NOTE bars \(app.navigationBars.count) popovers \(app.popovers.count) buttons " + app.buttons.allElementsBoundByIndex.suffix(8).map { $0.label }.joined(separator: " | "))
+        /* لا نقرأ الأزرار واحدا واحدا هنا: نافذة النظام تتغير أثناء القراءة فيسقط الاختبار */
+        print("NOTE bars \(app.navigationBars.count) popovers \(app.popovers.count)")
         sleep(4)
     }
 
@@ -117,5 +118,7 @@ final class AppUITests: XCTestCase {
 
         /* الطباعة من نافذة الآيفون نفسها */
         tap("ورقة للطباعة"); covered(button("ورقة للطباعة"), 40, "لم تفتح نافذة الطباعة"); shot("8-print")
+        /* معاينة الصفحات تتأخر في المحاكي، فنصورها بعد مهلة لنرى أن الورقة ليست فارغة */
+        sleep(45); shot("9-print-pages")
     }
 }
