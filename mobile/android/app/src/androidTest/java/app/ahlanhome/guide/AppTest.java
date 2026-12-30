@@ -88,7 +88,11 @@ public class AppTest {
     private void closeSystemWindow(String what) throws Exception {
         waitFront(false, "لم تفتح نافذة " + what);
         Thread.sleep(1500);
-        for (int i = 0; i < 4 && !front(); i++) press();
+        /* النافذة قد تتأخر في الاختفاء. ضغطة زائدة تصغر التطبيق نفسه */
+        for (int i = 0; i < 4 && !front(); i++) {
+            press();
+            for (int k = 0; k < 24 && !front(); k++) Thread.sleep(250);
+        }
         waitFront(true, "لم تقفل نافذة " + what);
     }
 
@@ -159,7 +163,7 @@ public class AppTest {
 
     @Test
     public void layoutStaysInsideTheScreen() throws Exception {
-        until("!!document.querySelector('.villa.ready')", 30);
+        until("document.querySelector('.villa.ready')?true:'still '+document.querySelector('.villa').dataset.still", 40);
         js("document.querySelector('[data-a=start][data-v=villa]').click()");
         for (String t : new String[] { "edit", "share", "files", "home" }) {
             js("(location.hash='" + t + "',1)");

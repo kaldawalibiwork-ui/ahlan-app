@@ -70,7 +70,7 @@ final class AppUITests: XCTestCase {
         let own = NSPredicate(format: "label IN %@", ["Cancel", "إلغاء", "Save", "حفظ", "Move", "نقل", "Print", "طباعة", "Close", "إغلاق"])
         var seen = false
         for _ in 0..<Int(wait) where !seen {
-            seen = !e.exists || !e.isHittable || app.navigationBars.count > 0 || app.popovers.count > 0 || app.buttons.matching(own).allElementsBoundByIndex.contains { b in !web.buttons.allElementsBoundByIndex.contains { $0.frame == b.frame } }
+            seen = !e.exists || !e.isHittable || app.navigationBars.count > 0 || app.popovers.count > 0 || app.staticTexts["ahlan-qr"].exists || app.buttons.matching(own).allElementsBoundByIndex.contains { b in !web.buttons.allElementsBoundByIndex.contains { $0.frame == b.frame } }
             if !seen { sleep(1) }
         }
         if !seen {

@@ -54,7 +54,7 @@ function demoQR() { try { return '<img alt="QR" src="' + qrImg(online() ? here()
 function homeInit() {
   const ta = $('#cmd'); ta.value = L(EX[0][3], EX[0][4]); ta.oninput = homeCmd; micInput($('#cmdMic'), ta, homeCmd);
   houseInit(); homeCmd(); homeDemo(); homeWeek(); clearInterval(H.t);
-  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) H.t = setInterval(() => { if (S.page !== 'home') return clearInterval(H.t); if (document.hidden || H.hold || $('.sheet')) return; const o = ['hi', 'tl', 'id', 'am', 'bn', 'ur', 'sw']; H.i = (H.i + 1) % DEMO.length; H.l = o[(o.indexOf(H.l) + 1) % o.length]; homeDemo(); }, 4200);
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) H.t = setInterval(() => { if (S.page !== 'home') return clearInterval(H.t); if (document.hidden || H.hold || Date.now() - lastTouch < 1500 || $('.sheet')) return; const o = ['hi', 'tl', 'id', 'am', 'bn', 'ur', 'sw']; H.i = (H.i + 1) % DEMO.length; H.l = o[(o.indexOf(H.l) + 1) % o.length]; homeDemo(); }, 4200);
   $('#fone').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; H.hold = 1; const a = b.dataset.p; if (a === 'say') speak(demoStep(H.i, H.l).txt, H.l, b); else { H.i = (H.i + (a === 'ok' ? 1 : DEMO.length - 1)) % DEMO.length; homeDemo(); } };
 }
 function homeDemo() {

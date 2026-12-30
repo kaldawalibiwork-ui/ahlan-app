@@ -80,6 +80,14 @@ for (const os of ['android', 'ios']) {
   ok('erase removes everything', await p.evaluate(() => __app.S.profiles.length === 0 && !localStorage.getItem('ahlan_guest')) && !d.pref.ahlan && !Object.keys(d.file).some((k) => /media/.test(k)), Object.keys(d.file) + ' ' + d.pref.ahlan);
   await p.context().close();
 }
+{ /* الآيفون يبلع بعض الضغطات: تنفذ مرة واحدة، ولا تتكرر، ولا تنفذ عند التمرير */
+  const p = await open(phone('ios'), 440, 956, { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148', isMobile: true });
+  await p.evaluate(() => { window.__n = 0; ACT.probe = () => { window.__n++; }; const b = document.createElement('button'); b.dataset.a = 'probe'; b.id = 'pb'; document.body.append(b); });
+  const touch = (list) => p.evaluate(async (l) => { window.__n = 0; const b = document.getElementById('pb'); for (const [k, x, w] of l) { if (k === 'click') b.click(); else b.dispatchEvent(new PointerEvent(k, { bubbles: true, isPrimary: true, pointerType: 'touch', clientX: x, clientY: 5 })); await new Promise((r) => setTimeout(r, w || 20)); } await new Promise((r) => setTimeout(r, 900)); return window.__n; }, list);
+  ok('tap: swallowed click runs once', await touch([['pointerdown', 5], ['pointerup', 5]]) === 1); ok('tap: normal click runs once', await touch([['pointerdown', 5], ['pointerup', 5], ['click']]) === 1);
+  ok('tap: cancelled touch runs once', await touch([['pointerdown', 5], ['pointercancel', 5]]) === 1); ok('tap: a swipe runs nothing', await touch([['pointerdown', 5], ['pointermove', 40], ['pointerup', 40]]) === 0); ok('tap: a long press runs nothing', await touch([['pointerdown', 5, 750], ['pointerup', 5]]) === 0);
+  await p.locator('.hero [data-a=new]').tap(); await p.waitForTimeout(700); ok('tap: real touch opens the file once', await p.evaluate(() => __app.S.page === 'edit' && __app.S.profiles.length === 1)); await p.context().close();
+}
 console.log('screen edges'); // security-ok: أداة فحص لا تنشر
 for (const [w, h] of [[360, 740], [390, 844], [430, 932], [820, 1180], [844, 390]]) {
   const d = phone('ios'), p = await open(d, w, h), r = [];

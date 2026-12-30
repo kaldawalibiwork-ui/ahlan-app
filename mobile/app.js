@@ -99,12 +99,4 @@ if (nat) {
   new MutationObserver(() => requestAnimationFrame(bars)).observe(document.body, { childList: true, subtree: true });
   addEventListener('DOMContentLoaded', () => { restoreBox().finally(() => { ready = true; mirrorNow(); quiet(sys('SplashScreen', 'hide')); }); });
 }
-/* الآيفون يلغي أحيانا لمسة في أول ثوان بعد الفتح. إن ألغيت وحدها بسرعة والإصبع لم يتحرك نفذنا الزر مرة واحدة */
-const early = new AbortController(); setTimeout(() => early.abort(), 15000);
-if (nat && !droid) addEventListener('pointerdown', d => {
-  const b = d.target.closest && d.target.closest('button,a'), y = scrollY, off = new AbortController(), on = (e, f) => addEventListener(e, f, { capture: true, passive: true, signal: off.signal }), stop = () => off.abort();
-  if (!b || d.pointerType !== 'touch') return;
-  on('pointermove', m => { if (Math.hypot(m.clientX - d.clientX, m.clientY - d.clientY) > 8) stop(); }); on('scroll', stop); on('click', stop); on('pointerdown', stop);
-  on('pointercancel', c => c.timeStamp - d.timeStamp > 450 ? stop() : setTimeout(() => { if (!off.signal.aborted && !document.hidden && scrollY === y && b.isConnected && !b.disabled) { stop(); b.click(); } }, 300));
-}, { capture: true, passive: true, signal: early.signal });
 window.__app = { get S() { return S; }, goBack, nat, mirrorNow, IDB, cur, linkOf, download: (...a) => download(...a), showDoc: (...a) => showDoc(...a) };

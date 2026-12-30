@@ -90,6 +90,18 @@ function ask(q, yes, fn) {
 
 /* ---------- توزيع الأحداث: لا توجد أوامر داخل الوسوم ---------- */
 const ACT = {}, SET = {};
+/* الآيفون يبلع الضغطة إذا تغير شيء في الصفحة لحظة اللمس. إن رفع الإصبع مكانه ولم تصل الضغطة نفذناها مرة واحدة */
+let lastTouch = 0, eaten = 0;
+['pointerdown', 'pointerup'].forEach(k => addEventListener(k, () => { lastTouch = Date.now(); }, { capture: true, passive: true }));
+if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent))) {
+  addEventListener('click', e => { if (e.isTrusted && Date.now() < eaten) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  addEventListener('pointerdown', d => {
+    const b = d.target.closest && d.target.closest('button,a'), y = scrollY, off = new AbortController(), on = (k, f) => addEventListener(k, f, { capture: true, passive: true, signal: off.signal }), stop = () => off.abort();
+    if (!b || d.pointerType !== 'touch' || !d.isPrimary) return;
+    const lost = u => { if (u.timeStamp - d.timeStamp > 600) return stop(); setTimeout(() => { if (off.signal.aborted || document.hidden || scrollY !== y || !b.isConnected || b.disabled) return; stop(); eaten = Date.now() + 800; b.click(); }, 350); };
+    on('pointermove', m => { if (Math.hypot(m.clientX - d.clientX, m.clientY - d.clientY) > 8) stop(); }); ['scroll', 'click', 'pointerdown'].forEach(k => on(k, stop)); on('pointerup', lost); on('pointercancel', lost);
+  }, { capture: true, passive: true });
+}
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && ACT[b.dataset.a] && !b.disabled) ACT[b.dataset.a](b.dataset.v, b, e); });
 document.addEventListener('change', e => { const b = e.target.closest('[data-c]'); if (b && ACT[b.dataset.c]) ACT[b.dataset.c](b, e); });
 document.addEventListener('submit', e => { const f = e.target.closest('[data-s]'); if (f) { e.preventDefault(); ACT[f.dataset.s](f, e); } });
