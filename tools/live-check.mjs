@@ -6,7 +6,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const U = process.argv[2], root = new URL('../', import.meta.url); let bad = 0;
 const ok = (n, c, x = '') => { if (!c) bad++; process.stdout.write((c ? '  ok   ' : '  FAIL ') + n + (c ? '' : '  -> ' + String(x).slice(0, 300)) + '\n'); };
 const get = (p) => fetch(U + p + '?t=' + Date.now(), { redirect: 'follow' });
-let same = false; for (let i = 0; i < 12 && !same; i++) { same = (await (await get('')).text()) === readFileSync(new URL('index.html', root), 'utf8'); if (!same) await new Promise((r) => setTimeout(r, 15000)); }
+let same = false; for (let i = 0; i < 40 && !same; i++) { same = (await (await get('')).text()) === readFileSync(new URL('index.html', root), 'utf8'); if (!same) await new Promise((r) => setTimeout(r, 15000)); }
 ok('the live page is the tested file', same);
 for (const p of ['privacy.html', 'sw.js', 'pwa/manifest.webmanifest']) ok(p, (await get(p)).status === 200);
 for (const p of ['mobile/package.json', 'mobile/app.js', 'src/js/core.js', 'server/worker.js', 'build.py', 'CLAUDE.md', 'wrangler.jsonc', 'tools/security-check.mjs', '.git/config', '.env']) { const s = (await get(p)).status; ok('not published: ' + p, s === 404, s); }
