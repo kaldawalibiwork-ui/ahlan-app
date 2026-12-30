@@ -583,7 +583,7 @@ const ayat=(l,f)=>l.v.map((v,i)=>`<span class="ay" data-n="${l.a+i}">${f(v,i)} $
 const bas=l=>l.a===1&&l.s!==1?`<div class="q mute" style="font-size:22px">${D.basmala}</div>`:'';
 
 let mr=null,recU='';
-async function recT(){if(mr)return mr.stop();const o=ses;try{const s=await navigator.mediaDevices.getUserMedia({audio:true});if(ses!==o||o.step!==6)return s.getTracks().forEach(t=>t.stop());const ch=[];stop();mr=new MediaRecorder(s);mr.ondataavailable=e=>ch.push(e.data);mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());if(recU)URL.revokeObjectURL(recU);recU=URL.createObjectURL(new Blob(ch,{type:mr.mimeType}));mr=null;if(ses?.step===6)draw()};mr.start();o.msg='';draw()}
+async function recT(){if(mr)return mr.stop();const o=ses;try{const s=await navigator.mediaDevices.getUserMedia({audio:true});if(ses!==o||o.step!==6)return s.getTracks().forEach(t=>t.stop());const ch=[];stop();mr=new MediaRecorder(s);mr.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());if(recU)URL.revokeObjectURL(recU);const bl=new Blob(ch,{type:mr.mimeType});recU=bl.size?URL.createObjectURL(bl):'';mr=null;if(ses?.step===6){if(!recU)ses.msg='انقطع التسجيل ولم يصل صوت. اضغط "ابدأ التسجيل" مرة أخرى.';draw()}};mr.start();o.msg='';draw()}
   catch(e){mr=null;if(ses){ses.msg='لا يمكن الوصول إلى الميكروفون هنا. اسمح به في المتصفح، أو افتح ملف البرنامج مباشرة. ويمكنك التسميع بلا تسجيل.';draw()}}}
 function cards(st=ses.step){const l=ses.l,G=(i,j)=>l.g.find(g=>g[0]===i&&g[1]===j);
   switch(st){
