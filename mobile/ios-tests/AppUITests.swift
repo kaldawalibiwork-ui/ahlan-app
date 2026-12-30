@@ -112,7 +112,7 @@ final class AppUITests: XCTestCase {
         /* الملف باق بعد إغلاق التطبيق */
         let mine = web.links["ملفي"].firstMatch
         XCTAssertTrue(mine.waitForExistence(timeout: 60)); pageVisible(); mine.tap()
-        XCTAssertTrue(web.staticTexts["بيتي"].firstMatch.waitForExistence(timeout: 15), "ضاع الملف بعد إعادة الفتح"); shot("7-files")
+        XCTAssertTrue(button("بيتي").waitForExistence(timeout: 15), "ضاع الملف بعد إعادة الفتح"); shot("7-files")
         tap("أرسله")
 
         /* الطباعة من نافذة الآيفون نفسها */

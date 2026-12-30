@@ -45,7 +45,7 @@ const over = (p) => p.evaluate(() => document.documentElement.scrollWidth - inne
 
 for (const os of ['android', 'ios']) {
   console.log(os); const d = phone(os); let p = await open(d); // security-ok: أداة فحص لا تنشر
-  ok('splash hidden', d.did('SplashScreen.hide').length === 1);
+  await p.waitForTimeout(400); ok('splash hidden once, soon', d.did('SplashScreen.hide').length === 1);
   ok('no sign in, no prices', await p.evaluate(() => !document.querySelector('[data-a=account],[data-a=plans],.price') && !/تسجيل دخولك|ريال/.test(document.body.innerText)));
   await p.click('[data-a=start][data-v=villa]'); await p.waitForTimeout(700);
   ok('file kept in the phone', JSON.parse(JSON.parse(d.pref.ahlan).ahlan_guest).profiles.length === 1);

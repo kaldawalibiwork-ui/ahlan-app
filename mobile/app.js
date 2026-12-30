@@ -93,10 +93,17 @@ let barS = '';
 /* محرك أندرويد قبل 140 لا يصل إلى حواف الشاشة، فيبقى الشريطان بلون الإطار الفاتح وأيقوناتهما داكنة دائما */
 const framed = droid && +(/Chrome\/(\d+)/.exec(navigator.userAgent)?.[1] || 0) < 140;
 function bars() { const s = !framed && document.querySelector('.peek') && !document.querySelector('.sheet.full') ? 'DARK' : 'LIGHT'; if (s !== barS) { barS = s; quiet(sys('SystemBars', 'setStyle', { style: s, ...(droid ? { bar: 'StatusBar' } : {}) })); } }
+/* شاشة البداية تبقى حتى تظهر صورة البيت وتنزل القائمة تحت الساعة، وبحد أقصى ثانيتين ونصف */
+async function dressed() {
+  const nap = ms => new Promise(r => setTimeout(r, ms)), im = document.querySelector('.villa img'), probe = document.createElement('i');
+  probe.style.cssText = 'position:fixed;visibility:hidden;height:var(--st)'; document.body.append(probe);
+  const edge = async () => { while (!droid && probe.isConnected && !probe.offsetHeight) await nap(50); };
+  await Promise.race([Promise.all([im ? im.decode().catch(() => 0) : 0, edge()]), nap(2500)]); probe.remove();
+}
 if (nat) {
   Cap.addListener('App', 'backButton', goBack);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); mirrorNow(); } });
   new MutationObserver(() => requestAnimationFrame(bars)).observe(document.body, { childList: true, subtree: true });
-  addEventListener('DOMContentLoaded', () => { restoreBox().finally(() => { ready = true; mirrorNow(); quiet(sys('SplashScreen', 'hide')); }); });
+  addEventListener('DOMContentLoaded', () => { restoreBox().finally(() => { ready = true; mirrorNow(); dressed().catch(() => 0).then(() => quiet(sys('SplashScreen', 'hide'))); }); });
 }
 window.__app = { get S() { return S; }, goBack, nat, mirrorNow, IDB, cur, linkOf, download: (...a) => download(...a), showDoc: (...a) => showDoc(...a) };
