@@ -86,7 +86,7 @@ jobs:
       - name: Tests on the phone
         timeout-minutes: 20
         run: |
-          cd android; ./gradlew --no-daemon -q :app:connectedDebugAndroidTest || { tail -40 "$RUNNER_TEMP/emu.log"; exit 1; }
+          cd android; ./gradlew --no-daemon -q :app:connectedDebugAndroidTest || { python3 -c "import glob,xml.etree.ElementTree as E;[print(c.get('name'),'=>',f.text[:900]) for x in glob.glob('app/build/outputs/androidTest-results/connected/debug/TEST-*.xml') for c in E.parse(x).iter('testcase') for f in c.findall('failure')]"; tail -40 "$RUNNER_TEMP/emu.log"; exit 1; }
           # Gradle also reports success when the phone goes away in the middle, so count the tests
           grep -h '<testsuite ' app/build/outputs/androidTest-results/connected/debug/TEST-*.xml | tee /dev/stderr | grep -q 'tests="7" failures="0" errors="0" skipped="0"' || { free -m; sudo dmesg | tail -15; tail -40 "$RUNNER_TEMP/emu.log"; exit 1; }
       - name: Release build opens on the phone
