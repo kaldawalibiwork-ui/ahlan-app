@@ -30,12 +30,11 @@ const fail = e => ({ none: L('ما لقينا حسابا بهذا البريد �
 const planName = k => (k ? L('بريميوم', 'Premium') : L('مجاني', 'Free'));
 ACT.account = (v, b, e, next) => {
   closeAll(); CL.next = next || null; const U = S.user;
-  if (U && (U.auth || !cloudy())) {
-    if (!cloudy()) return sheet('<h2 dir="ltr">' + esc(U.id) + '</h2><p>' + L('ملفاتك محفوظة على هذا الجهاز تحت هذا الحساب', 'Your files are kept on this device under this account') + '</p><button type="button" class="btn soft wide" data-a="logout">' + L('تسجيل الخروج', 'Sign out') + '</button>', 'small');
+  if (!cloudy()) return;
+  if (U && U.auth) {
     const k = planNow(), d = new Date(U.until || 0);
     return sheet('<h2 dir="ltr">' + esc(U.id) + '</h2><button type="button" class="planrow" data-a="plans">' + pic(k ? 'sparkle' : 'house') + '<span><b>' + planName(k) + '</b><small>' + (k ? L('حتى ', 'until ') + d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear() : L('ترقية', 'Upgrade')) + '</small></span></button>' + menuHTML([['redeem', 'key', L('عندي كود تفعيل', 'I have an activation code')], ['passNew', 'lock', L('غير كلمة المرور', 'Change password')], ['logout', 'door', L('تسجيل الخروج', 'Sign out')], ['delAcct', 'bin', L('احذف حسابي وملفاتي من الخادم', 'Delete my account and server files')]]), 'small');
   }
-  if (!cloudy()) return sheet('<h2>' + L('تسجيل الدخول', 'Sign in') + '</h2><p>' + L('بريدك أو جوالك حتى تكون لك ملفاتك الخاصة على هذا الجهاز', 'Your email or phone keeps your files separate on this device') + '</p><form data-s="login"><input class="in" id="loginId" name="u" dir="ltr" autocomplete="username" inputmode="email" placeholder="name@mail.com / 05X XXX XXXX" autofocus><button class="btn wide">' + L('دخول', 'Sign in') + '</button></form><button type="button" class="lnk" data-close>' + L('أكمل بدون حساب', 'Continue without an account') + '</button>', 'small');
   signSheet(U || store.get('ahlan_had') ? 'in' : 'new', U ? U.id : '');
 };
 function signSheet(mode, id) {
@@ -55,9 +54,6 @@ ACT.signGo = f => busy(f, async () => {
   const lang = S.lang, wl = S.wl; S.profiles = []; S.cur = null; load(); S.lang = lang; S.wl = wl; const have = new Set(S.profiles.map(p => p.id)); guest.forEach(p => { if (!have.has(p.id) && !(p.cloud && S.profiles.some(x => x.cloud && x.cloud.id === p.cloud.id))) S.profiles.push(p); }); keepLocal(); if (from !== boxKey()) store.del(from);
   const nx = CL.next; CL.next = null; closeAll(); toast(nw ? L('حسابك جاهز', 'Your account is ready') : L('أهلا بك', 'Welcome back')); go('files', true); vaultSync().then(() => { if (S.page === 'files' && !$('.sheet')) route(true); pullAll(S.profiles.filter(p => p.cloud).slice(-15)); }); if (nx) nx();
 });
-/* نسخة الملف الواحد: الدخول يفصل الملفات على نفس الجهاز فقط */
-ACT.login = f => { const v = f.u.value.trim(); if (!goodId(v)) return toast(L('اكتب بريدا أو رقم جوال صحيحا', 'Enter a valid email or phone')); const g = S.user ? [] : S.profiles; S.user = { id: v, type: v.includes('@') ? 'email' : 'phone', since: Date.now() }; keepUser(); S.profiles = []; S.cur = null; load();
-  if (g.length && !S.profiles.length) S.profiles = JSON.parse(JSON.stringify(g)); save(); closeAll(); go('files', true); toast(L('أهلا بك', 'Welcome')); };
 ACT.logout = async () => {
   closeAll(); const U = S.user; keepLocal();
   if (U && U.auth) { await vaultSync(); for (const p of S.profiles) await cloudSync(p); await vaultSync(); /* لا نمسح نسخة الجهاز إلا إذا وصل كل شيء */ if (S.user === U && S.profiles.every(p => p.cloud && store.get(baseKey(p)) === JSON.stringify(strip(p)))) { S.profiles.forEach(p => { if (p.cloud) store.del(baseKey(p)); }); store.del(boxKey()); } }

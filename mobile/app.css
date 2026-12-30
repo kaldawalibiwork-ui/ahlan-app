@@ -1,0 +1,11 @@
+/* إضافات نسخة التطبيق فقط: حواف الشاشة ومنع سلوك المتصفح */
+:root{--st:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--sb:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none}
+body{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+button,nav,.logo{-webkit-user-select:none;user-select:none}
+.top,.bar-top{padding-top:var(--st)}
+.peek{padding-top:calc(.6rem + var(--st))}
+.sheet{padding-top:max(1rem,var(--st))}.sheet.side,.sheet.full{padding-top:0}
+.full .sheet-in{padding-top:var(--st)}
+@media(min-width:601px){.side .sheet-in{padding-top:var(--st)}}
+@media(max-width:600px){.sheet{padding-top:0}.sheet-in{max-height:calc(94dvh - var(--st))}.side .sheet-in,.chat .sheet-in{height:calc(96dvh - var(--st));max-height:none}.full .sheet-in{height:100dvh;max-height:none}}

@@ -51,10 +51,12 @@ check('9  the API is not open to every site', find(/access-control-allow-origin[
 check('16 no weak password hashing', find(/createHash\(['"](md5|sha1)['"]\)|\bmd5\(/i));
 
 // 12: libraries
-if (existsSync('package-lock.json')) {
-  let v = null; try { v = JSON.parse(sh('npm', ['audit', '--json', '--package-lock-only'])).metadata.vulnerabilities; } catch { /* no network */ }
-  if (!v) warn.push('12 npm audit did not run'); else check('12 no known holes in the libraries', v.total ? [JSON.stringify(v)] : []);
-} else good.push('12 no npm libraries');
+const locks = ['.', 'mobile'].filter((d) => existsSync(join(d, 'package-lock.json')));
+for (const d of locks) {
+  let v = null; try { v = JSON.parse(sh('npm', ['audit', '--json', '--package-lock-only', '--prefix', d])).metadata.vulnerabilities; } catch { /* no network */ }
+  if (!v) warn.push(`12 npm audit did not run (${d})`); else check(`12 no known holes in the libraries (${d})`, v.total ? [JSON.stringify(v)] : []);
+}
+if (!locks.length) good.push('12 no npm libraries');
 
 // Live site
 const url = process.argv[2];

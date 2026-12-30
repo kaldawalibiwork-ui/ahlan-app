@@ -5,7 +5,7 @@
 const CL = { cfg: null, rep: {}, run: {}, t: {}, vt: 0, err: '' };
 const cloudy = () => !!API && !!(window.crypto && crypto.subtle);
 const online = () => /^https?:$/.test(location.protocol) || !!SITE;
-const homePath = () => (/^\/(g|own|take)\//.test(location.pathname) ? '/' : location.pathname), siteBase = () => (SITE ? SITE + '/' : location.origin + homePath());
+const homePath = () => (/^\/(g|own|take)\//.test(location.pathname) ? '/' : location.pathname), siteBase = () => (SITE ? SITE + '/' : location.origin + homePath()), here = () => (SITE ? SITE + '/' : location.href.split('#')[0]);
 const rnd64 = n => lvB(crypto.getRandomValues(new Uint8Array(n)));
 const digest = async x => new Uint8Array(await crypto.subtle.digest('SHA-256', typeof x === 'string' ? new TextEncoder().encode(x) : x));
 const hexOf = b => Array.from(b).map(x => ('0' + x.toString(16)).slice(-2)).join('');

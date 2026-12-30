@@ -1,0 +1,190 @@
+name: Mobile app
+on:
+  push:
+    paths: [mobile/**, src/**, build.py, tools/attack-pages.mjs, .github/workflows/mobile.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && npm audit
+      - run: python3 ../build.py
+      - run: npm install --no-save playwright@1.66.1 && npx playwright install --with-deps chromium
+      - run: node test.mjs
+      - name: Attack the site and the app with hostile files, links and answers
+        run: NODE_PATH=$PWD/node_modules node ../tools/attack-pages.mjs
+      - run: node art.mjs screens
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-check-pictures
+          path: mobile/store
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { api: [34, 35, 36] }
+    env:
+      BUILD_NO: ${{ github.run_number }}
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci && python3 ../build.py && npx cap sync android
+      - name: Upload key, when the store secrets exist
+        env:
+          KEY64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          P1: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          P2: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          AL: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          [ -n "$KEY64" ] || { echo "::notice::No store key yet: this build is for direct install, not for Google Play"; exit 0; }
+          echo "$KEY64" | base64 -d > "$RUNNER_TEMP/upload.keystore"
+          { echo "UPLOAD_KEYSTORE=$RUNNER_TEMP/upload.keystore"; echo "UPLOAD_STORE_PASSWORD=$P1"; echo "UPLOAD_KEY_PASSWORD=$P2"; echo "UPLOAD_KEY_ALIAS=$AL"; } >> "$GITHUB_ENV"
+      - name: Build
+        run: cd android && chmod +x gradlew && ./gradlew --no-daemon -q assembleRelease bundleRelease assembleDebug assembleDebugAndroidTest
+      # assembleRelease runs the blocking lint checks. The full lint report crashes in this Android tools version (SDK 37), so it is left out.
+      - if: matrix.api == 36
+        uses: actions/upload-artifact@v4
+        with:
+          name: ahlan-android
+          path: |
+            mobile/android/app/build/outputs/apk/release/app-release.apk
+            mobile/android/app/build/outputs/bundle/release/app-release.aab
+      - name: Phone emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); export PATH="$SM:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          IMG="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          yes | sdkmanager --install "$IMG" emulator platform-tools > /dev/null
+          echo no | avdmanager create avd -n t -k "$IMG" -d pixel_6 --force
+          nohup emulator -avd t -no-window -no-boot-anim -no-snapshot -gpu ${{ matrix.api == 34 && 'swangle_indirect' || 'swiftshader_indirect' }} -memory 3072 -cores 4 -feature -Vulkan > "$RUNNER_TEMP/emu.log" 2>&1 &
+          timeout 600 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -60 "$RUNNER_TEMP/emu.log"; ls -la /dev/kvm; exit 1; }
+          adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0
+          # A phone that has just started is still installing its own services. Begin once they are done, five minutes at most
+          for i in $(seq 30); do L=$(adb shell cat /proc/loadavg | cut -d' ' -f1); echo "load $L"; awk "BEGIN{exit !($L<3)}" && break; sleep 10; done
+          adb shell dumpsys package com.google.android.webview | grep -m1 versionName || true
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Tests on the phone
+        timeout-minutes: 20
+        run: |
+          cd android; ./gradlew --no-daemon -q :app:connectedDebugAndroidTest || { tail -40 "$RUNNER_TEMP/emu.log"; exit 1; }
+          # Gradle also reports success when the phone goes away in the middle, so count the tests
+          grep -h '<testsuite ' app/build/outputs/androidTest-results/connected/debug/TEST-*.xml | tee /dev/stderr | grep -q 'tests="7" failures="0" errors="0" skipped="0"' || { free -m; sudo dmesg | tail -15; tail -40 "$RUNNER_TEMP/emu.log"; exit 1; }
+      - name: Release build opens on the phone
+        timeout-minutes: 8
+        run: |
+          mkdir -p shots; adb uninstall app.ahlanhome.guide || true; adb logcat -c
+          adb install -r android/app/build/outputs/apk/release/app-release.apk
+          adb shell monkey -p app.ahlanhome.guide -c android.intent.category.LAUNCHER 1
+          sleep 20; adb exec-out screencap -p > shots/release.png
+          # The page text reaches the screen reader tree a little after the first request
+          for i in $(seq 12); do adb shell uiautomator dump /sdcard/u.xml && adb pull /sdcard/u.xml shots/u.xml; grep -q "صمم ملف بيتك" shots/u.xml && break; sleep 4; done
+          adb logcat -d > shots/log.txt
+          adb shell pidof app.ahlanhome.guide
+          ! grep -E "FATAL EXCEPTION" shots/log.txt
+          grep -q "صمم ملف بيتك" shots/u.xml
+          adb shell cmd uimode night yes; sleep 4; adb exec-out screencap -p > shots/release-dark.png
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-check-${{ matrix.api }}
+          path: |
+            mobile/shots
+            mobile/android/app/build/reports
+            mobile/android/app/build/outputs/androidTest-results
+
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { device: phone, pick: 'iPhone 1[0-9] Pro Max' }
+          - { device: pad, pick: 'iPad Pro 13' }
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && python3 ../build.py && npx cap sync ios && xcodebuild -version
+      - name: Device build
+        if: matrix.device == 'phone'
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath dd-dev CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=$((100 + ${{ github.run_number }})) build | tail -40
+        shell: bash -eo pipefail {0}
+      - name: Unsigned iPhone file
+        if: matrix.device == 'phone'
+        run: mkdir -p ipa/Payload && cp -R dd-dev/Build/Products/Release-iphoneos/App.app ipa/Payload/ && (cd ipa && zip -qry ahlan-unsigned.ipa Payload)
+      - if: matrix.device == 'phone'
+        uses: actions/upload-artifact@v4
+        with: { name: ahlan-iphone, path: mobile/ipa/ahlan-unsigned.ipa }
+      - name: Tests on the simulator
+        shell: bash -eo pipefail {0}
+        run: |
+          gem list -i xcodeproj > /dev/null || gem install xcodeproj --no-document
+          ruby ios-tests/add_target.rb
+          pick() { xcrun simctl list devices available | grep -E "$1" | tail -1 | grep -oE '[0-9A-F-]{36}'; }
+          D=$(pick '${{ matrix.pick }}'); echo "$D"
+          xcodebuild build-for-testing -project ios/App/App.xcodeproj -scheme Check -destination "id=$D" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO | tail -15
+          echo "DEVICE=$D" >> "$GITHUB_ENV"; mkdir -p shots
+          xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme Check -destination "id=$D" -derivedDataPath dd -skip-testing:AppUITests/AppUITests/testFreshTap -resultBundlePath ${{ matrix.device }}.xcresult | tee shots/xcodebuild.log | grep -E "error:|Test Case|Executed|TEST EXECUTE"
+      # The simulator has been running for a while by now, so a lost tap here would be the app's own fault
+      - name: First tap after a fresh install, four times
+        if: always() && env.DEVICE != ''
+        shell: bash -o pipefail {0}
+        run: |
+          bad=0
+          for i in 1 2 3 4; do
+            # xcodebuild may shut the simulator down when it ends, and a shut simulator removes nothing
+            xcrun simctl bootstatus "$DEVICE" -b > /dev/null
+            # The simulator keeps the saved files after the app is removed, so clear it as well
+            xcrun simctl terminate "$DEVICE" app.ahlanhome.guide || true
+            xcrun simctl spawn "$DEVICE" defaults delete app.ahlanhome.guide || true
+            xcrun simctl uninstall "$DEVICE" app.ahlanhome.guide || { echo "error: the app was not removed, so this is not a fresh install"; bad=1; }
+            xcrun simctl spawn "$DEVICE" defaults read app.ahlanhome.guide 2>&1 | cut -c1-200 || true
+            xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme Check -destination "id=$DEVICE" -derivedDataPath dd -only-testing:AppUITests/AppUITests/testFreshTap -resultBundlePath "fresh$i.xcresult" | tee "shots/fresh$i.log" | grep -E "error:|Test Case.*(passed|failed)" || bad=1
+            grep -q "TEST EXECUTE SUCCEEDED" "shots/fresh$i.log" || bad=1
+          done
+          exit $bad
+      - if: always()
+        run: for d in phone pad fresh1 fresh2 fresh3 fresh4; do [ -d $d.xcresult ] && xcrun xcresulttool export attachments --path $d.xcresult --output-path shots/$d || true; done
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-check-${{ matrix.device }}
+          path: mobile/shots
+
+  # A draft release is visible only to people who can write to this repository
+  draft:
+    needs: [web, android, ios]
+    if: ${{ always() && !cancelled() && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: a }
+      - env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          mkdir out; find a -name '*.apk' -o -name '*.aab' -o -name '*.ipa' | while read -r f; do cp "$f" out/; done
+          for d in a/*-check*; do [ -d "$d" ] && (cd "$d" && zip -qr "$GITHUB_WORKSPACE/out/$(basename "$d").zip" .); done
+          gh release create "ahlan-app-${{ github.run_number }}" out/* --draft --target "$GITHUB_SHA" --title "Ahlan app ${{ github.run_number }}" --notes "Automatic draft for testing. web: ${{ needs.web.result }}, android: ${{ needs.android.result }}, ios: ${{ needs.ios.result }}"

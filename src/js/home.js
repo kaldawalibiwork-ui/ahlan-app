@@ -12,9 +12,10 @@ function logo() { return '<a class="logo" href="#home">' + pic('house') + '<b>' 
 function topbar(on) {
   return '<header class="top"><div class="wrap">' + logo() + '<nav><a href="#files"' + (on === 'files' ? ' aria-current="page"' : '') + '>' + (S.profiles.length > 1 ? L('ملفاتي', 'My files') + '<i>' + S.profiles.length + '</i>' : L('ملفي', 'My file')) + '</a><button type="button" data-a="big" aria-label="' + L('تكبير الخط', 'Larger text') + '">' + L('ع+', 'A+') + '</button><button type="button" data-a="flip" lang="' + (S.lang === 'ar' ? 'en' : 'ar') + '">' + L('English', 'العربية') + '</button><button type="button" class="btn small" data-a="new">' + L('صمم ملفك', 'Make your file') + '</button></nav></div></header>';
 }
-function footer() { return '<footer class="foot"><div class="wrap">' + logo() + '<p>' + L('أنت تقولها بالعربي وحنا نفهمهم', 'You say it your way. They get it in theirs') + '</p><nav><button type="button" data-a="plans">' + L('الباقات', 'Plans') + '</button><button type="button" data-a="help">' + L('مساعدة', 'Help') + '</button><button type="button" data-a="privacy">' + L('الخصوصية', 'Privacy') + '</button><button type="button" data-a="terms">' + L('الشروط', 'Terms') + '</button><button type="button" data-a="credits">' + L('الحقوق', 'Credits') + '</button><a href="mailto:' + HELP.mail + '">' + L('راسلنا', 'Email us') + '</a></nav></div></footer>'; }
+function footer() { return '<footer class="foot"><div class="wrap">' + logo() + '<p>' + L('أنت تقولها بالعربي وحنا نفهمهم', 'You say it your way. They get it in theirs') + '</p><nav>' + (cloudy() ? '<button type="button" data-a="plans">' + L('الباقات', 'Plans') + '</button>' : '') + '<button type="button" data-a="help">' + L('مساعدة', 'Help') + '</button><button type="button" data-a="privacy">' + L('الخصوصية', 'Privacy') + '</button><button type="button" data-a="terms">' + L('الشروط', 'Terms') + '</button><button type="button" data-a="credits">' + L('الحقوق', 'Credits') + '</button><a href="mailto:' + HELP.mail + '">' + L('راسلنا', 'Email us') + '</a></nav></div></footer>'; }
 
 const faq = () => [
+  ...(cloudy() ? [] : [[L('أحتاج أسجل دخول؟', 'Do I need to sign in?'), L('لا. تفتح وتبدأ وكل شي ينحفظ على جهازك', 'No. Open it and start. Everything is kept on your device')]]),
   [L('العامل يحتاج تطبيق أو حساب؟', 'Do they need an app or an account?'), L('لا. يضغط الرابط أو يصور الباركود ويفتح على طول', 'No. They tap the link or scan the code and it opens')],
   [L('وإذا غيرت المهام؟', 'What if I change the tasks?'), cloudy() ? L('يتحدث عنده نفس الملف. الرابط والباركود ما يتغيرون', 'The same file updates for them. The link and code stay the same') : L('أرسل له الملف من جديد وخلاص', 'Send the file again and that is it')],
   [L('وإذا جاء عامل ثاني بلغة ثانية؟', 'And if someone new speaks another language?'), L('نفس الملف يفتح بتسع لغات. يختار لغته ويبدأ', 'The same file opens in nine languages. They pick theirs and start')],
@@ -40,7 +41,7 @@ function pageHome() {
 
     + '<section class="spots"><div class="wrap"><h2>' + L('كل أماكنك<br>في ملف واحد', 'All your places<br>in one file') + '</h2><div class="places">' + UNITS.map(placeCard).join('') + '</div></div></section>'
 
-    + '<section class="price"><div class="wrap"><h2>' + L('ابدأ مجانا<br>وكبر لما تحتاج', 'Start free<br>Upgrade any time') + '</h2><div id="plans">' + plansHTML() + '</div></div></section>'
+    + (cloudy() ? '<section class="price"><div class="wrap"><h2>' + L('ابدأ مجانا<br>وكبر لما تحتاج', 'Start free<br>Upgrade any time') + '</h2><div id="plans">' + plansHTML() + '</div></div></section>' : '')
 
     + '<section class="end"><div class="wrap two"><div><h2>' + L('أسئلة سريعة', 'Quick answers') + '</h2><div class="faq">' + faq().map(q => '<details name="faq"><summary>' + q[0] + '</summary><p>' + q[1] + '</p></details>').join('') + '</div></div><div class="end-a">' + art('villa') + '<button type="button" class="btn big" data-a="new">' + L('صمم ملف بيتك الآن', 'Make your home file now') + '</button></div></div></section>'
     + '</main>' + footer() + helpFab();
@@ -48,7 +49,7 @@ function pageHome() {
 const placeCard = k => '<button type="button" class="place" data-a="start" data-v="' + k + '" style="--t:' + (TINT[PLACES[k].art] || '#DDEFFC') + '">' + art(PLACES[k].art) + '<b>' + L(PLACES[k].ar, PLACES[k].en) + '</b></button>';
 /* رمز حقيقي: يفتح صفحة الموقع نفسها */
 function qrImg(text, size, level) { const d = document.createElement('div'); new QRCode(d, { text, width: size, height: size, colorDark: '#14304F', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel[level || 'L'] }); return d.querySelector('canvas').toDataURL('image/png'); }
-function demoQR() { try { return '<img alt="QR" src="' + qrImg(online() ? location.href.split('#')[0] : 'Ahlan', 320, 'M') + '">'; } catch (e) { return ''; } }
+function demoQR() { try { return '<img alt="QR" src="' + qrImg(online() ? here() : 'Ahlan', 320, 'M') + '">'; } catch (e) { return ''; } }
 
 function homeInit() {
   const ta = $('#cmd'); ta.value = L(EX[0][3], EX[0][4]); ta.oninput = homeCmd; micInput($('#cmdMic'), ta, homeCmd);
@@ -94,17 +95,19 @@ ACT.big = () => { const b = !document.documentElement.classList.contains('big');
 ACT.flip = () => { S.lang = S.lang === 'ar' ? 'en' : 'ar'; keepLocal(); if (location.pathname === '/en/' && S.lang === 'ar') history.replaceState(null, '', '/' + location.hash); route(true); };
 const points = (h, a) => sheet('<h2>' + h + '</h2><ul class="plain">' + a.filter(Boolean).map(x => '<li>' + x + '</li>').join('') + '</ul><button class="btn" data-close>' + L('تمام', 'Got it') + '</button>', 'small');
 ACT.privacy = () => points(L('خصوصيتك', 'Your privacy'), [
-  cloudy() ? L('ملفك يتشفر على جهازك قبل ما ينحفظ عندنا. المفتاح داخل رابطك فقط وما نقدر نقرأ ملفك', 'Your file is encrypted on your device before we store it. The key is only in your link, so we cannot read your file') : L('ملفاتك محفوظة على جهازك أنت وليس عندنا نسخة منها', 'Your files are kept on your own device. We hold no copy'),
+  cloudy() ? L('ملفك يتشفر على جهازك قبل ما ينحفظ عندنا. المفتاح داخل رابطك فقط وما نقدر نقرأ ملفك', 'Your file is encrypted on your device before we store it. The key is only in your link, so we cannot read your file') : L('ملفاتك محفوظة على جهازك أنت وليس عندنا نسخة منها. بدون حساب ولا إعلانات ولا تتبع', 'Your files are kept on your own device and we hold no copy. No account, no ads, no tracking'),
+  !cloudy() && L('إذا ضاع الجهاز أو حذفت التطبيق ضاعت الملفات. احفظ نسخة احتياطية من الخيارات', 'If the device is lost or the app is removed, the files go with it. Save a backup from Options'),
   cloudy() && L('نحفظ مع الملف المشفر وقت آخر فتح وعدد الزيارات بدون أسماء', 'With the encrypted file we keep the time it was last opened, and visit counts with no names'),
   cloudy() && L('بريدك أو جوالك في الحساب يتحول إلى رمز. ما نحفظه مقروءا إلا إذا وافقت تستقبل جديدنا. ومعه بصمة لشبكتك تحمي حسابك من التخمين', 'The email or phone on your account is turned into a code. We only store it readable if you agree to hear from us. We also keep a code of your network to guard against password guessing'),
   L('النص اللي تكتبه بنفسك يرسل إلى خدمة ترجمة خارجية حتى نترجمه. المهام الجاهزة مترجمة عندنا ولا ترسل', 'Text you type yourself is sent to an outside translation service. Ready-made tasks are already translated and never sent'),
   cloudy() ? L('رسائل المحادثة مشفرة وتنحذف بعد 30 يوما من آخر رسالة', 'Chat messages are encrypted and deleted 30 days after the last one') : L('رسائل المحادثة عن بعد مشفرة وتمر عبر خدمة ntfy.sh والمفتاح داخل ملفك فقط', 'Remote chat messages are encrypted and pass through ntfy.sh. The key is only inside your file'),
   L('من عنده الرابط أو الباركود يقدر يفتح الملف فلا تنشره للعامة', 'Anyone with the link or QR code can open the file, so do not post it in public'),
+  !API && online() && '<a target="_blank" rel="noopener" href="' + siteBase() + 'privacy.html">' + L('سياسة الخصوصية كاملة', 'Full privacy policy') + '</a>',
   cloudy() && L('إذا انتهى عمل العامل أوقف الرابط القديم من صفحة الإرسال. وتقدر تحذف ملفك أو حسابك في أي وقت', 'When someone leaves, stop the old link from the Send page. You can delete a file or your account at any time')]);
 ACT.terms = () => points(L('الشروط', 'Terms'), [
   L('أهلا أداة ترتب المهام وتترجمها. الاتفاق مع العامل ومعاملته مسؤوليتك', 'Ahlan organises and translates tasks. Your agreement with the worker and how you treat them is your responsibility'),
   L('ما تكتبه بنفسك يترجم آليا وقد يخطئ. راجع التعليمات المهمة مثل الأدوية والغاز بنفسك', 'What you type is machine translated and can be wrong. Check important instructions such as medicine and gas yourself'),
   L('أرقام الطوارئ للسعودية. في الخطر اتصل مباشرة ولا تعتمد على الموقع', 'Emergency numbers are for Saudi Arabia. In danger call directly and do not rely on the site'),
-  L('الباقة سنة من يوم التفعيل ولا تتجدد تلقائيا. ملفاتك تبقى تفتح بعد انتهائها', 'A plan lasts one year from activation and does not renew by itself. Your files still open after it ends'),
+  cloudy() && L('الباقة سنة من يوم التفعيل ولا تتجدد تلقائيا. ملفاتك تبقى تفتح بعد انتهائها', 'A plan lasts one year from activation and does not renew by itself. Your files still open after it ends'),
   L('لا تضع في الملف صورا لأشخاص بدون إذنهم ولا كلمات سر', 'Do not add photos of people without their permission, or any passwords')]);
 ACT.credits = async () => { const e = $('#s-lic'), t = e.dataset.src ? await fetch(e.dataset.src).then(r => r.text()).catch(() => '') : e.textContent; sheet('<h2>' + L('الحقوق', 'Credits') + '</h2><div class="lic" dir="ltr">' + t.split('\n\n').map(x => '<p>' + esc(x) + '</p>').join('') + '</div><button class="btn" data-close>' + L('إغلاق', 'Close') + '</button>', 'small'); };

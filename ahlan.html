@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src https://translate.googleapis.com https://api.mymemory.translated.net https://ntfy.sh; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cKJC0aJg0zE3mL6C1rZFA96FQSKbPlW5upVmNVFxecc=' 'sha256-oEP/vDLnk4EwLYeZlFSp3/0Z9AcRKUi3XBWlFeVQucA=' 'unsafe-hashes' 'sha256-Ul1RMxNBbPGH9E+ofhdT7m0RVSwiCXU33cMrTtNPpo8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; connect-src https://translate.googleapis.com https://api.mymemory.translated.net https://ntfy.sh; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>أهلا | بيتك يشرح نفسه</title>
 <meta name="description" content="صمم ملفا لبيتك مرة وحدة ويوصل للعامل بلغته بالصور والصوت. البيت والاستراحة والشاليه والمكتب والسائق في ملف واحد.">
@@ -172,13 +172,14 @@ html{font-size:16.500px}html.big{font-size:18.500px}.top nav [data-a=new]{displa
 .units{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.4rem}.units button{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;text-align:center;padding:.5rem .1rem;row-gap:.15rem}.units .ic,.units b:last-child{grid-row:auto}.units b{font-size:.82rem;line-height:1.3}.units small{font-size:.76rem}#shu{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
 .places,.rooms{grid-template-columns:1fr 1fr;gap:.7rem}.place img{height:7rem}.place{padding:.8rem .6rem .9rem}.places .place:last-child:nth-child(odd){grid-column:1/-1}.room img{height:7.500rem}.room{padding:.6rem .5rem .8rem}.room b{font-size:1.08rem}.room.add{min-height:10rem}.cards{grid-template-columns:1fr 1fr}.card:last-child:nth-child(odd){grid-column:1/-1}.lgs b{font-size:min(.96rem,4vw)}.lgs button{padding:.3rem .1rem}.cards.two-up{grid-template-columns:1fr}.card{flex-direction:column;text-align:center;padding:.9rem .6rem;gap:.4rem}.files{grid-template-columns:1fr}.file.add{min-height:9rem}
 .hang{gap:.7rem}.hg{padding:.8rem .6rem 1rem}.hg-a{height:8rem}.hg-a>img{max-height:8rem}.hq{height:7rem;width:7rem}.fan>img{height:5.4rem}.fan>img:nth-child(1){transform:translate(-1.700rem,-.5rem) scale(.7)}.fan>img:nth-child(2){transform:translate(1.700rem,-.5rem) scale(.7)}
-.sheet{padding:0;place-items:end stretch}.sheet-in{width:100%!important;border-radius:var(--r3) var(--r3) 0 0;max-height:92dvh;padding-bottom:calc(1.5rem + env(safe-area-inset-bottom))}.side .sheet-in{height:94dvh;padding:0;border-radius:var(--r3) var(--r3) 0 0}.chat .sheet-in{height:94dvh}.full .sheet-in{height:100dvh;max-height:none;border-radius:0;padding:0}
+.sheet,.sheet.side{padding:0;place-items:end stretch}.sheet-in{width:100%!important;border-radius:var(--r3) var(--r3) 0 0;max-height:92dvh;padding-bottom:calc(1.5rem + env(safe-area-inset-bottom))}.side .sheet-in{height:94dvh;padding:0;border-radius:var(--r3) var(--r3) 0 0}.chat .sheet-in{height:94dvh}.full .sheet-in{height:100dvh;max-height:none;border-radius:0;padding:0}
 .page{padding-top:1.1rem}.rmhead img{height:7rem;margin-inline-end:3.2rem}.rmhead{padding-block:.7rem}.rmart h2{font-size:1.35rem;gap:.5rem}.rmart{gap:.5rem}.rmart img{width:42%}.got li b{font-size:1rem}.got li .ic{width:3.200rem;height:3.200rem}.got em{padding-inline:.55rem;font-size:.8rem}.got li{gap:.3rem .6rem;flex-wrap:wrap}.wk0{display:none}.times li{gap:.6rem}.times .ic{width:2.200rem;height:2.200rem}.times .in{min-width:7.900rem;padding-inline:.6rem}.top nav{gap:0}.top .wrap{gap:.3rem;padding-inline:.8rem}.logo{font-size:1.35rem}.logo .ic{width:2rem;height:2rem}.go-r{width:6.500rem;height:6rem}.go-t b{font-size:1.25rem}.go-p{width:3.300rem;height:3.300rem}.go{padding-inline:.7rem}.tiles{grid-template-columns:1fr 1fr}.foot{padding-bottom:6rem}.box{padding:1rem}.days{gap:.22rem}.days>*{font-size:.68rem;overflow-wrap:normal;letter-spacing:-.02em}.days i{border-radius:.7rem}.days button{border-radius:.7rem}.opt{padding-inline-start:0}
 }
 @media(max-width:400px){.wk1{gap:.5rem}.wk1 .ic{width:3rem;height:3rem}.wk1 .step{gap:.35rem}}
 @media(max-width:360px){.top nav>*:not(.btn){padding-inline:.4rem}.logo{font-size:1.2rem}.logo .ic{width:1.700rem;height:1.700rem}.top nav>.btn{padding-inline:.7rem}}
 @media(max-width:600px){html[lang=ar] .hero h1{font-size:min(2.6rem,9.1vw)}}
-@media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}</style>
+@media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.local{display:inline-flex;align-items:center;gap:.4rem;font-size:.95rem}.local .ic{width:1.5rem;height:1.5rem}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -602,11 +603,26 @@ function keepLocal() {
   store.set('ahlan_prefs', JSON.stringify({ userLang: S.lang, workerLang: S.wl }));
   if (r !== true && r && r.name === 'QuotaExceededError') toast(L('مساحة المتصفح امتلأت احذف ملفا لا تحتاجه', 'Browser storage is full. Delete a file you do not need'));
 }
+/* بدون خادم لا يوجد حساب: كل شيء على الجهاز. والملفات التي حفظت قديما تحت بريد أو جوال نجمعها هنا مرة واحدة */
+/* نطلب من المتصفح ألا يمسح الملفات إذا ضاقت مساحة الجهاز */
+let safeAsked = 0; function keepSafe() { if (safeAsked || !S.profiles.length) return; safeAsked = 1; try { navigator.storage.persist().catch(() => 0); } catch (e) { /* غير مدعوم */ } }
+function joinOld() {
+  if (API) return; let old = []; S.user = null;
+  try { old = Object.keys(localStorage).filter(k => /^ahlan_(?!guest$|prefs$)/.test(k)).map(k => { let d = null; try { d = JSON.parse(store.get(k)); } catch (e) { d = null; } return d && Array.isArray(d.profiles) ? { k, d } : null; }).filter(Boolean).sort((a, b) => (+b.d.savedAt || 0) - (+a.d.savedAt || 0)); } catch (e) { return; }
+  if (old.length) {
+    const at = (() => { try { return +JSON.parse(store.get('ahlan_guest')).savedAt || 0; } catch (e) { return 0; } })();
+    old.forEach(({ d }) => d.profiles.filter(p => p && typeof p === 'object').map(shape).forEach(p => { const i = S.profiles.findIndex(x => x.id === p.id); if (i < 0) S.profiles.push(p); else if (+d.savedAt > at) S.profiles[i] = p; }));
+    if (store.set('ahlan_guest', JSON.stringify({ profiles: S.profiles, lastProfileId: S.cur, savedAt: Date.now(), v: 2 })) !== true) return;
+    old.forEach(x => store.del(x.k));
+  }
+  store.del('ahlan_user');
+}
 /* كل حفظ محلي يخبر السحابة إن وجدت */
-function save() { keepLocal(); if (V.saved) V.saved(); }
+function save() { keepLocal(); keepSafe(); if (V.saved) V.saved(); }
 function load() {
-  try { S.user = JSON.parse(store.get('ahlan_user')); } catch (e) { S.user = null; }
+  try { S.user = API ? JSON.parse(store.get('ahlan_user')) : null; } catch (e) { S.user = null; }
   try { const d = JSON.parse(store.get(boxKey())); if (d) { S.profiles = (Array.isArray(d.profiles) ? d.profiles : []).filter(p => p && typeof p === 'object').map(shape); S.cur = d.lastProfileId || null; } } catch (e) { /* ملف تالف: نبدأ فارغين */ }
+  joinOld();
   try { const q = JSON.parse(store.get('ahlan_prefs')); if (CFG.lang === 'en') S.lang = 'en'; if (q) { if (q.userLang === 'en') S.lang = 'en'; if (LANGS.includes(q.workerLang) && q.workerLang !== 'ar') S.wl = q.workerLang; } } catch (e) { /* افتراضي */ }
 }
 const cur = () => S.profiles.find(p => p.id === S.cur) || null;
@@ -1042,7 +1058,7 @@ function openShared() {
 const CL = { cfg: null, rep: {}, run: {}, t: {}, vt: 0, err: '' };
 const cloudy = () => !!API && !!(window.crypto && crypto.subtle);
 const online = () => /^https?:$/.test(location.protocol) || !!SITE;
-const homePath = () => (/^\/(g|own|take)\//.test(location.pathname) ? '/' : location.pathname), siteBase = () => (SITE ? SITE + '/' : location.origin + homePath());
+const homePath = () => (/^\/(g|own|take)\//.test(location.pathname) ? '/' : location.pathname), siteBase = () => (SITE ? SITE + '/' : location.origin + homePath()), here = () => (SITE ? SITE + '/' : location.href.split('#')[0]);
 const rnd64 = n => lvB(crypto.getRandomValues(new Uint8Array(n)));
 const digest = async x => new Uint8Array(await crypto.subtle.digest('SHA-256', typeof x === 'string' ? new TextEncoder().encode(x) : x));
 const hexOf = b => Array.from(b).map(x => ('0' + x.toString(16)).slice(-2)).join('');
@@ -1278,12 +1294,11 @@ const fail = e => ({ none: L('ما لقينا حسابا بهذا البريد �
 const planName = k => (k ? L('بريميوم', 'Premium') : L('مجاني', 'Free'));
 ACT.account = (v, b, e, next) => {
   closeAll(); CL.next = next || null; const U = S.user;
-  if (U && (U.auth || !cloudy())) {
-    if (!cloudy()) return sheet('<h2 dir="ltr">' + esc(U.id) + '</h2><p>' + L('ملفاتك محفوظة على هذا الجهاز تحت هذا الحساب', 'Your files are kept on this device under this account') + '</p><button type="button" class="btn soft wide" data-a="logout">' + L('تسجيل الخروج', 'Sign out') + '</button>', 'small');
+  if (!cloudy()) return;
+  if (U && U.auth) {
     const k = planNow(), d = new Date(U.until || 0);
     return sheet('<h2 dir="ltr">' + esc(U.id) + '</h2><button type="button" class="planrow" data-a="plans">' + pic(k ? 'sparkle' : 'house') + '<span><b>' + planName(k) + '</b><small>' + (k ? L('حتى ', 'until ') + d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear() : L('ترقية', 'Upgrade')) + '</small></span></button>' + menuHTML([['redeem', 'key', L('عندي كود تفعيل', 'I have an activation code')], ['passNew', 'lock', L('غير كلمة المرور', 'Change password')], ['logout', 'door', L('تسجيل الخروج', 'Sign out')], ['delAcct', 'bin', L('احذف حسابي وملفاتي من الخادم', 'Delete my account and server files')]]), 'small');
   }
-  if (!cloudy()) return sheet('<h2>' + L('تسجيل الدخول', 'Sign in') + '</h2><p>' + L('بريدك أو جوالك حتى تكون لك ملفاتك الخاصة على هذا الجهاز', 'Your email or phone keeps your files separate on this device') + '</p><form data-s="login"><input class="in" id="loginId" name="u" dir="ltr" autocomplete="username" inputmode="email" placeholder="name@mail.com / 05X XXX XXXX" autofocus><button class="btn wide">' + L('دخول', 'Sign in') + '</button></form><button type="button" class="lnk" data-close>' + L('أكمل بدون حساب', 'Continue without an account') + '</button>', 'small');
   signSheet(U || store.get('ahlan_had') ? 'in' : 'new', U ? U.id : '');
 };
 function signSheet(mode, id) {
@@ -1303,9 +1318,6 @@ ACT.signGo = f => busy(f, async () => {
   const lang = S.lang, wl = S.wl; S.profiles = []; S.cur = null; load(); S.lang = lang; S.wl = wl; const have = new Set(S.profiles.map(p => p.id)); guest.forEach(p => { if (!have.has(p.id) && !(p.cloud && S.profiles.some(x => x.cloud && x.cloud.id === p.cloud.id))) S.profiles.push(p); }); keepLocal(); if (from !== boxKey()) store.del(from);
   const nx = CL.next; CL.next = null; closeAll(); toast(nw ? L('حسابك جاهز', 'Your account is ready') : L('أهلا بك', 'Welcome back')); go('files', true); vaultSync().then(() => { if (S.page === 'files' && !$('.sheet')) route(true); pullAll(S.profiles.filter(p => p.cloud).slice(-15)); }); if (nx) nx();
 });
-/* نسخة الملف الواحد: الدخول يفصل الملفات على نفس الجهاز فقط */
-ACT.login = f => { const v = f.u.value.trim(); if (!goodId(v)) return toast(L('اكتب بريدا أو رقم جوال صحيحا', 'Enter a valid email or phone')); const g = S.user ? [] : S.profiles; S.user = { id: v, type: v.includes('@') ? 'email' : 'phone', since: Date.now() }; keepUser(); S.profiles = []; S.cur = null; load();
-  if (g.length && !S.profiles.length) S.profiles = JSON.parse(JSON.stringify(g)); save(); closeAll(); go('files', true); toast(L('أهلا بك', 'Welcome')); };
 ACT.logout = async () => {
   closeAll(); const U = S.user; keepLocal();
   if (U && U.auth) { await vaultSync(); for (const p of S.profiles) await cloudSync(p); await vaultSync(); /* لا نمسح نسخة الجهاز إلا إذا وصل كل شيء */ if (S.user === U && S.profiles.every(p => p.cloud && store.get(baseKey(p)) === JSON.stringify(strip(p)))) { S.profiles.forEach(p => { if (p.cloud) store.del(baseKey(p)); }); store.del(boxKey()); } }
@@ -1414,9 +1426,10 @@ function logo() { return '<a class="logo" href="#home">' + pic('house') + '<b>' 
 function topbar(on) {
   return '<header class="top"><div class="wrap">' + logo() + '<nav><a href="#files"' + (on === 'files' ? ' aria-current="page"' : '') + '>' + (S.profiles.length > 1 ? L('ملفاتي', 'My files') + '<i>' + S.profiles.length + '</i>' : L('ملفي', 'My file')) + '</a><button type="button" data-a="big" aria-label="' + L('تكبير الخط', 'Larger text') + '">' + L('ع+', 'A+') + '</button><button type="button" data-a="flip" lang="' + (S.lang === 'ar' ? 'en' : 'ar') + '">' + L('English', 'العربية') + '</button><button type="button" class="btn small" data-a="new">' + L('صمم ملفك', 'Make your file') + '</button></nav></div></header>';
 }
-function footer() { return '<footer class="foot"><div class="wrap">' + logo() + '<p>' + L('أنت تقولها بالعربي وحنا نفهمهم', 'You say it your way. They get it in theirs') + '</p><nav><button type="button" data-a="plans">' + L('الباقات', 'Plans') + '</button><button type="button" data-a="help">' + L('مساعدة', 'Help') + '</button><button type="button" data-a="privacy">' + L('الخصوصية', 'Privacy') + '</button><button type="button" data-a="terms">' + L('الشروط', 'Terms') + '</button><button type="button" data-a="credits">' + L('الحقوق', 'Credits') + '</button><a href="mailto:' + HELP.mail + '">' + L('راسلنا', 'Email us') + '</a></nav></div></footer>'; }
+function footer() { return '<footer class="foot"><div class="wrap">' + logo() + '<p>' + L('أنت تقولها بالعربي وحنا نفهمهم', 'You say it your way. They get it in theirs') + '</p><nav>' + (cloudy() ? '<button type="button" data-a="plans">' + L('الباقات', 'Plans') + '</button>' : '') + '<button type="button" data-a="help">' + L('مساعدة', 'Help') + '</button><button type="button" data-a="privacy">' + L('الخصوصية', 'Privacy') + '</button><button type="button" data-a="terms">' + L('الشروط', 'Terms') + '</button><button type="button" data-a="credits">' + L('الحقوق', 'Credits') + '</button><a href="mailto:' + HELP.mail + '">' + L('راسلنا', 'Email us') + '</a></nav></div></footer>'; }
 
 const faq = () => [
+  ...(cloudy() ? [] : [[L('أحتاج أسجل دخول؟', 'Do I need to sign in?'), L('لا. تفتح وتبدأ وكل شي ينحفظ على جهازك', 'No. Open it and start. Everything is kept on your device')]]),
   [L('العامل يحتاج تطبيق أو حساب؟', 'Do they need an app or an account?'), L('لا. يضغط الرابط أو يصور الباركود ويفتح على طول', 'No. They tap the link or scan the code and it opens')],
   [L('وإذا غيرت المهام؟', 'What if I change the tasks?'), cloudy() ? L('يتحدث عنده نفس الملف. الرابط والباركود ما يتغيرون', 'The same file updates for them. The link and code stay the same') : L('أرسل له الملف من جديد وخلاص', 'Send the file again and that is it')],
   [L('وإذا جاء عامل ثاني بلغة ثانية؟', 'And if someone new speaks another language?'), L('نفس الملف يفتح بتسع لغات. يختار لغته ويبدأ', 'The same file opens in nine languages. They pick theirs and start')],
@@ -1442,7 +1455,7 @@ function pageHome() {
 
     + '<section class="spots"><div class="wrap"><h2>' + L('كل أماكنك<br>في ملف واحد', 'All your places<br>in one file') + '</h2><div class="places">' + UNITS.map(placeCard).join('') + '</div></div></section>'
 
-    + '<section class="price"><div class="wrap"><h2>' + L('ابدأ مجانا<br>وكبر لما تحتاج', 'Start free<br>Upgrade any time') + '</h2><div id="plans">' + plansHTML() + '</div></div></section>'
+    + (cloudy() ? '<section class="price"><div class="wrap"><h2>' + L('ابدأ مجانا<br>وكبر لما تحتاج', 'Start free<br>Upgrade any time') + '</h2><div id="plans">' + plansHTML() + '</div></div></section>' : '')
 
     + '<section class="end"><div class="wrap two"><div><h2>' + L('أسئلة سريعة', 'Quick answers') + '</h2><div class="faq">' + faq().map(q => '<details name="faq"><summary>' + q[0] + '</summary><p>' + q[1] + '</p></details>').join('') + '</div></div><div class="end-a">' + art('villa') + '<button type="button" class="btn big" data-a="new">' + L('صمم ملف بيتك الآن', 'Make your home file now') + '</button></div></div></section>'
     + '</main>' + footer() + helpFab();
@@ -1450,7 +1463,7 @@ function pageHome() {
 const placeCard = k => '<button type="button" class="place" data-a="start" data-v="' + k + '" style="--t:' + (TINT[PLACES[k].art] || '#DDEFFC') + '">' + art(PLACES[k].art) + '<b>' + L(PLACES[k].ar, PLACES[k].en) + '</b></button>';
 /* رمز حقيقي: يفتح صفحة الموقع نفسها */
 function qrImg(text, size, level) { const d = document.createElement('div'); new QRCode(d, { text, width: size, height: size, colorDark: '#14304F', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel[level || 'L'] }); return d.querySelector('canvas').toDataURL('image/png'); }
-function demoQR() { try { return '<img alt="QR" src="' + qrImg(online() ? location.href.split('#')[0] : 'Ahlan', 320, 'M') + '">'; } catch (e) { return ''; } }
+function demoQR() { try { return '<img alt="QR" src="' + qrImg(online() ? here() : 'Ahlan', 320, 'M') + '">'; } catch (e) { return ''; } }
 
 function homeInit() {
   const ta = $('#cmd'); ta.value = L(EX[0][3], EX[0][4]); ta.oninput = homeCmd; micInput($('#cmdMic'), ta, homeCmd);
@@ -1496,18 +1509,20 @@ ACT.big = () => { const b = !document.documentElement.classList.contains('big');
 ACT.flip = () => { S.lang = S.lang === 'ar' ? 'en' : 'ar'; keepLocal(); if (location.pathname === '/en/' && S.lang === 'ar') history.replaceState(null, '', '/' + location.hash); route(true); };
 const points = (h, a) => sheet('<h2>' + h + '</h2><ul class="plain">' + a.filter(Boolean).map(x => '<li>' + x + '</li>').join('') + '</ul><button class="btn" data-close>' + L('تمام', 'Got it') + '</button>', 'small');
 ACT.privacy = () => points(L('خصوصيتك', 'Your privacy'), [
-  cloudy() ? L('ملفك يتشفر على جهازك قبل ما ينحفظ عندنا. المفتاح داخل رابطك فقط وما نقدر نقرأ ملفك', 'Your file is encrypted on your device before we store it. The key is only in your link, so we cannot read your file') : L('ملفاتك محفوظة على جهازك أنت وليس عندنا نسخة منها', 'Your files are kept on your own device. We hold no copy'),
+  cloudy() ? L('ملفك يتشفر على جهازك قبل ما ينحفظ عندنا. المفتاح داخل رابطك فقط وما نقدر نقرأ ملفك', 'Your file is encrypted on your device before we store it. The key is only in your link, so we cannot read your file') : L('ملفاتك محفوظة على جهازك أنت وليس عندنا نسخة منها. بدون حساب ولا إعلانات ولا تتبع', 'Your files are kept on your own device and we hold no copy. No account, no ads, no tracking'),
+  !cloudy() && L('إذا ضاع الجهاز أو حذفت التطبيق ضاعت الملفات. احفظ نسخة احتياطية من الخيارات', 'If the device is lost or the app is removed, the files go with it. Save a backup from Options'),
   cloudy() && L('نحفظ مع الملف المشفر وقت آخر فتح وعدد الزيارات بدون أسماء', 'With the encrypted file we keep the time it was last opened, and visit counts with no names'),
   cloudy() && L('بريدك أو جوالك في الحساب يتحول إلى رمز. ما نحفظه مقروءا إلا إذا وافقت تستقبل جديدنا. ومعه بصمة لشبكتك تحمي حسابك من التخمين', 'The email or phone on your account is turned into a code. We only store it readable if you agree to hear from us. We also keep a code of your network to guard against password guessing'),
   L('النص اللي تكتبه بنفسك يرسل إلى خدمة ترجمة خارجية حتى نترجمه. المهام الجاهزة مترجمة عندنا ولا ترسل', 'Text you type yourself is sent to an outside translation service. Ready-made tasks are already translated and never sent'),
   cloudy() ? L('رسائل المحادثة مشفرة وتنحذف بعد 30 يوما من آخر رسالة', 'Chat messages are encrypted and deleted 30 days after the last one') : L('رسائل المحادثة عن بعد مشفرة وتمر عبر خدمة ntfy.sh والمفتاح داخل ملفك فقط', 'Remote chat messages are encrypted and pass through ntfy.sh. The key is only inside your file'),
   L('من عنده الرابط أو الباركود يقدر يفتح الملف فلا تنشره للعامة', 'Anyone with the link or QR code can open the file, so do not post it in public'),
+  !API && online() && '<a target="_blank" rel="noopener" href="' + siteBase() + 'privacy.html">' + L('سياسة الخصوصية كاملة', 'Full privacy policy') + '</a>',
   cloudy() && L('إذا انتهى عمل العامل أوقف الرابط القديم من صفحة الإرسال. وتقدر تحذف ملفك أو حسابك في أي وقت', 'When someone leaves, stop the old link from the Send page. You can delete a file or your account at any time')]);
 ACT.terms = () => points(L('الشروط', 'Terms'), [
   L('أهلا أداة ترتب المهام وتترجمها. الاتفاق مع العامل ومعاملته مسؤوليتك', 'Ahlan organises and translates tasks. Your agreement with the worker and how you treat them is your responsibility'),
   L('ما تكتبه بنفسك يترجم آليا وقد يخطئ. راجع التعليمات المهمة مثل الأدوية والغاز بنفسك', 'What you type is machine translated and can be wrong. Check important instructions such as medicine and gas yourself'),
   L('أرقام الطوارئ للسعودية. في الخطر اتصل مباشرة ولا تعتمد على الموقع', 'Emergency numbers are for Saudi Arabia. In danger call directly and do not rely on the site'),
-  L('الباقة سنة من يوم التفعيل ولا تتجدد تلقائيا. ملفاتك تبقى تفتح بعد انتهائها', 'A plan lasts one year from activation and does not renew by itself. Your files still open after it ends'),
+  cloudy() && L('الباقة سنة من يوم التفعيل ولا تتجدد تلقائيا. ملفاتك تبقى تفتح بعد انتهائها', 'A plan lasts one year from activation and does not renew by itself. Your files still open after it ends'),
   L('لا تضع في الملف صورا لأشخاص بدون إذنهم ولا كلمات سر', 'Do not add photos of people without their permission, or any passwords')]);
 ACT.credits = async () => { const e = $('#s-lic'), t = e.dataset.src ? await fetch(e.dataset.src).then(r => r.text()).catch(() => '') : e.textContent; sheet('<h2>' + L('الحقوق', 'Credits') + '</h2><div class="lic" dir="ltr">' + t.split('\n\n').map(x => '<p>' + esc(x) + '</p>').join('') + '</div><button class="btn" data-close>' + L('إغلاق', 'Close') + '</button>', 'small'); };
 /* =====================================================================
@@ -1520,7 +1535,7 @@ const tasksText = p => (isDriver(p) ? countText(p.trips.length, 'مشوار وا
 
 function pageFiles() {
   const a = S.profiles;
-  return topbar('files') + '<main class="wrap page"><div class="page-h"><h1>' + (a.length > 1 ? L('ملفاتي', 'My files') : L('ملفي', 'My file')) + '</h1><div class="tools"><button type="button" class="lnk" data-a="account">' + (S.user && (S.user.auth || !cloudy()) ? '<bdi>' + esc(S.user.id) + '</bdi>' : L('تسجيل الدخول', 'Sign in')) + '</button><button type="button" class="round" data-a="menu" aria-label="' + L('خيارات', 'Options') + '">' + UIC.dots + '</button></div></div>'
+  return topbar('files') + '<main class="wrap page"><div class="page-h"><h1>' + (a.length > 1 ? L('ملفاتي', 'My files') : L('ملفي', 'My file')) + '</h1><div class="tools">' + (cloudy() ? '<button type="button" class="lnk" data-a="account">' + (S.user && S.user.auth ? '<bdi>' + esc(S.user.id) + '</bdi>' : L('تسجيل الدخول', 'Sign in')) + '</button>' : '<span class="mut local">' + pic('lock') + L('محفوظ على جهازك', 'Kept on this device') + '</span>') + '<button type="button" class="round" data-a="menu" aria-label="' + L('خيارات', 'Options') + '">' + UIC.dots + '</button></div></div>'
     + (a.length > 8 ? '<label class="quick find-f">' + pic('folder') + '<input id="ff" type="search" placeholder="' + L('ابحث باسم الملف', 'Search files') + '" aria-label="' + L('ابحث', 'Search') + '"></label>' : '')
     + (a.length ? '<div class="files">' + a.map(fileCard).join('') + (mainFile() ? '' : '<button type="button" class="file add" data-a="new"><span>' + UIC.plus + '</span><b>' + L('ملف يشمل كل الوحدات', 'One file for everything') + '</b></button>') + '</div>'
       : '<section class="empty"><h2>' + L('ملف واحد لكل أماكنك<br>بأيها تبدأ؟', 'One file for all your places<br>Where do you start?') + '</h2><div class="places">' + UNITS.map(placeCard).join('') + '</div></section>')
@@ -1552,7 +1567,7 @@ const closeAll = () => document.querySelectorAll('.sheet').forEach(x => x.close(
 ACT.start = u => { closeAll(); if (!oneFile(u)) return; save(); go('edit', true); };
 const menuHTML = a => '<div class="menu">' + a.map(x => '<button type="button" data-a="' + x[0] + '"' + (x[3] ? ' data-v="' + esc(x[3]) + '"' : '') + '>' + pic(x[1]) + '<span>' + x[2] + '</span></button>').join('') + '</div>';
 ACT.fileMenu = id => { const p = byId(id); sheet('<h2 dir="auto">' + esc(p.name) + '</h2>' + menuHTML([['peek', 'phone', L('شوفه بعين العامل', 'See what they see'), id], ['rename', 'pen', L('غير الاسم', 'Rename'), id], ...(cloudy() ? [['family', 'three', L('خل أهلك يعدلون معك', 'Let your family edit with you'), id]] : []), ...(online() ? [['gift', 'heart', L('أهد ترتيبك لصديق', 'Give your setup to a friend'), id]] : []), ['del', 'bin', L('احذف الملف', 'Delete'), id]]), 'small'); };
-ACT.menu = () => sheet('<h2>' + L('خيارات', 'Options') + '</h2>' + menuHTML([...(canInstall() ? [['install', 'phone', L('ثبت أهلا على جوالك', 'Add Ahlan to your phone')]] : []), ...(cloudy() ? [['plans', 'sparkle', L('الباقات', 'Plans')], ['redeem', 'key', L('عندي كود تفعيل', 'I have an activation code')]] : []), ['code', 'link', L('افتح ملفا برابط أو كود', 'Open a file with a link or code')], ['backup', 'box', L('احفظ نسخة احتياطية', 'Save a backup')], ['restore', 'folder', L('استرجع نسخة', 'Restore a backup')], ['account', 'lock', S.user && (S.user.auth || !cloudy()) ? L('الحساب', 'Account') : L('تسجيل الدخول', 'Sign in')]]), 'small');
+ACT.menu = () => sheet('<h2>' + L('خيارات', 'Options') + '</h2>' + menuHTML([...(canInstall() ? [['install', 'phone', L('ثبت أهلا على جوالك', 'Add Ahlan to your phone')]] : []), ...(cloudy() ? [['plans', 'sparkle', L('الباقات', 'Plans')], ['redeem', 'key', L('عندي كود تفعيل', 'I have an activation code')]] : []), ['code', 'link', L('افتح ملفا برابط أو كود', 'Open a file with a link or code')], ['backup', 'box', L('احفظ نسخة احتياطية', 'Save a backup')], ['restore', 'folder', L('استرجع نسخة', 'Restore a backup')], cloudy() ? ['account', 'lock', S.user && S.user.auth ? L('الحساب', 'Account') : L('تسجيل الدخول', 'Sign in')] : ['wipe', 'bin', L('امسح كل بياناتي من هذا الجهاز', 'Erase all my data from this device')]]), 'small');
 ACT.peek = id => { closeAll(); const p = byId(id) || cur(); if (p) preview(p, S.wl); };
 ACT.rename = id => { closeAll(); const p = byId(id), el = sheet('<h2>' + L('اسم الملف', 'File name') + '</h2><form data-s="renameOk" data-v="' + esc(id) + '"><input class="in" name="n" maxlength="60" value="' + esc(p.name) + '" autofocus><button class="btn wide">' + L('حفظ', 'Save') + '</button></form>', 'small'); $('input', el).focus(); };
 ACT.renameOk = f => { const v = f.n.value.trim(), p = byId(f.dataset.v); if (v) { p.name = v; save(); } closeAll(); route(true); };
@@ -1562,10 +1577,13 @@ ACT.del = id => { closeAll(); const c0 = byId(id).cloud; ask(c0 && c0.own ? L('�
 ACT.code = () => { closeAll(); sheet('<h2>' + L('الصق الكود أو الرابط', 'Paste the code or link') + '</h2><form data-s="codeOk"><textarea class="in" name="c" rows="4" dir="ltr" autofocus></textarea><button class="btn wide">' + L('أضفه إلى ملفاتي', 'Add to my files') + '</button></form>', 'small'); };
 ACT.codeOk = f => { const v = f.c.value.trim(), sh = v.match(/\/(g|own|take)\/(?:[a-z]{2}\/)?([0-9A-Za-z]{10})#([\w-]{22})(?:\.([\w-]+))?/); if (sh && cloudy()) { closeAll(); CL.gift = null; return openGift({ t: sh[1] === 'own' ? 'own' : 'take', id: sh[2], k: sh[3], w: sh[4] }); } if (!canAdd()) return; const m = v.match(/[#&][wt]=([^&\s]+)/); let p = null; try { p = unpack(m ? m[1] : v); } catch (e) { p = null; } if (!p) return toast(L('الكود غير مكتمل انسخه كاملا', 'The code is not complete. Copy all of it')); p.id = uid(); S.profiles.push(p); S.cur = p.id; save(); closeAll(); go('files', true); toast(L('أضفناه إلى ملفاتك', 'Added to your files')); };
 
+/* مسح كل ما حفظه أهلا على الجهاز */
+ACT.wipe = () => { closeAll(); ask(L('نمسح كل ملفاتك وصورك من هذا الجهاز ولا يمكن استرجاعها بدون نسخة احتياطية', 'This erases all your files and photos from this device. Without a backup they cannot be recovered'), L('امسح الكل', 'Erase all'), wipeAll); };
+async function wipeAll() { S.profiles = []; S.cur = null; try { Object.keys(localStorage).filter(k => k.startsWith('ahlan_')).forEach(store.del); } catch (e) { /* التخزين محجوب */ } await IDB.run('readwrite', s => s.clear()).catch(() => 0); go('home', true); toast(L('مسحنا كل شيء', 'Everything is erased')); setTimeout(() => location.reload(), 1500); }
 /* النسخة الاحتياطية */
 function download(name, data, type) { const u = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type })), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 8000); }
 ACT.backup = async () => { closeAll(); const all = JSON.parse(JSON.stringify(S.profiles)); for (const p of all) for (const a of Object.values(p.media || {})) for (const m of a) { const b = await getBlob(m).catch(() => null); if (b && b.size < 12e6) { m.data = await blobURL(b).catch(() => undefined); if (m.data) delete m.vid; } }
-  download('ahlan-backup-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify({ profiles: all, exportedAt: new Date().toISOString(), app: 'ahlan', v: 2 }, null, 2), 'application/json'); toast(L('حفظنا النسخة عندك', 'Backup saved')); };
+  if (await download('ahlan-backup-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify({ profiles: all, exportedAt: new Date().toISOString(), app: 'ahlan', v: 2 }, null, 2), 'application/json') !== false) toast(L('حفظنا النسخة عندك', 'Backup saved')); };
 ACT.restore = () => { closeAll(); const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.id = 'restoreIn'; i.hidden = true; document.body.appendChild(i); i.onchange = async () => { try { const d = JSON.parse(await i.files[0].text()); if (d.app !== 'ahlan' || !Array.isArray(d.profiles)) throw 0; const ok = d.profiles.map(x => { try { const id = x && x.id, c = x && x.cloud, p = clean(x); if (!p) return null; p.id = id && !byId(id) ? String(id) : uid(); if (c && /^[0-9A-Za-z]{10}$/.test(c.id) && /^[\w-]{22}$/.test(c.k) && /^[\w-]{20,64}$/.test(c.w || '') && !S.profiles.some(z => z.cloud && z.cloud.id === c.id)) p.cloud = { id: c.id, k: c.k, w: c.w, rev: 0, own: c.own ? 1 : 0 }; Object.values(p.media).flat().forEach(m => { delete m.mid; }); return p; } catch (e) { return null; } }).filter(Boolean); if (!ok.length) throw 0; S.profiles.push(...ok); save(); moveMedia(ok).then(n => { if (n) keepLocal(); }); go('files', true); toast(L('استرجعنا ' + ok.length + ' ملف', ok.length + ' files restored')); } catch (e) { toast(L('هذا ليس ملف نسخة من أهلا', 'This is not an Ahlan backup file')); } i.remove(); }; i.click(); };
 /* =====================================================================
    المحرر: محرر واحد لكل الأماكن. بطاقات مصورة ولوحة جانبية
@@ -1780,7 +1798,7 @@ function shLang() {
   const p = cur(), l = S.wl, s = shSteps(l), f = $('#shFone'); if (!f) return;
   $('#shl').innerHTML = WLANGS.map(k => '<button type="button" data-a="shSet" data-v="' + k + '" lang="' + k + '" aria-pressed="' + (k === l) + '"><b>' + LN[k] + '</b>' + (S.lang === 'ar' && k !== 'ar' ? '<small>' + LNA[k] + '</small>' : '') + '</button>').join('');
   f.innerHTML = s.length ? stepHTML(s[0], 0, Math.min(s.length, 8), [], l, true) : '<p class="mut">' + L('أضف مهام أولا', 'Add tasks first') + '</p>'; hydrate(f);
-  const h = $('#hq'); if (h && !waiting(p)) { const u = linkOf(p, l); try { h.src = qrImg(u.length > 2200 ? location.href.split('#')[0] : u, 320); } catch (e) { h.remove(); } } shText();
+  const h = $('#hq'); if (h && !waiting(p)) { const u = linkOf(p, l); try { h.src = qrImg(u.length > 2200 ? here() : u, 320); } catch (e) { h.remove(); } } shText();
 }
 function shText() { const p = cur(), g = $('#shGo'); if (!g) return; const m = hasMedia(p), f = viaFile(p), y = $('#shWhy'); g.disabled = waiting(p); document.querySelectorAll('.hg[data-a=qr]').forEach(b => { b.disabled = waiting(p); });
   if (waiting(p)) { g.textContent = L('نجهز رابطك', 'Preparing your link'); y.textContent = L('الملف يتشفر على جهازك قبل ما ينحفظ', 'The file is encrypted on your device before it is saved'); return; }
@@ -1791,7 +1809,7 @@ ACT.shUnit = u => { SH.u = u; SH.file = null; route(true); const b = $('#shu [ar
 ACT.shCopy = () => copy(linkOf(cur(), S.wl), L('نسخنا الرابط', 'Link copied'));
 ACT.shChat = () => { const p = cur(); openChat(p, p.chatL || (S.wl === 'ar' ? 'hi' : S.wl), 'f', true); };
 ACT.shSend = async () => { const p = cur(); if (!viaFile(p)) return wa(MSG[S.wl] + '\n' + linkOf(p, S.wl)); if (SH.file) return sendFile(SH.file); const g = $('#shGo'); g.disabled = true; try { await sendFile(await buildGuide(p, S.wl, SH.u)); } finally { g.disabled = false; } };
-ACT.guide = async () => { const f = await buildGuide(cur(), S.wl, SH.u); download(f.name, f, f.type); toast(L('حفظنا الملف عندك', 'File saved')); };
+ACT.guide = async () => { const f = await buildGuide(cur(), S.wl, SH.u); if (await download(f.name, f, f.type) !== false) toast(L('حفظنا الملف عندك', 'File saved')); };
 async function sendFile(f) {
   if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); SH.file = null; shText(); return; } catch (e) { if (e.name === 'AbortError') return; if (e.name === 'NotAllowedError' && !SH.file) { SH.file = f; shText(); return; } } }
   download(f.name, f, f.type); SH.file = null; shText(); toast(L('حفظنا الملف عندك أرفقه في محادثة واتساب', 'File saved. Attach it in a WhatsApp chat'));
@@ -1805,12 +1823,12 @@ ACT.qr = () => {
   const u = linkOf(p, S.wl); if (u.length > 2200) return sheet('<div class="setup">' + pic('warn', 'huge') + '<h3>' + L('الملف أكبر من الباركود', 'The file is too big for a QR code') + '</h3><p>' + L('استخدم بطاقات الغرف أو قلل النصوص الطويلة', 'Use the room cards or shorten the long notes') + '</p><button class="btn" data-close>' + L('تمام', 'Got it') + '</button></div>', 'small');
   sheet('<div class="qrc"><button type="button" class="round" data-close aria-label="×">' + UIC.x + '</button><img id="qrImg" alt="QR" src="' + qrImg(u, 900) + '"><h2 dir="auto">' + esc(p.name) + '</h2><p lang="' + S.wl + '">' + esc(tr(SCAN, S.wl)) + '</p><div class="row2"><button type="button" class="btn" data-a="qrPrint">' + L('اطبعه', 'Print') + '</button><button type="button" class="btn soft" data-a="qrSave">' + L('احفظه صورة', 'Save picture') + '</button></div><small class="mut">' + (p.cloud ? L('عدل براحتك الباركود ما يتغير', 'Edit freely. The code stays the same') : L('إذا عدلت الملف اطبع باركود جديد', 'If you edit the file, print a new code')) + '</small></div>', 'small');
 };
-ACT.qrSave = () => { const a = document.createElement('a'); a.href = $('#qrImg').src; a.download = 'ahlan-qr.png'; document.body.appendChild(a); a.click(); a.remove(); };
+ACT.qrSave = () => download('ahlan-qr.png', dataBlob($('#qrImg').src), 'image/png');
 ACT.showCode = () => { const c = pack(cur()); sheet('<h2>' + L('كود الملف', 'File code') + '</h2><p>' + L('في الجهاز الثاني افتح ملفاتي ثم افتح ملفا بالكود', 'On the other device open My files, then open a file with a code') + '</p><textarea class="in" id="codeOut" rows="4" dir="ltr" readonly>' + esc(c) + '</textarea><button type="button" class="btn wide" data-a="codeCopy">' + L('انسخ', 'Copy') + '</button>' + (hasMedia(cur()) ? '<p class="mut">' + L('الصور والمقاطع لا تنتقل بالكود', 'Photos and videos are not in the code') + '</p>' : ''), 'small'); };
 ACT.codeCopy = () => copy($('#codeOut').value, L('نسخنا الكود', 'Code copied'));
 
 /* ---------- الملف التفاعلي: نفس شاشة العامل، ومعها الصور المستخدمة فقط ---------- */
-const GCSP = () => '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src https://translate.googleapis.com https://api.mymemory.translated.net https://ntfy.sh' + (cloudy() ? ' ' + SITE + ' ' + SITE.replace(/^http/, 'ws') : '') + '; base-uri \'none\'; form-action \'none\'">';
+const GCSP = js => '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src ' + js + '; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src https://translate.googleapis.com https://api.mymemory.translated.net https://ntfy.sh' + (cloudy() ? ' ' + SITE + ' ' + SITE.replace(/^http/, 'ws') : '') + '; base-uri \'none\'; form-action \'none\'">';
 async function buildGuide(p, l, u) {
   toast(L('نجهز الملف', 'Preparing the file')); await translateProfile(p).catch(() => 0);
   const q = JSON.parse(JSON.stringify(p)), br = brandOf(p); delete q.cloud; delete q.track; delete q.nm; if (isPlus()) q.nm = 1; if (br) q.brand = br;
@@ -1818,7 +1836,8 @@ async function buildGuide(p, l, u) {
   const im = {}; await Promise.all([...usedImages(q)].filter(n => IMG[n]).map(async n => { im[n] = isURL(IMG[n]) ? (await blobURL(await (await fetch(IMG[n])).blob())).split(',')[1] : IMG[n]; }));
   /* في نسخة الويب الكود والتنسيق ملفان منفصلان: نجلب نصهما */
   const safe = o => JSON.stringify(o).replace(/</g, '\\u003c'), txt = {}; for (const id of ['s-css', 's-core', 's-lic']) { const e = document.getElementById(id), u = e.src || e.href || e.dataset.src; txt[id] = u ? await (await fetch(u)).text() : e.textContent; } const t = id => txt[id];
-  const h = '<!DOCTYPE html>\n<html lang="' + l + '" dir="' + dirOf(l) + '"><head><meta charset="UTF-8">' + GCSP() + '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#CBE7FB"><title>' + esc(p.name) + '</title><style id="s-css">' + t('s-css') + '</style></head><body><div id="app"></div><script type="application/json" id="s-img">' + safe(im) + '<\/script><script type="application/json" id="s-cfg">' + safe(cloudy() ? { api: 1, site: SITE } : {}) + '<\/script><script type="application/json" id="s-guide">' + safe({ p: q, l, u }) + '<\/script><script type="text/plain" id="s-lic">' + t('s-lic') + '<\/script><script id="s-core">' + t('s-core') + '<\/script></body></html>';
+  const seal = window.crypto && crypto.subtle ? "'sha256-" + btoa(String.fromCharCode(...await digest(txt['s-core']))) + "'" : "'unsafe-inline'";
+  const h = '<!DOCTYPE html>\n<html lang="' + l + '" dir="' + dirOf(l) + '"><head><meta charset="UTF-8">' + GCSP(seal) + '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#CBE7FB"><title>' + esc(p.name) + '</title><style id="s-css">' + t('s-css') + '</style></head><body><div id="app"></div><script type="application/json" id="s-img">' + safe(im) + '<\/script><script type="application/json" id="s-cfg">' + safe(cloudy() ? { api: 1, site: SITE } : {}) + '<\/script><script type="application/json" id="s-guide">' + safe({ p: q, l, u }) + '<\/script><script type="text/plain" id="s-lic">' + t('s-lic') + '<\/script><script id="s-core">' + t('s-core') + '<\/script></body></html>';
   return new File([h], (p.name.replace(/[\\/:*?"<>|#%]+/g, ' ').trim() || 'ahlan') + '.html', { type: 'text/html' });
 }
 function usedImages(p) {
@@ -1835,6 +1854,9 @@ const rImg = n => '<img alt="" src="' + raw('r-' + n) + '">', iImg = s => '<img 
 const markHTML = p => { const b = brandOf(p); return b ? '<div class="bl">' + (b.logo ? '<img alt="" src="' + esc(b.logo) + '">' : '') + '<b dir="auto">' + esc(b.n) + '</b>' + (b.tel ? '<span dir="ltr">' + esc(b.tel) + '</span>' : '') + '</div>' : isPlus() || p.nm ? '' : '<div class="bl"><b>أهلا Ahlan</b>' + (SITE ? '<span dir="ltr">' + esc(SITE.replace(/^https?:\/\//, '')) + '</span>' : '') + '</div>'; };
 function openDoc(title, l, css, body) {
   const h = '<!DOCTYPE html><html lang="' + l + '" dir="' + dirOf(l) + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + '</title>' + ($('#s-font').href ? '<link rel="stylesheet" href="' + $('#s-font').href + '"><style>' : '<style>' + $('#s-font').textContent) + PCSS + css + '</style></head><body><div class="no" dir="' + dirOf(S.lang) + '"><button onclick="print()">' + L('اطبع أو احفظ PDF', 'Print or save as PDF') + '</button></div>' + body + '</body></html>';
+  showDoc(h, title);
+}
+function showDoc(h) {
   const u = URL.createObjectURL(new Blob([h], { type: 'text/html;charset=utf-8' })), n = window.open(u, '_blank'); if (!n) { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); } setTimeout(() => URL.revokeObjectURL(u), 120000);
 }
 const qrFor = (p, l, x) => { if (!online()) return ''; const u = linkOf(p, l, x); try { return u.length > 2200 ? '' : '<img class="qr" alt="QR" src="' + qrImg(u, 480) + '">'; } catch (e) { return ''; } };
@@ -1898,7 +1920,8 @@ const HELP = {
     [/صور|فيديو|مقطع|photo|video/, 'أضيف صور بيتي؟', 'Can I add my own photos?', 'نعم. تحت كل مهمة زر صورة. وتقدر تحفظ الملف التفاعلي كامل بصوره وترسله', 'Yes. There is a photo button under each task. You can also save the full interactive file with its photos and send it'],
     [/سائق|سياق|driver/, 'عندي سائق', 'I have a driver', 'افتح ملفك واضغط سائق وأضف المشاوير والمقاضي. وعند الإرسال اختر السائق فيوصله رابط مشاويره', 'Open your file, tap Driver, then add trips and the shopping list. When you send it, choose Driver and the link opens on the trips'],
     [/صوت|يقرا|voice|sound/, 'الصوت ما يطلع', 'No sound', 'الصوت يعتمد على الأصوات المثبتة في الجوال. من إعدادات الجوال أضف صوت اللغة المطلوبة', 'Voice depends on the voices installed on the phone. Add the language voice in the phone settings'],
-    [/سعر|كم|مجان|اشتراك|price|free|cost/, 'بكم؟', 'How much?', 'ابدأ مجانا. وبريميوم يضيف صورك داخل الرابط ويشيل علامة أهلا. الأسعار في الباقات أسفل الصفحة الأولى', 'Start free. Premium adds your photos inside the link and removes the Ahlan mark. Prices are under Plans on the first page'],
+    [/سعر|كم|مجان|اشتراك|price|free|cost/, 'بكم؟', 'How much?', cloudy() ? 'ابدأ مجانا. وبريميوم يضيف صورك داخل الرابط ويشيل علامة أهلا. الأسعار في الباقات أسفل الصفحة الأولى' : 'مجاني وبدون حساب ولا إعلانات', cloudy() ? 'Start free. Premium adds your photos inside the link and removes the Ahlan mark. Prices are under Plans on the first page' : 'Free, with no account and no ads'],
+    ...(cloudy() ? [] : [[/حساب|دخول|تسجيل|login|account|sign/, 'أحتاج حساب؟', 'Do I need an account?', 'لا. كل شي محفوظ على جهازك. واحفظ نسخة احتياطية من خيارات صفحة ملفي', 'No. Everything is kept on your device. Save a backup from the options on the My file page']]),
     [/خصوص|امان|بيانات|privacy|safe/, 'ملفاتي آمنة؟', 'Are my files safe?', 'ملفك لك وحدك. يفتحه فقط من عنده الرابط أو الباركود فلا تنشره. التفاصيل في الخصوصية', 'Your file is yours alone. Only people with the link or QR code can open it, so keep it private. See Privacy for details'],
     [/ما يفتح|لا يفتح|ما يشتغل|مشكل|خطا|error|open|problem/, 'ما يفتح عنده', 'It does not open for them', 'خله يفتحه في كروم أو سفاري وليس داخل تطبيق ثاني. وإذا استمرت أرسل له الملف التفاعلي', 'Ask them to open it in Chrome or Safari, not inside another app. If it still fails, send the interactive file']
   ]
@@ -1931,8 +1954,11 @@ addEventListener('hashchange', e => { const top = S.nav ? null : [...document.qu
 const solo = () => matchMedia('(display-mode:standalone)').matches || navigator.standalone === true;
 if (API && /[?&]app\b/.test(location.search)) { const u = store.get('ahlan_last_w'); if (u && !S.profiles.length) location.replace(u); else history.replaceState(null, '', '/' + location.hash); }
 let askInstall = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); askInstall = e; });
-const canInstall = () => !!CFG.api && !solo() && (!!askInstall || /iphone|ipad|ipod/i.test(navigator.userAgent));
-ACT.install = async () => { closeAll(); if (askInstall) { askInstall.prompt(); askInstall = null; return; } sheet('<div class="setup">' + pic('phone', 'huge') + '<h3>' + L('أضف أهلا إلى شاشتك', 'Add Ahlan to your screen') + '</h3><p>' + L('من سفاري اضغط زر المشاركة ثم إضافة إلى الشاشة الرئيسية', 'In Safari tap Share, then Add to Home Screen') + '</p><button class="btn" data-close>' + L('تمام', 'Got it') + '</button></div>', 'small'); };
+/* الموقع بدون خادم يثبت على الشاشة أيضا ويفتح بلا إنترنت */
+const pages = !API && !CFG.app && location.protocol === 'https:';
+if (pages) { [['manifest', 'pwa/manifest.webmanifest'], ['apple-touch-icon', 'pwa/apple-touch-icon.png']].forEach(x => { const l = document.createElement('link'); l.rel = x[0]; l.href = x[1]; document.head.append(l); }); if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => 0)); }
+const canInstall = () => (!!CFG.api || pages) && !solo() && (!!askInstall || /iphone|ipad|ipod/i.test(navigator.userAgent));
+ACT.install = async () => { closeAll(); if (askInstall) { askInstall.prompt(); askInstall = null; return; } sheet('<div class="setup">' + pic('phone', 'huge') + '<h3>' + L('أضف أهلا إلى شاشتك', 'Add Ahlan to your screen') + '</h3><p>' + L('من سفاري اضغط زر المشاركة ثم إضافة إلى الشاشة الرئيسية', 'In Safari tap Share, then Add to Home Screen') + '</p>' + (pages && S.profiles.length ? '<p class="mut">' + L('للأيقونة تخزين خاص بها. احفظ نسخة احتياطية قبل، ثم استرجعها من داخلها', 'The icon keeps its own storage. Save a backup first, then restore it inside') + '</p>' : '') + '<button class="btn" data-close>' + L('تمام', 'Got it') + '</button></div>', 'small'); };
 /* تنظيف علامات الإنجاز القديمة */
 try { const k0 = '_' + dayId(Date.now()), k1 = '_' + dayId(Date.now() - 864e5); Object.keys(localStorage).forEach(k => { if (k.startsWith('ahlan_fx_') && !k.endsWith(k0) && !k.endsWith(k1)) store.del(k); }); } catch (e) { /* التخزين محجوب */ }
 route(); moveMedia(S.profiles).then(n => { if (n) { keepLocal(); if (S.page === 'edit') hydrate(); } });

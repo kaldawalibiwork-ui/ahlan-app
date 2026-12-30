@@ -211,11 +211,26 @@ function keepLocal() {
   store.set('ahlan_prefs', JSON.stringify({ userLang: S.lang, workerLang: S.wl }));
   if (r !== true && r && r.name === 'QuotaExceededError') toast(L('مساحة المتصفح امتلأت احذف ملفا لا تحتاجه', 'Browser storage is full. Delete a file you do not need'));
 }
+/* بدون خادم لا يوجد حساب: كل شيء على الجهاز. والملفات التي حفظت قديما تحت بريد أو جوال نجمعها هنا مرة واحدة */
+/* نطلب من المتصفح ألا يمسح الملفات إذا ضاقت مساحة الجهاز */
+let safeAsked = 0; function keepSafe() { if (safeAsked || !S.profiles.length) return; safeAsked = 1; try { navigator.storage.persist().catch(() => 0); } catch (e) { /* غير مدعوم */ } }
+function joinOld() {
+  if (API) return; let old = []; S.user = null;
+  try { old = Object.keys(localStorage).filter(k => /^ahlan_(?!guest$|prefs$)/.test(k)).map(k => { let d = null; try { d = JSON.parse(store.get(k)); } catch (e) { d = null; } return d && Array.isArray(d.profiles) ? { k, d } : null; }).filter(Boolean).sort((a, b) => (+b.d.savedAt || 0) - (+a.d.savedAt || 0)); } catch (e) { return; }
+  if (old.length) {
+    const at = (() => { try { return +JSON.parse(store.get('ahlan_guest')).savedAt || 0; } catch (e) { return 0; } })();
+    old.forEach(({ d }) => d.profiles.filter(p => p && typeof p === 'object').map(shape).forEach(p => { const i = S.profiles.findIndex(x => x.id === p.id); if (i < 0) S.profiles.push(p); else if (+d.savedAt > at) S.profiles[i] = p; }));
+    if (store.set('ahlan_guest', JSON.stringify({ profiles: S.profiles, lastProfileId: S.cur, savedAt: Date.now(), v: 2 })) !== true) return;
+    old.forEach(x => store.del(x.k));
+  }
+  store.del('ahlan_user');
+}
 /* كل حفظ محلي يخبر السحابة إن وجدت */
-function save() { keepLocal(); if (V.saved) V.saved(); }
+function save() { keepLocal(); keepSafe(); if (V.saved) V.saved(); }
 function load() {
-  try { S.user = JSON.parse(store.get('ahlan_user')); } catch (e) { S.user = null; }
+  try { S.user = API ? JSON.parse(store.get('ahlan_user')) : null; } catch (e) { S.user = null; }
   try { const d = JSON.parse(store.get(boxKey())); if (d) { S.profiles = (Array.isArray(d.profiles) ? d.profiles : []).filter(p => p && typeof p === 'object').map(shape); S.cur = d.lastProfileId || null; } } catch (e) { /* ملف تالف: نبدأ فارغين */ }
+  joinOld();
   try { const q = JSON.parse(store.get('ahlan_prefs')); if (CFG.lang === 'en') S.lang = 'en'; if (q) { if (q.userLang === 'en') S.lang = 'en'; if (LANGS.includes(q.workerLang) && q.workerLang !== 'ar') S.wl = q.workerLang; } } catch (e) { /* افتراضي */ }
 }
 const cur = () => S.profiles.find(p => p.id === S.cur) || null;

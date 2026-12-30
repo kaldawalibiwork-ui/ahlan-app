@@ -1,9 +1,9 @@
 node_modules/
-package-lock.json
-package.json
+/package-lock.json
+/package.json
 *.tgz
 .DS_Store
-dist/
+/dist/
 .wrangler/
 .dev.vars
 .env
@@ -19,3 +19,8 @@ __pycache__/
 ahlan-backup-*.json
 نسخة-ليكسوس-*.json
 quran-src/out/
+mobile/www/
+*.keystore
+*.jks
+*.p12
+*.mobileprovision

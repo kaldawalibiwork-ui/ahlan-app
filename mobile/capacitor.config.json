@@ -1,0 +1,14 @@
+{
+  "appId": "app.ahlanhome.guide",
+  "appName": "أهلا",
+  "webDir": "www",
+  "loggingBehavior": "none",
+  "backgroundColor": "#CBE7FB",
+  "android": { "minWebViewVersion": 111, "allowMixedContent": false },
+  "ios": { "contentInset": "never" },
+  "server": { "errorPath": "old.html" },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "css", "initialViewportFitValueHint": "cover", "style": "LIGHT" },
+    "SplashScreen": { "launchShowDuration": 0, "launchAutoHide": false, "backgroundColor": "#CBE7FB" }
+  }
+}

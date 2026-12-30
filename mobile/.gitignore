@@ -1,0 +1,9 @@
+node_modules/
+www/
+shots/
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+store/phone/
+store/tablet/

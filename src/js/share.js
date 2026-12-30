@@ -35,7 +35,7 @@ function shLang() {
   const p = cur(), l = S.wl, s = shSteps(l), f = $('#shFone'); if (!f) return;
   $('#shl').innerHTML = WLANGS.map(k => '<button type="button" data-a="shSet" data-v="' + k + '" lang="' + k + '" aria-pressed="' + (k === l) + '"><b>' + LN[k] + '</b>' + (S.lang === 'ar' && k !== 'ar' ? '<small>' + LNA[k] + '</small>' : '') + '</button>').join('');
   f.innerHTML = s.length ? stepHTML(s[0], 0, Math.min(s.length, 8), [], l, true) : '<p class="mut">' + L('أضف مهام أولا', 'Add tasks first') + '</p>'; hydrate(f);
-  const h = $('#hq'); if (h && !waiting(p)) { const u = linkOf(p, l); try { h.src = qrImg(u.length > 2200 ? location.href.split('#')[0] : u, 320); } catch (e) { h.remove(); } } shText();
+  const h = $('#hq'); if (h && !waiting(p)) { const u = linkOf(p, l); try { h.src = qrImg(u.length > 2200 ? here() : u, 320); } catch (e) { h.remove(); } } shText();
 }
 function shText() { const p = cur(), g = $('#shGo'); if (!g) return; const m = hasMedia(p), f = viaFile(p), y = $('#shWhy'); g.disabled = waiting(p); document.querySelectorAll('.hg[data-a=qr]').forEach(b => { b.disabled = waiting(p); });
   if (waiting(p)) { g.textContent = L('نجهز رابطك', 'Preparing your link'); y.textContent = L('الملف يتشفر على جهازك قبل ما ينحفظ', 'The file is encrypted on your device before it is saved'); return; }
@@ -46,7 +46,7 @@ ACT.shUnit = u => { SH.u = u; SH.file = null; route(true); const b = $('#shu [ar
 ACT.shCopy = () => copy(linkOf(cur(), S.wl), L('نسخنا الرابط', 'Link copied'));
 ACT.shChat = () => { const p = cur(); openChat(p, p.chatL || (S.wl === 'ar' ? 'hi' : S.wl), 'f', true); };
 ACT.shSend = async () => { const p = cur(); if (!viaFile(p)) return wa(MSG[S.wl] + '\n' + linkOf(p, S.wl)); if (SH.file) return sendFile(SH.file); const g = $('#shGo'); g.disabled = true; try { await sendFile(await buildGuide(p, S.wl, SH.u)); } finally { g.disabled = false; } };
-ACT.guide = async () => { const f = await buildGuide(cur(), S.wl, SH.u); download(f.name, f, f.type); toast(L('حفظنا الملف عندك', 'File saved')); };
+ACT.guide = async () => { const f = await buildGuide(cur(), S.wl, SH.u); if (await download(f.name, f, f.type) !== false) toast(L('حفظنا الملف عندك', 'File saved')); };
 async function sendFile(f) {
   if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); SH.file = null; shText(); return; } catch (e) { if (e.name === 'AbortError') return; if (e.name === 'NotAllowedError' && !SH.file) { SH.file = f; shText(); return; } } }
   download(f.name, f, f.type); SH.file = null; shText(); toast(L('حفظنا الملف عندك أرفقه في محادثة واتساب', 'File saved. Attach it in a WhatsApp chat'));
@@ -60,12 +60,12 @@ ACT.qr = () => {
   const u = linkOf(p, S.wl); if (u.length > 2200) return sheet('<div class="setup">' + pic('warn', 'huge') + '<h3>' + L('الملف أكبر من الباركود', 'The file is too big for a QR code') + '</h3><p>' + L('استخدم بطاقات الغرف أو قلل النصوص الطويلة', 'Use the room cards or shorten the long notes') + '</p><button class="btn" data-close>' + L('تمام', 'Got it') + '</button></div>', 'small');
   sheet('<div class="qrc"><button type="button" class="round" data-close aria-label="×">' + UIC.x + '</button><img id="qrImg" alt="QR" src="' + qrImg(u, 900) + '"><h2 dir="auto">' + esc(p.name) + '</h2><p lang="' + S.wl + '">' + esc(tr(SCAN, S.wl)) + '</p><div class="row2"><button type="button" class="btn" data-a="qrPrint">' + L('اطبعه', 'Print') + '</button><button type="button" class="btn soft" data-a="qrSave">' + L('احفظه صورة', 'Save picture') + '</button></div><small class="mut">' + (p.cloud ? L('عدل براحتك الباركود ما يتغير', 'Edit freely. The code stays the same') : L('إذا عدلت الملف اطبع باركود جديد', 'If you edit the file, print a new code')) + '</small></div>', 'small');
 };
-ACT.qrSave = () => { const a = document.createElement('a'); a.href = $('#qrImg').src; a.download = 'ahlan-qr.png'; document.body.appendChild(a); a.click(); a.remove(); };
+ACT.qrSave = () => download('ahlan-qr.png', dataBlob($('#qrImg').src), 'image/png');
 ACT.showCode = () => { const c = pack(cur()); sheet('<h2>' + L('كود الملف', 'File code') + '</h2><p>' + L('في الجهاز الثاني افتح ملفاتي ثم افتح ملفا بالكود', 'On the other device open My files, then open a file with a code') + '</p><textarea class="in" id="codeOut" rows="4" dir="ltr" readonly>' + esc(c) + '</textarea><button type="button" class="btn wide" data-a="codeCopy">' + L('انسخ', 'Copy') + '</button>' + (hasMedia(cur()) ? '<p class="mut">' + L('الصور والمقاطع لا تنتقل بالكود', 'Photos and videos are not in the code') + '</p>' : ''), 'small'); };
 ACT.codeCopy = () => copy($('#codeOut').value, L('نسخنا الكود', 'Code copied'));
 
 /* ---------- الملف التفاعلي: نفس شاشة العامل، ومعها الصور المستخدمة فقط ---------- */
-const GCSP = () => '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src https://translate.googleapis.com https://api.mymemory.translated.net https://ntfy.sh' + (cloudy() ? ' ' + SITE + ' ' + SITE.replace(/^http/, 'ws') : '') + '; base-uri \'none\'; form-action \'none\'">';
+const GCSP = js => '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src ' + js + '; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src https://translate.googleapis.com https://api.mymemory.translated.net https://ntfy.sh' + (cloudy() ? ' ' + SITE + ' ' + SITE.replace(/^http/, 'ws') : '') + '; base-uri \'none\'; form-action \'none\'">';
 async function buildGuide(p, l, u) {
   toast(L('نجهز الملف', 'Preparing the file')); await translateProfile(p).catch(() => 0);
   const q = JSON.parse(JSON.stringify(p)), br = brandOf(p); delete q.cloud; delete q.track; delete q.nm; if (isPlus()) q.nm = 1; if (br) q.brand = br;
@@ -73,7 +73,8 @@ async function buildGuide(p, l, u) {
   const im = {}; await Promise.all([...usedImages(q)].filter(n => IMG[n]).map(async n => { im[n] = isURL(IMG[n]) ? (await blobURL(await (await fetch(IMG[n])).blob())).split(',')[1] : IMG[n]; }));
   /* في نسخة الويب الكود والتنسيق ملفان منفصلان: نجلب نصهما */
   const safe = o => JSON.stringify(o).replace(/</g, '\\u003c'), txt = {}; for (const id of ['s-css', 's-core', 's-lic']) { const e = document.getElementById(id), u = e.src || e.href || e.dataset.src; txt[id] = u ? await (await fetch(u)).text() : e.textContent; } const t = id => txt[id];
-  const h = '<!DOCTYPE html>\n<html lang="' + l + '" dir="' + dirOf(l) + '"><head><meta charset="UTF-8">' + GCSP() + '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#CBE7FB"><title>' + esc(p.name) + '</title><style id="s-css">' + t('s-css') + '</style></head><body><div id="app"></div><script type="application/json" id="s-img">' + safe(im) + '<\/script><script type="application/json" id="s-cfg">' + safe(cloudy() ? { api: 1, site: SITE } : {}) + '<\/script><script type="application/json" id="s-guide">' + safe({ p: q, l, u }) + '<\/script><script type="text/plain" id="s-lic">' + t('s-lic') + '<\/script><script id="s-core">' + t('s-core') + '<\/script></body></html>';
+  const seal = window.crypto && crypto.subtle ? "'sha256-" + btoa(String.fromCharCode(...await digest(txt['s-core']))) + "'" : "'unsafe-inline'";
+  const h = '<!DOCTYPE html>\n<html lang="' + l + '" dir="' + dirOf(l) + '"><head><meta charset="UTF-8">' + GCSP(seal) + '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#CBE7FB"><title>' + esc(p.name) + '</title><style id="s-css">' + t('s-css') + '</style></head><body><div id="app"></div><script type="application/json" id="s-img">' + safe(im) + '<\/script><script type="application/json" id="s-cfg">' + safe(cloudy() ? { api: 1, site: SITE } : {}) + '<\/script><script type="application/json" id="s-guide">' + safe({ p: q, l, u }) + '<\/script><script type="text/plain" id="s-lic">' + t('s-lic') + '<\/script><script id="s-core">' + t('s-core') + '<\/script></body></html>';
   return new File([h], (p.name.replace(/[\\/:*?"<>|#%]+/g, ' ').trim() || 'ahlan') + '.html', { type: 'text/html' });
 }
 function usedImages(p) {
@@ -90,6 +91,9 @@ const rImg = n => '<img alt="" src="' + raw('r-' + n) + '">', iImg = s => '<img 
 const markHTML = p => { const b = brandOf(p); return b ? '<div class="bl">' + (b.logo ? '<img alt="" src="' + esc(b.logo) + '">' : '') + '<b dir="auto">' + esc(b.n) + '</b>' + (b.tel ? '<span dir="ltr">' + esc(b.tel) + '</span>' : '') + '</div>' : isPlus() || p.nm ? '' : '<div class="bl"><b>أهلا Ahlan</b>' + (SITE ? '<span dir="ltr">' + esc(SITE.replace(/^https?:\/\//, '')) + '</span>' : '') + '</div>'; };
 function openDoc(title, l, css, body) {
   const h = '<!DOCTYPE html><html lang="' + l + '" dir="' + dirOf(l) + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + '</title>' + ($('#s-font').href ? '<link rel="stylesheet" href="' + $('#s-font').href + '"><style>' : '<style>' + $('#s-font').textContent) + PCSS + css + '</style></head><body><div class="no" dir="' + dirOf(S.lang) + '"><button onclick="print()">' + L('اطبع أو احفظ PDF', 'Print or save as PDF') + '</button></div>' + body + '</body></html>';
+  showDoc(h, title);
+}
+function showDoc(h) {
   const u = URL.createObjectURL(new Blob([h], { type: 'text/html;charset=utf-8' })), n = window.open(u, '_blank'); if (!n) { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); } setTimeout(() => URL.revokeObjectURL(u), 120000);
 }
 const qrFor = (p, l, x) => { if (!online()) return ''; const u = linkOf(p, l, x); try { return u.length > 2200 ? '' : '<img class="qr" alt="QR" src="' + qrImg(u, 480) + '">'; } catch (e) { return ''; } };

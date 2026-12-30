@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 يبني نسختين من نفس المصدر:
-  1) ahlan.html و index.html  ملف واحد يفتح بضغطة من أي جهاز وبدون خادم
+  1) ahlan.html و index.html  ملف واحد يفتح بضغطة من أي جهاز وبدون خادم. ومنه نسخة التطبيق mobile/www
   2) dist/                    نسخة الويب الخفيفة التي ينشرها Cloudflare مع الخادم server/worker.js
 """
 import base64, hashlib, json, os, pathlib, shutil
@@ -17,6 +17,7 @@ assert all(len(r) == 4 and all(r) for r in more), 'more.tsv'
 SRC = {'css': rd('css/app.css'), 'lic': rd('LICENSES.txt'),
        'core': 'const MORE=' + js(more) + ';\n' + rd('js/data.js', 'js/core.js', 'js/lang.js', 'js/worker.js', 'js/guide.js'),
        'app': rd('vendor/qrcode.js', 'vendor/lz-string.js', 'js/link.js', 'js/cloud.js', 'js/account.js', 'js/command.js', 'js/home.js', 'js/files.js', 'js/editor.js', 'js/share.js', 'js/help.js', 'js/app.js')}
+RUN = rd('js/app.js')
 for k in ('core', 'app'): assert '</script' not in SRC[k].lower(), 'وسم إغلاق داخل ' + k
 def fill(t, o):
     for k, v in o.items(): t = t.replace('{{%s}}' % k, v)
@@ -24,8 +25,20 @@ def fill(t, o):
 
 # ---------- 1) الملف الواحد. ضع AHLAN_SITE=https://عنوانك ليستفيد من الخادم أيضا ----------
 site = os.environ.get('AHLAN_SITE', '').rstrip('/')
-one = fill((S / 'index.html').read_text('utf-8'), {**SRC, 'icon': 'data:image/webp;base64,' + b64(S / 'img/i-house.webp'), 'font': faces(lambda f: 'data:font/woff2;base64,' + b64(S / 'font' / f)), 'img': js({p.stem: b64(p) for p in imgs}), 'cfg': js({'api': 1, 'site': site} if site else {}), 'site': ' ' + site + ' ' + site.replace('http', 'ws', 1) if site else ''})
+sha = lambda t: "'sha256-%s'" % base64.b64encode(hashlib.sha256(t.encode()).digest()).decode()
+def single(cfg, extra='', css='', allow=''):
+    core, app, style = SRC['core'], SRC['app'][:-len(RUN)] + extra + RUN, css or SRC['css']; assert '</script' not in extra.lower()
+    # السكربتان ببصمتيهما فقط، وزر الطباعة في المستندات ببصمته. أي سكربت غيرها لا يعمل
+    return fill((S / 'index.html').read_text('utf-8'), {'css': style, 'lic': SRC['lic'], 'core': core, 'app': app, 'hash': "%s %s 'unsafe-hashes' %s" % (sha(core), sha(app), sha('print()')), 'icon': 'data:image/webp;base64,' + b64(S / 'img/i-house.webp'), 'font': faces(lambda f: 'data:font/woff2;base64,' + b64(S / 'font' / f)), 'img': js({p.stem: b64(p) for p in imgs}), 'cfg': js(cfg), 'site': allow})
+one = single({'api': 1, 'site': site} if site else {}, allow=' ' + site + ' ' + site.replace('http', 'ws', 1) if site else '')
 for n in ('index.html', 'ahlan.html'): (R / n).write_text(one, 'utf-8')
+
+# ---------- نسخة تطبيق الجوال: روابطها تفتح عند العامل من الموقع ----------
+PAGES = 'https://kaldawalibiwork-ui.github.io/ahlan-app'; W = R / 'mobile/www'
+W.mkdir(parents=True, exist_ok=True)
+mcss = SRC['css'].replace('env(safe-area-inset-bottom)', 'var(--sb)').replace('env(safe-area-inset-top)', 'var(--st)') + '\n' + (R / 'mobile/app.css').read_text('utf-8').strip()
+(W / 'index.html').write_text(single({'app': 1, 'site': PAGES}, (R / 'mobile/app.js').read_text('utf-8').strip() + '\n', mcss), 'utf-8')
+shutil.copy(R / 'mobile/old.html', W / 'old.html')
 
 # ---------- 2) نسخة الويب ----------
 shutil.rmtree(D, ignore_errors=True); [(D / x).mkdir(parents=True) for x in ('a', 'i', 'en', 'admin')]
