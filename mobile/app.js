@@ -90,7 +90,9 @@ function goBack() {
 }
 /* لون أيقونات شريط الحالة: فاتحة فوق الشريط الكحلي وداكنة في الباقي */
 let barS = '';
-function bars() { const s = document.querySelector('.peek') && !document.querySelector('.sheet.full') ? 'DARK' : 'LIGHT'; if (s !== barS) { barS = s; quiet(sys('SystemBars', 'setStyle', { style: s, ...(droid ? { bar: 'StatusBar' } : {}) })); } }
+/* محرك أندرويد قبل 140 لا يصل إلى حواف الشاشة، فيبقى الشريطان بلون الإطار الفاتح وأيقوناتهما داكنة دائما */
+const framed = droid && +(/Chrome\/(\d+)/.exec(navigator.userAgent)?.[1] || 0) < 140;
+function bars() { const s = !framed && document.querySelector('.peek') && !document.querySelector('.sheet.full') ? 'DARK' : 'LIGHT'; if (s !== barS) { barS = s; quiet(sys('SystemBars', 'setStyle', { style: s, ...(droid ? { bar: 'StatusBar' } : {}) })); } }
 if (nat) {
   Cap.addListener('App', 'backButton', goBack);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); mirrorNow(); } });
