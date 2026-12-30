@@ -16,7 +16,7 @@ more = [r.split('\t') for r in (S / 'i18n/more.tsv').read_text('utf-8').splitlin
 assert all(len(r) == 4 and all(r) for r in more), 'more.tsv'
 SRC = {'css': rd('css/app.css'), 'lic': rd('LICENSES.txt'),
        'core': 'const MORE=' + js(more) + ';\n' + rd('js/data.js', 'js/core.js', 'js/lang.js', 'js/worker.js', 'js/guide.js'),
-       'app': rd('vendor/qrcode.js', 'vendor/lz-string.js', 'js/link.js', 'js/cloud.js', 'js/account.js', 'js/command.js', 'js/home.js', 'js/files.js', 'js/editor.js', 'js/share.js', 'js/help.js', 'js/app.js')}
+       'app': rd('vendor/qrcode.js', 'vendor/lz-string.js', 'js/link.js', 'js/cloud.js', 'js/account.js', 'js/command.js', 'js/home.js', 'js/house.js', 'js/files.js', 'js/editor.js', 'js/share.js', 'js/help.js', 'js/app.js')}
 RUN = rd('js/app.js')
 for k in ('core', 'app'): assert '</script' not in SRC[k].lower(), 'وسم إغلاق داخل ' + k
 def fill(t, o):
@@ -30,29 +30,31 @@ def single(cfg, extra='', css='', allow=''):
     core, app, style = SRC['core'], SRC['app'][:-len(RUN)] + extra + RUN, css or SRC['css']; assert '</script' not in extra.lower()
     # السكربتان ببصمتيهما فقط، وزر الطباعة في المستندات ببصمته. أي سكربت غيرها لا يعمل
     return fill((S / 'index.html').read_text('utf-8'), {'css': style, 'lic': SRC['lic'], 'core': core, 'app': app, 'hash': "%s %s 'unsafe-hashes' %s" % (sha(core), sha(app), sha('print()')), 'icon': 'data:image/webp;base64,' + b64(S / 'img/i-house.webp'), 'font': faces(lambda f: 'data:font/woff2;base64,' + b64(S / 'font' / f)), 'img': js({p.stem: b64(p) for p in imgs}), 'cfg': js(cfg), 'site': allow})
-one = single({'api': 1, 'site': site} if site else {}, allow=' ' + site + ' ' + site.replace('http', 'ws', 1) if site else '')
+SPIN = R / 'pwa/house-360.bin'; spin = 'house-360.bin?v=' + hashlib.sha256(SPIN.read_bytes()).hexdigest()[:8]
+one = single({**({'api': 1, 'site': site} if site else {}), 'spin': 'pwa/' + spin}, allow=' ' + site + ' ' + site.replace('http', 'ws', 1) if site else '')
 for n in ('index.html', 'ahlan.html'): (R / n).write_text(one, 'utf-8')
 
 # ---------- نسخة تطبيق الجوال: روابطها تفتح عند العامل من الموقع ----------
 PAGES = 'https://kaldawalibiwork-ui.github.io/ahlan-app'; W = R / 'mobile/www'
 W.mkdir(parents=True, exist_ok=True)
 mcss = SRC['css'].replace('env(safe-area-inset-bottom)', 'var(--sb)').replace('env(safe-area-inset-top)', 'var(--st)') + '\n' + (R / 'mobile/app.css').read_text('utf-8').strip()
-(W / 'index.html').write_text(single({'app': 1, 'site': PAGES}, (R / 'mobile/app.js').read_text('utf-8').strip() + '\n', mcss), 'utf-8')
-shutil.copy(R / 'mobile/old.html', W / 'old.html')
+(W / 'index.html').write_text(single({'app': 1, 'site': PAGES, 'spin': spin}, (R / 'mobile/app.js').read_text('utf-8').strip() + '\n', mcss, ' capacitor:'), 'utf-8')
+shutil.copy(R / 'mobile/old.html', W / 'old.html'); shutil.copy(SPIN, W / SPIN.name)
 
 # ---------- 2) نسخة الويب ----------
 shutil.rmtree(D, ignore_errors=True); [(D / x).mkdir(parents=True) for x in ('a', 'i', 'en', 'admin')]
 def put(folder, name, data):
     data = data.encode() if isinstance(data, str) else data; stem, ext = name.rsplit('.', 1); u = '/%s/%s.%s.%s' % (folder, stem, hashlib.sha256(data).hexdigest()[:10], ext); (D / u[1:]).write_bytes(data); return u
 img = {p.stem: put('i', p.name, p.read_bytes()) for p in imgs}
+SPINU = put('i', SPIN.name, SPIN.read_bytes())
 fonts = {f: put('a', f.split('-wght')[0] + '.woff2', (S / 'font' / f).read_bytes()) for f in RANGE}
 u = {'core': put('a', 'core.js', SRC['core']), 'app': put('a', 'app.js', SRC['app']), 'css': put('a', 'app.css', SRC['css']), 'font': put('a', 'font.css', faces(lambda f: fonts[f])), 'lic': put('a', 'licenses.txt', SRC['lic'])}
 T = {'ar': {'title': 'أهلا | بيتك يشرح نفسه للعامل بلغته', 'desc': 'صمم ملفا لبيتك مرة وحدة ويوصل للعاملة أو السائق بلغته بالصور والصوت. رابط واتساب أو باركود على الثلاجة، بدون تطبيق.', 'h': 'أنت تقولها بالعربي<br>وحنا نفهمهم', 'p': 'ما تحتاج تتعب وتشرح. صمم ملف لبيتك مرة وحدة ويوصل للعامل بلغته', 'b': 'صمم ملف بيتك', 'c': 'شوفه بعين العامل', 'dir': 'rtl', 'path': '/', 'og': '/og.jpg'},
      'en': {'title': 'Ahlan | Your home explains itself in their language', 'desc': 'Set up your home once and your maid, nanny or driver gets it in their language with pictures and voice. WhatsApp link or a QR code on the fridge, no app needed.', 'h': 'You say it your way<br>They get it in theirs', 'p': 'No more explaining. Make one file for your home and they read it in their language', 'b': 'Make your home file', 'c': 'See what they see', 'dir': 'ltr', 'path': '/en/', 'og': '/og-en.jpg'}}
 web = (S / 'web/index.html').read_text('utf-8')
-hero = lambda t: '<div id="seo"><main><section class="hero"><div class="wrap"><div class="hero-t"><h1>%(h)s</h1><p>%(p)s</p><div class="cta"><a class="btn big" href="#files">%(b)s</a></div></div><div class="villa"><img src="%(v)s" width="1300" height="994" alt="" fetchpriority="high"></div></div></section></main></div>' % {**t, 'v': img['r-villa']}
+hero = lambda t: '<div id="seo"><main><section class="hero"><div class="wrap"><div class="hero-t"><h1>%(h)s</h1><p>%(p)s</p><div class="cta"><a class="btn big" href="#files">%(b)s</a></div></div><div class="villa"><img src="%(v)s" width="1300" height="1121" alt="" fetchpriority="high"></div></div></section></main></div>' % {**t, 'v': img['r-villa']}
 def page(l, body, robots='index,follow'):
-    t = T[l]; return fill(web, {'lang': l, 'dir': t['dir'], 'title': t['title'], 'desc': t['desc'], 'path': t['path'], 'og': t['og'], 'loc': {'ar': 'ar_SA', 'en': 'en_US'}[l], 'robots': robots, 'villa': img['r-villa'], 'farab': fonts['alexandria-arabic-wght-normal.woff2'], 'img': js(img), 'cfg': js({'api': 1, 'sw': 1, 'lang': l}), 'body': body, **{'u' + k: v for k, v in u.items()}})
+    t = T[l]; return fill(web, {'lang': l, 'dir': t['dir'], 'title': t['title'], 'desc': t['desc'], 'path': t['path'], 'og': t['og'], 'loc': {'ar': 'ar_SA', 'en': 'en_US'}[l], 'robots': robots, 'villa': img['r-villa'], 'farab': fonts['alexandria-arabic-wght-normal.woff2'], 'img': js(img), 'cfg': js({'api': 1, 'sw': 1, 'lang': l, 'spin': SPINU}), 'body': body, **{'u' + k: v for k, v in u.items()}})
 (D / 'index.html').write_text(page('ar', hero(T['ar'])), 'utf-8'); (D / 'en/index.html').write_text(page('en', hero(T['en'])), 'utf-8')
 shell = page('ar', '', 'noindex'); (D / 'shell.html').write_text(shell, 'utf-8'); (D / '404.html').write_text(shell, 'utf-8')
 adm = {'ucss': u['css'], 'ufont': u['font'], 'uadmin': put('a', 'admin.js', (S / 'web/admin.js').read_bytes()), 'house': img['i-house']}

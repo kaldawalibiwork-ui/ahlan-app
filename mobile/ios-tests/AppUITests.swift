@@ -66,8 +66,19 @@ final class AppUITests: XCTestCase {
 
     /// نافذة من النظام غطت الصفحة
     func covered(_ e: XCUIElement, _ wait: TimeInterval, _ why: String) {
-        let x = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == false"), object: e)
-        if XCTWaiter.wait(for: [x], timeout: wait) != .completed { shot("not-covered"); XCTFail(why) }
+        /* نافذة الآيباد لا تغطي الشاشة كلها، فنبحث عن أزرارها أيضا */
+        let own = NSPredicate(format: "label IN %@", ["Cancel", "إلغاء", "Save", "حفظ", "Move", "نقل", "Print", "طباعة", "Close", "إغلاق"])
+        var seen = false
+        for _ in 0..<Int(wait) where !seen {
+            seen = !e.exists || !e.isHittable || app.navigationBars.count > 0 || app.popovers.count > 0 || app.buttons.matching(own).allElementsBoundByIndex.contains { b in !web.buttons.allElementsBoundByIndex.contains { $0.frame == b.frame } }
+            if !seen { sleep(1) }
+        }
+        if !seen {
+            shot("not-covered"); continueAfterFailure = true
+            XCTFail(why + ". على الشاشة: " + app.staticTexts.allElementsBoundByIndex.suffix(8).map { $0.label }.joined(separator: " | "))
+            continueAfterFailure = false
+        }
+        print("NOTE bars \(app.navigationBars.count) popovers \(app.popovers.count) buttons " + app.buttons.allElementsBoundByIndex.suffix(8).map { $0.label }.joined(separator: " | "))
         sleep(4)
     }
 
@@ -75,8 +86,18 @@ final class AppUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(button("صمم ملف بيتك").waitForExistence(timeout: 60))
         pageVisible(); shot("1-home")
-        tap("صمم ملف بيتك")
-        XCTAssertTrue(button("أرسله").waitForExistence(timeout: 15)); sleep(1); shot("2-edit")
+        XCTAssertTrue(web.sliders["دور البيت"].waitForExistence(timeout: 30), "البيت لا يدور"); shot("1b-turn")
+        /* إن ضاعت اللمسة نسجل ما على الشاشة ونكمل بقية الرحلة، فتظهر كل الأخطاء في مرة واحدة */
+        for n in 1...3 where !button("أرسله").exists {
+            let b = button("صمم ملف بيتك"); print("NOTE tap \(n) at \(b.exists ? b.frame : .zero) hittable \(b.exists && b.isHittable) of \(app.frame)")
+            tap("صمم ملف بيتك")
+            if !button("أرسله").waitForExistence(timeout: 15) {
+                shot("lost-\(n)"); continueAfterFailure = true
+                XCTFail("لم تفتح الصفحة باللمسة \(n). الأزرار: " + web.buttons.allElementsBoundByIndex.prefix(14).map { $0.label }.joined(separator: " | "))
+                continueAfterFailure = false
+            }
+        }
+        XCTAssertTrue(button("أرسله").exists); sleep(1); shot("2-edit")
         tap("الصالة"); sleep(1); shot("3-room")
         web.buttons["تم"].firstMatch.tap(); sleep(1)
         button("أرسله").tap()

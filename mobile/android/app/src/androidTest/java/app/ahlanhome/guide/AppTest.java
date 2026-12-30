@@ -159,6 +159,7 @@ public class AppTest {
 
     @Test
     public void layoutStaysInsideTheScreen() throws Exception {
+        until("!!document.querySelector('.villa.ready')", 30);
         js("document.querySelector('[data-a=start][data-v=villa]').click()");
         for (String t : new String[] { "edit", "share", "files", "home" }) {
             js("(location.hash='" + t + "',1)");

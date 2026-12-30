@@ -24,7 +24,7 @@ const faq = () => [
 function pageHome() {
   return topbar('home') + '<main>'
     + '<section class="hero"><div class="wrap"><div class="hero-t"><h1>' + L('أنت تقولها بالعربي<br>وحنا نفهمهم', 'You say it your way<br>They get it in theirs') + '</h1><p>' + L('ما تحتاج تتعب وتشرح. صمم ملف لبيتك مرة وحدة ويوصل للعامل بلغته', 'No more explaining. Make one file for your home and they read it in their language') + '</p><div class="cta"><button type="button" class="btn big" data-a="new">' + L('صمم ملف بيتك', 'Make your home file') + '</button><button type="button" class="btn soft big" data-a="demo">' + UIC.play + L('شوفه بعين العامل', 'See what they see') + '</button></div></div>'
-    + '<div class="villa"><img src="' + src('r-villa') + '" width="1300" height="994" alt="' + L('فيلا أمامها شخصان، أحدهما يقرأ الترجمة على الجوال', 'A villa with two people, one reading the translation on a phone') + '"><p class="say me" dir="auto" id="bMe"></p><p class="say you" id="bYou"></p></div></div></section>'
+    + '<div class="villa"><img src="' + src('r-villa') + '" width="1300" height="1121" alt="' + L('فيلا أمامها شخصان، أحدهما يقرأ الترجمة على الجوال', 'A villa with two people, one reading the translation on a phone') + '"><p class="say me" dir="auto" id="bMe"></p><p class="say you" id="bYou"></p></div></div></section>'
 
     + '<section class="tool" id="tool"><div class="wrap two"><div><h2>' + L('قل اللي تبغاه<br>ويصير ملف', 'Say what you want<br>It becomes a file') + '</h2><div class="cmd"><textarea id="cmd" rows="3" maxlength="900" aria-label="' + L('اكتب المهام بكلامك', 'Write the tasks in your own words') + '"></textarea><div class="cmd-b"><button type="button" class="hear" id="cmdMic" data-mic hidden aria-label="' + L('تكلم', 'Speak') + '">' + UIC.mic + '</button><span id="cmdN"></span></div></div><div class="tries">' + EX.map((e, i) => '<button type="button" data-a="ex" data-v="' + i + '">' + pic(e[0]) + '<span>' + L(e[1], e[2]) + '</span></button>').join('') + '</div></div>'
     + '<div class="got"><ul id="got"></ul><button type="button" class="btn big wide" data-a="got" id="gotGo">' + L('حوله إلى ملف', 'Turn it into a file') + '</button></div></div></section>'
@@ -53,7 +53,7 @@ function demoQR() { try { return '<img alt="QR" src="' + qrImg(online() ? here()
 
 function homeInit() {
   const ta = $('#cmd'); ta.value = L(EX[0][3], EX[0][4]); ta.oninput = homeCmd; micInput($('#cmdMic'), ta, homeCmd);
-  homeCmd(); homeDemo(); homeWeek(); clearInterval(H.t);
+  houseInit(); homeCmd(); homeDemo(); homeWeek(); clearInterval(H.t);
   if (!matchMedia('(prefers-reduced-motion:reduce)').matches) H.t = setInterval(() => { if (S.page !== 'home') return clearInterval(H.t); if (document.hidden || H.hold || $('.sheet')) return; const o = ['hi', 'tl', 'id', 'am', 'bn', 'ur', 'sw']; H.i = (H.i + 1) % DEMO.length; H.l = o[(o.indexOf(H.l) + 1) % o.length]; homeDemo(); }, 4200);
   $('#fone').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; H.hold = 1; const a = b.dataset.p; if (a === 'say') speak(demoStep(H.i, H.l).txt, H.l, b); else { H.i = (H.i + (a === 'ok' ? 1 : DEMO.length - 1)) % DEMO.length; homeDemo(); } };
 }

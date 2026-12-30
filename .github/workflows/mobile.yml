@@ -147,7 +147,7 @@ jobs:
           D=$(pick '${{ matrix.pick }}'); echo "$D"
           xcodebuild build-for-testing -project ios/App/App.xcodeproj -scheme Check -destination "id=$D" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO | tail -15
           echo "DEVICE=$D" >> "$GITHUB_ENV"; mkdir -p shots
-          xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme Check -destination "id=$D" -derivedDataPath dd -skip-testing:AppUITests/AppUITests/testFreshTap -resultBundlePath ${{ matrix.device }}.xcresult | tee shots/xcodebuild.log | grep -E "error:|Test Case|Executed|TEST EXECUTE"
+          xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme Check -destination "id=$D" -derivedDataPath dd -skip-testing:AppUITests/AppUITests/testFreshTap -resultBundlePath ${{ matrix.device }}.xcresult | tee shots/xcodebuild.log | grep -E "error:|NOTE|Test Case|Executed|TEST EXECUTE"
       # The simulator has been running for a while by now, so a lost tap here would be the app's own fault
       - name: First tap after a fresh install, four times
         if: always() && env.DEVICE != ''
