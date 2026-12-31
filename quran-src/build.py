@@ -149,11 +149,12 @@ def cut_hadith(H, second, ref, start, end, where):
         cut = False
         if t[:a[0]].count('"') % 2:                 # البداية داخل تنصيص مفتوح
             body = '"' + body
+            cut = len(skel(t[t[:a[0]].rindex('"'):a[0]])) > 0      # قبل البداية كلام من الحديث نفسه
         if end:
             b = find_plain(body, end)
             if not b:
                 continue
-            cut = len(skel(body[b[1]:])) > 0
+            cut = cut or len(skel(body[b[1]:])) > 0
             body = body[:b[1]]
             body += ' }' * (body.count('{') - body.count('}')) + ' )' * (body.count('(') - body.count(')'))   # آية قُطع النص داخلها
             if body.count('"') % 2:
@@ -240,6 +241,7 @@ def main():
                     errors.append(f"{cur['s']}:{n} {w}: المعنى ليس نصًا من الميسر: {gloss}")
                     continue
                 cur['g'].append([i, j, src[2][f[0]:f[1]].strip(' ،.؛')])
+            cur['g'].sort(key=lambda x: x[:2])
         elif kind == 'A':
             cur['act'] = rest
         elif kind == 'Q':
